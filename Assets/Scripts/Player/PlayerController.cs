@@ -1,37 +1,34 @@
-﻿using Unity.VisualScripting;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.LowLevel;
 
-public class PlayerController : MonoBehaviour
+public class PlayerController
 {
     [HideInInspector]
     public Player player;
-
-    private CharacterController characterController;
 
     private PlayerMovement playerMovement;
 
     private PlayerLook playerLook;
 
-    [SerializeField]
     private PlayerMovementConfig playerMovementConfig;
 
-    [SerializeField]
     private PlayerLookConfig playerLookConfig;
 
-    private void Awake()
+    public PlayerController(
+        Player player, 
+        CharacterController characterController,
+        PlayerMovementConfig movementConfig,
+        PlayerLookConfig lookConfig)
     {
-        characterController = GetComponent<CharacterController>();
-
-        playerMovement = new PlayerMovement(characterController, transform, playerMovementConfig);
-        playerLook = new PlayerLook(transform, Camera.main.transform, playerLookConfig);
+        this.player = player;
+        playerMovementConfig = movementConfig;
+        playerLookConfig = lookConfig;
+        playerMovement = new PlayerMovement(characterController, player.transform, playerMovementConfig);
+        playerLook = new PlayerLook(player.transform, Camera.main.transform, playerLookConfig);
     }
 
-    private void OnEnable()
+    public void BindInputs()
     {
-        SetCursor(true);
-
         InputManager.Instance.Actions.Player.Move.performed += OnMove;
         InputManager.Instance.Actions.Player.Move.canceled += OnMove;
 
@@ -44,15 +41,20 @@ public class PlayerController : MonoBehaviour
         InputManager.Instance.Actions.Player.Look.canceled += OnLook;
     }
 
-    private void OnDisable()
+    public void Enable()
+    {
+        SetCursor(true);
+    }
+
+    public void Disable()
     {
         SetCursor(false);
     }
 
-    private void Update()
+    public void Update(float deltaTime)
     {
-        playerMovement.Tick(Time.deltaTime);
-        playerLook.Tick(Time.deltaTime);
+        playerMovement.Tick(deltaTime);
+        playerLook.Tick(deltaTime);
     }
 
     private void OnMove(InputAction.CallbackContext ctx)

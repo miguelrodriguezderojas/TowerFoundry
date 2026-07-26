@@ -1,14 +1,43 @@
+using System.Threading.Tasks;
 using UnityEngine;
 
-public class Player : MonoBehaviour
+[RequireComponent(typeof(CharacterController))]
+public class Player : MonoBehaviour, IWorldInitializable
 {
     private PlayerController playerController;
 
     public PlayerController PlayerController => playerController;
 
-    private void Awake()
+    [Header("Player Movement")]
+
+    [SerializeField]
+    private PlayerMovementConfig playerMovementConfig;
+
+    [SerializeField]
+    private PlayerLookConfig playerLookConfig;
+
+    public Task InitializeWorld()
     {
-        playerController = GetComponent<PlayerController>();
-        playerController.player = this;
+        CharacterController characterController = GetComponent<CharacterController>();
+        playerController = new PlayerController(this, characterController, playerMovementConfig, playerLookConfig);
+
+        playerController.BindInputs();
+
+        return Task.CompletedTask;
+    }
+
+    private void Update()
+    {
+        playerController?.Update(Time.deltaTime);
+    }
+
+    private void OnEnable()
+    {
+        playerController?.Enable();
+    }
+
+    private void OnDisable()
+    {
+        playerController?.Disable();
     }
 }

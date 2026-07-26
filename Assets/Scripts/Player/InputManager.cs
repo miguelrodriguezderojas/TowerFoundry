@@ -1,7 +1,8 @@
 ﻿using System.Collections;
+using System.Threading.Tasks;
 using UnityEngine;
 
-public class InputManager : MonoBehaviour
+public class InputManager : MonoBehaviour, IGameSystem
 {
     public static InputManager Instance { get; private set; }
 
@@ -10,9 +11,23 @@ public class InputManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        DontDestroyOnLoad(gameObject);
+    }
 
+    Task IGameSystem.Initialize()
+    {
         Actions = new InputSystem_Actions();
         Actions.Enable();
+
+        return Task.CompletedTask;
+    }
+
+    public Task InitializeWorld()
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task StartGame()
+    {
+        return Task.CompletedTask;
     }
 }

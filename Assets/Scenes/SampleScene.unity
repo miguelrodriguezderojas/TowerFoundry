@@ -132,7 +132,6 @@ GameObject:
   - component: {fileID: 202505674}
   - component: {fileID: 202505677}
   - component: {fileID: 202505679}
-  - component: {fileID: 202505678}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -234,21 +233,6 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &202505678
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 202505672}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0fb5358f012848f4ebf60272438b4bd9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  player: {fileID: 0}
-  playerMovementConfig: {fileID: 11400000, guid: e371d66c78468f34b86e025cdf22c410, type: 2}
-  playerLookConfig: {fileID: 11400000, guid: 176f5c982f5a0ae4ea8d6d7652257092, type: 2}
 --- !u!114 &202505679
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -261,6 +245,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 946dfac5770819d4a914ca2dca946b6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  playerMovementConfig: {fileID: 11400000, guid: e371d66c78468f34b86e025cdf22c410, type: 2}
+  playerLookConfig: {fileID: 11400000, guid: 176f5c982f5a0ae4ea8d6d7652257092, type: 2}
 --- !u!1 &221829448
 GameObject:
   m_ObjectHideFlags: 0
@@ -941,6 +927,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1119567169}
+  - component: {fileID: 1119567170}
   - component: {fileID: 1119567168}
   m_Layer: 0
   m_Name: InputManager
@@ -976,6 +963,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1119567170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1119567167}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57a056379c0cc404aa8b8b660fb7e4be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameSystems:
+  - {fileID: 1119567168}
+  worldSystems:
+  - {fileID: 202505679}
 --- !u!1 &1546138975
 GameObject:
   m_ObjectHideFlags: 0
