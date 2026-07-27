@@ -222,7 +222,7 @@ Transform:
   m_GameObject: {fileID: 4127288476718201027}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.209, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -230,6 +230,7 @@ Transform:
   - {fileID: 9098058705713661572}
   - {fileID: 3171890002228298019}
   - {fileID: 113296643942647121}
+  - {fileID: 535436854071790390}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &4182393842580758888
@@ -278,6 +279,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   definition: {fileID: 11400000, guid: 751850651b2301f4a86844c11c97f76d, type: 2}
+  preview: {fileID: 3480458943289987487}
 --- !u!114 &6811851468092060041
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -339,3 +341,76 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4390607540695859827}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &7490753554724380156
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4390607540695859827}
+    m_Modifications:
+    - target: {fileID: 5626963587460116582, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+      propertyPath: m_Name
+      value: BasicFoundationPreview
+      objectReference: {fileID: 0}
+    - target: {fileID: 6961087627236562634, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6961087627236562634, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6961087627236562634, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6961087627236562634, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6961087627236562634, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6961087627236562634, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6961087627236562634, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6961087627236562634, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6961087627236562634, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6961087627236562634, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+--- !u!4 &535436854071790390 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6961087627236562634, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+  m_PrefabInstance: {fileID: 7490753554724380156}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3480458943289987487 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6321244477494578275, guid: f0edaba4e4afc644b9ebf14cf1e34d52, type: 3}
+  m_PrefabInstance: {fileID: 7490753554724380156}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: febd52c3377dd424b944501ad644b079, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

@@ -1,0 +1,71 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ItemPlacePreview : MonoBehaviour
+{
+    [SerializeField]
+    private Material validMaterial;
+
+    [SerializeField]
+    private Material wrongMaterial;
+
+    [SerializeField]
+    private List<MeshRenderer>  meshRenderers;
+
+    [HideInInspector]
+    public bool placed = false;
+
+    private Transform originalParent;
+
+    [SerializeField]
+    private GameObject meshParent;
+
+    private void Awake()
+    {
+        originalParent = transform.parent;
+
+        DisablePreview();
+    }
+
+    public void PlaceValidPreview(Transform transform)
+    {
+        PlacePreview(transform, validMaterial);
+    }
+
+    public void PlaceWrongPreview(Transform transform)
+    {
+        PlacePreview(transform, wrongMaterial);
+    }
+
+    private void PlacePreview(Transform transform, Material material)
+    {
+        this.transform.parent = null;
+
+        foreach (MeshRenderer mr in meshRenderers)
+        {
+            mr.material = validMaterial;
+        }
+
+        this.transform.position = transform.position;
+        this.transform.rotation = transform.rotation;
+        this.transform.localScale = Vector3.one;
+
+        meshParent.SetActive(true);
+
+        placed = true;
+    }
+
+    public void DisablePreview()
+    {
+        transform.parent = originalParent;
+
+        meshParent.SetActive(false);
+
+        placed = false;
+    }
+
+    public void SetMeshParentPosition(Vector3 position)
+    {
+        meshParent.transform.localPosition = position;
+    }
+}

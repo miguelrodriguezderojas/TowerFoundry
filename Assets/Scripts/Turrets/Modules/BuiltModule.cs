@@ -9,6 +9,9 @@ public class BuiltModule : MonoBehaviour
     [SerializeField]
     private ModuleDefinition definition;
 
+    [SerializeField]
+    private Transform meshParent;
+
     public ModuleType GetModuleType()
     {
         return definition.type;
@@ -24,5 +27,10 @@ public class BuiltModule : MonoBehaviour
     public List<Anchorage> GetAnchorages()
     {
         return anchorages;
+    }
+
+    public Transform GetMeshParentTransform()
+    {
+        return meshParent;
     }
 }

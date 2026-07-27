@@ -42,7 +42,7 @@ public class Turret : MonoBehaviour
         anchorage.occupied = true;
     }
 
-    private Anchorage GetAnchorageForModuleType(ModuleType type)
+    public Anchorage GetAnchorageForModuleType(ModuleType type)
     {
         return turretAnchorages.Where(x => x.fittingModule == type && !x.occupied).FirstOrDefault();
     }

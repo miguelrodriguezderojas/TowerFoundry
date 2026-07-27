@@ -15,12 +15,22 @@ public class WorldModule : Holdable, IInteractable
     [SerializeField]
     private ModuleDefinition definition;
 
+    [SerializeField]
+    private ItemPlacePreview preview;
+
+    private void Start()
+    {
+        AdjustPreviewMesh();
+    }
+
     private void Update()
     {
         if (!isHeld)
             return;
 
         TryFindTurretPlacement();
+
+        TryPlacePreview();
     }
 
     public void Interact(Player player)
@@ -29,6 +39,12 @@ public class WorldModule : Holdable, IInteractable
             return;
 
         PickUpItem(player);
+    }
+
+    public override void DropItem(Player player, Transform dropOrigin)
+    {
+        base.DropItem(player, dropOrigin);
+        TryDisablePreview();
     }
 
     private void TryFindTurretPlacement()
@@ -67,6 +83,7 @@ public class WorldModule : Holdable, IInteractable
         if (currentPointedTurret.AcceptsModuleOfType(definition.type))
         {
             currentPointedTurret.PlaceModule(definition.builtPrefab);
+            TryDisablePreview();
             return true;
         }
 
@@ -77,5 +94,34 @@ public class WorldModule : Holdable, IInteractable
     {
         player.HeldController.UnequipItem(false);
         gameObject.SetActive(false);
+    }
+
+    private void TryPlacePreview()
+    {
+        if (currentPointedTurret == null)
+        {
+            TryDisablePreview();
+            return;
+        }
+
+        Anchorage anchorage = currentPointedTurret.GetAnchorageForModuleType(definition.type);
+
+        if (anchorage == null)
+            return;
+
+        preview.PlaceValidPreview(anchorage.transform);
+    }
+
+    private void TryDisablePreview()
+    {
+        if (preview.placed)
+            preview.DisablePreview();
+    }
+
+    private void AdjustPreviewMesh()
+    {
+        Transform builtMeshPosition = definition.builtPrefab.GetMeshParentTransform();
+
+        preview.SetMeshParentPosition(builtMeshPosition.localPosition);
     }
 }
