@@ -8,6 +8,14 @@ public class Player : MonoBehaviour, IWorldInitializable
 
     public PlayerController PlayerController => playerController;
 
+    private PlayerInteraction playerInteraction;
+
+    public PlayerInteraction PlayerInteraction => playerInteraction;
+
+    private PlayerHeldController heldController;
+
+    public PlayerHeldController HeldController => heldController;
+
     [Header("Player Movement")]
 
     [SerializeField]
@@ -16,28 +24,38 @@ public class Player : MonoBehaviour, IWorldInitializable
     [SerializeField]
     private PlayerLookConfig playerLookConfig;
 
+    [Header("Player Interaction")]
+
+    [SerializeField]
+    private float interactionDistance = 2f;
+
+    [SerializeField]
+    private LayerMask interactionMask;
+
+    [Header("Player Hold")]
+
+    [SerializeField]
+    public Transform holdParent;
+
+    [SerializeField]
+    private Transform dropOrigin;
+
     public Task InitializeWorld()
     {
         CharacterController characterController = GetComponent<CharacterController>();
         playerController = new PlayerController(this, characterController, playerMovementConfig, playerLookConfig);
 
-        playerController.BindInputs();
+        Camera playerCamera = Camera.main;
+        playerInteraction = new PlayerInteraction(this, playerCamera, interactionDistance, interactionMask);
+
+        heldController = new PlayerHeldController(this, holdParent, dropOrigin);
 
         return Task.CompletedTask;
     }
 
     private void Update()
     {
-        playerController?.Update(Time.deltaTime);
-    }
-
-    private void OnEnable()
-    {
-        playerController?.Enable();
-    }
-
-    private void OnDisable()
-    {
-        playerController?.Disable();
+        playerController?.Tick(Time.deltaTime);
+        playerInteraction?.Tick();
     }
 }

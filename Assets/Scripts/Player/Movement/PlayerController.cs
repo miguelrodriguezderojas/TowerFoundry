@@ -25,10 +25,14 @@ public class PlayerController
         playerLookConfig = lookConfig;
         playerMovement = new PlayerMovement(characterController, player.transform, playerMovementConfig);
         playerLook = new PlayerLook(player.transform, Camera.main.transform, playerLookConfig);
+
+        BindInputs();
     }
 
-    public void BindInputs()
+    private void BindInputs()
     {
+        SetCursor(true);
+
         InputManager.Instance.Actions.Player.Move.performed += OnMove;
         InputManager.Instance.Actions.Player.Move.canceled += OnMove;
 
@@ -41,17 +45,7 @@ public class PlayerController
         InputManager.Instance.Actions.Player.Look.canceled += OnLook;
     }
 
-    public void Enable()
-    {
-        SetCursor(true);
-    }
-
-    public void Disable()
-    {
-        SetCursor(false);
-    }
-
-    public void Update(float deltaTime)
+    public void Tick(float deltaTime)
     {
         playerMovement.Tick(deltaTime);
         playerLook.Tick(deltaTime);

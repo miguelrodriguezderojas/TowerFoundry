@@ -1,0 +1,79 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class PlayerHeldController
+{
+    public Transform holdParent;
+
+    private Transform dropOrigin;
+
+    private Holdable currentHeldItem;
+
+    [HideInInspector]
+    public Player player;
+
+    public PlayerHeldController(Player player, Transform holdParent, Transform dropOrigin)
+    {
+        this.player = player;
+        this.holdParent = holdParent;
+        this.dropOrigin = dropOrigin;
+
+        BindInputs();
+    }
+
+    private void BindInputs()
+    {
+        InputManager.Instance.Actions.Player.Drop.performed += DropRequest;
+        InputManager.Instance.Actions.Player.PrimaryUse.performed += UseItemRequest;
+        InputManager.Instance.Actions.Player.SecondaryUse.performed += AlternativeUseItemRequest;
+    }
+
+    private void UseItemRequest(InputAction.CallbackContext ctx)
+    {
+        if (currentHeldItem == null) return;
+        currentHeldItem.UseItem(player);
+    }
+
+    private void AlternativeUseItemRequest(InputAction.CallbackContext ctx)
+    {
+        if (currentHeldItem == null) return;
+        currentHeldItem.AlternativeUseItem(player);
+    }
+
+    private void DropRequest(InputAction.CallbackContext ctx)
+    {
+        UnequipItem(true);
+    }
+
+    public void PickUpItem(Holdable holdable)
+    {
+        if (currentHeldItem != null)
+        {
+            UnequipItem(true);
+        }
+
+        currentHeldItem = holdable;
+
+        holdable.transform.SetParent(holdParent);
+
+        holdParent.localPosition = holdable.holdOffset.localPosition;
+        holdParent.localRotation = holdable.holdOffset.localRotation;
+        holdParent.localScale = holdable.holdOffset.localScale;
+
+        holdable.isHeld = true;
+    }
+
+    public void UnequipItem(bool drop)
+    {
+        if (currentHeldItem == null)
+            return;
+
+        currentHeldItem.transform.SetParent(null);
+        if (drop)
+        {
+            currentHeldItem.DropItem(player, dropOrigin);
+        }
+        currentHeldItem.isHeld = false;
+        currentHeldItem = null;
+    }
+}
