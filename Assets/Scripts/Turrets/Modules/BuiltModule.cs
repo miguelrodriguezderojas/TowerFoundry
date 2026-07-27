@@ -1,27 +1,17 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BuiltModule : MonoBehaviour
 {
-    private WorldModule worldModule;
-
-    private ModuleType moduleType;
+    [SerializeField]
+    private List<Anchorage> anchorages = new List<Anchorage>();
 
     [SerializeField]
-    private Transform anchorage;
-
-    public void SetWorldModule(WorldModule worldModule)
-    {
-        this.worldModule = worldModule;
-    }
+    private ModuleDefinition definition;
 
     public ModuleType GetModuleType()
     {
-        return moduleType;
-    }
-
-    public void SetModuleType(ModuleType type)
-    {
-        moduleType = type;
+        return definition.type;
     }
 
     public void ResetTransform()
@@ -31,8 +21,8 @@ public class BuiltModule : MonoBehaviour
         transform.localScale = Vector3.one;
     }
 
-    public Transform GetAnchorage()
+    public List<Anchorage> GetAnchorages()
     {
-        return anchorage;
+        return anchorages;
     }
 }

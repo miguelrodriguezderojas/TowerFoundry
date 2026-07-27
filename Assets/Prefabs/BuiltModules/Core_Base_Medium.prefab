@@ -291,6 +291,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4655205384944466735}
+  - component: {fileID: 6508155741231600662}
   m_Layer: 0
   m_Name: WeaponAnchorage
   m_TagString: Untagged
@@ -313,6 +314,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5854158393556024462}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6508155741231600662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2309074942694186879}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10e61cf889b91854d8b63cf4bd5d3924, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fittingModule: 2
+  occupied: 0
 --- !u!1 &7135581264667204476
 GameObject:
   m_ObjectHideFlags: 0
@@ -360,4 +375,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78a9c7251c0e2dd4e8f14c4bc21010ad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  anchorage: {fileID: 4655205384944466735}
+  anchorages:
+  - {fileID: 6508155741231600662}
+  definition: {fileID: 11400000, guid: 191cab64841c4a24b9ca5f2b390dc57b, type: 2}

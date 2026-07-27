@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5508529442678270441}
-  - component: {fileID: 680179644488051175}
+  - component: {fileID: 8241042181471378961}
   m_Layer: 0
   m_Name: TurretPlacement
   m_TagString: Untagged
@@ -36,7 +36,7 @@ Transform:
   - {fileID: 1705822560819973490}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &680179644488051175
+--- !u!114 &8241042181471378961
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -45,10 +45,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1208111804405536303}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c8cf5bd30f957bb42a5fe2aef31b5e86, type: 3}
+  m_Script: {fileID: 11500000, guid: 305a69468a92e41449379d8a46046c25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  foundationAnchorage: {fileID: 1705822560819973490}
+  foundationAnchorage: {fileID: 5038537840474418761}
 --- !u!1 &3482486030426153045
 GameObject:
   m_ObjectHideFlags: 0
@@ -144,6 +144,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1705822560819973490}
+  - component: {fileID: 5038537840474418761}
   m_Layer: 0
   m_Name: FoundationAnchorage
   m_TagString: Untagged
@@ -166,6 +167,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5508529442678270441}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5038537840474418761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4172044403147591545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10e61cf889b91854d8b63cf4bd5d3924, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fittingModule: 0
+  occupied: 0
 --- !u!1 &4477984833684079893
 GameObject:
   m_ObjectHideFlags: 0

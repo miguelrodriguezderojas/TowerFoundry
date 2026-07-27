@@ -2,7 +2,7 @@
 
 [CreateAssetMenu(
     fileName = "PlayerLookConfig",
-    menuName = "TowerFoundry/Player/Look Config")]
+    menuName = "Tower Foundry/Player/Look Config")]
 public class PlayerLookConfig : ScriptableObject
 {
     public float defaultSensitivity = 1f;

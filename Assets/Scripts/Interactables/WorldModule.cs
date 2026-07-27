@@ -4,10 +4,7 @@ public class WorldModule : Holdable, IInteractable
 {
     public bool CanInteract => true;
 
-    [SerializeField]
-    private ModuleType moduleType;
-
-    private TurretPlacement currentPointedTurretPlacement;
+    private Turret currentPointedTurret;
 
     [SerializeField]
     private float buildRange = 3f;
@@ -16,14 +13,7 @@ public class WorldModule : Holdable, IInteractable
     private LayerMask buildLayerMask;
 
     [SerializeField]
-    private BuiltModule builtModule;
-
-    protected override void Awake()
-    {
-        base.Awake();
-
-        InstantiateBuiltModule();
-    }
+    private ModuleDefinition definition;
 
     private void Update()
     {
@@ -45,22 +35,22 @@ public class WorldModule : Holdable, IInteractable
     {
         Ray ray = new(Camera.main.transform.position, Camera.main.transform.forward);
 
-        TurretPlacement turretPlacement = null;
+        Turret turretPlacement = null;
 
         if (Physics.Raycast(ray, out RaycastHit hit, buildRange, buildLayerMask))
         {
-            turretPlacement = hit.collider.GetComponentInParent<TurretPlacement>();
+            turretPlacement = hit.collider.GetComponentInParent<Turret>();
         }
 
-        if (turretPlacement == currentPointedTurretPlacement)
+        if (turretPlacement == currentPointedTurret)
             return;
 
-        currentPointedTurretPlacement = turretPlacement;
+        currentPointedTurret = turretPlacement;
     }
 
     public override void UseItem(Player player)
     {
-        if (currentPointedTurretPlacement == null)
+        if (currentPointedTurret == null)
             return;
 
         bool built = TryBuildComponent();
@@ -71,24 +61,16 @@ public class WorldModule : Holdable, IInteractable
 
     private bool TryBuildComponent()
     {
-        if (currentPointedTurretPlacement == null)
+        if (currentPointedTurret == null)
             return false;
 
-        if (currentPointedTurretPlacement.AcceptsModuleOfType(moduleType))
+        if (currentPointedTurret.AcceptsModuleOfType(definition.type))
         {
-            currentPointedTurretPlacement.PlaceModule(builtModule);
+            currentPointedTurret.PlaceModule(definition.builtPrefab);
             return true;
         }
 
         return false;
-    }
-
-    private void InstantiateBuiltModule()
-    {
-        builtModule = Instantiate(builtModule);
-        builtModule.gameObject.SetActive(false);
-        builtModule.SetWorldModule(this);
-        builtModule.SetModuleType(moduleType);
     }
 
     private void Unequip(Player player)

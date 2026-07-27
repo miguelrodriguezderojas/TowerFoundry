@@ -2,7 +2,7 @@
 
 [CreateAssetMenu(
     fileName = "PlayerMovementConfig",
-    menuName = "TowerFoundry/Player/MovementConfig")]
+    menuName = "Tower Foundry/Player/Movement Config")]
 public class PlayerMovementConfig : ScriptableObject
 {
     [Header("Movement")]

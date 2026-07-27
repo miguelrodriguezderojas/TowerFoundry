@@ -1,0 +1,12 @@
+﻿using UnityEngine;
+
+[CreateAssetMenu(menuName = "Tower Foundry/Module Effects/Power Consumption", fileName = "PowerConsumption")]
+public class PowerConsumption : ModuleEffect
+{
+    [SerializeField] private int amount;
+
+    public override void Apply(Turret turret)
+    {
+        turret.stats.PowerConsumption += amount;
+    }
+}
