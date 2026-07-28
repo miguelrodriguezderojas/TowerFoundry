@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 451057294479063750}
-  - component: {fileID: 3798409468430056987}
+  - component: {fileID: 8258730765938330255}
   m_Layer: 0
   m_Name: Core_Base_Large
   m_TagString: Untagged
@@ -31,11 +31,10 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7835416656564332916}
-  - {fileID: 6813919943353751056}
   - {fileID: 1938583309563635246}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3798409468430056987
+--- !u!114 &8258730765938330255
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -44,13 +43,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 1304391047388163525}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 78a9c7251c0e2dd4e8f14c4bc21010ad, type: 3}
+  m_Script: {fileID: 11500000, guid: 7e33fe6de36c3594d8581323b1b61118, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   anchorages:
   - {fileID: 8060446140742253749}
   definition: {fileID: 11400000, guid: 3c7c9d8792d1a8549ae8461ab52d7002, type: 2}
   meshParent: {fileID: 7835416656564332916}
+  rotators:
+  - {fileID: 6019559426452255258}
+  - {fileID: 5998186791504356225}
 --- !u!1 &1665597359871050322
 GameObject:
   m_ObjectHideFlags: 0
@@ -226,6 +228,7 @@ GameObject:
   - component: {fileID: 7635240677786653748}
   - component: {fileID: 9005605662230387433}
   - component: {fileID: 1429955338394220854}
+  - component: {fileID: 6019559426452255258}
   m_Layer: 0
   m_Name: MeshHorizontalRotator
   m_TagString: Untagged
@@ -302,6 +305,19 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &6019559426452255258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2645260592416209960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a1dac19512b46b43b4d571ad28b7658, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rotatorAxis: 0
 --- !u!1 &3879239150799822113
 GameObject:
   m_ObjectHideFlags: 0
@@ -327,12 +343,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3879239150799822113}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.002, y: 1.614, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.001000145, y: 0.2948001, z: 0.052}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 451057294479063750}
+  m_Father: {fileID: 1554476154242363614}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8060446140742253749
 MonoBehaviour:
@@ -446,6 +462,7 @@ GameObject:
   - component: {fileID: 1554476154242363614}
   - component: {fileID: 3697429481356343471}
   - component: {fileID: 252332654984302360}
+  - component: {fileID: 5998186791504356225}
   m_Layer: 0
   m_Name: MeshVerticalRotator
   m_TagString: Untagged
@@ -465,7 +482,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0.5392, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 6813919943353751056}
   m_Father: {fileID: 7635240677786653748}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3697429481356343471
@@ -521,3 +539,16 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &5998186791504356225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8919425687222144421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a1dac19512b46b43b4d571ad28b7658, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rotatorAxis: 1

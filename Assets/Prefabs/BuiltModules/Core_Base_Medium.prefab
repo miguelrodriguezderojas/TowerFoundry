@@ -152,6 +152,7 @@ GameObject:
   - component: {fileID: 2674271061229788157}
   - component: {fileID: 303390286236815029}
   - component: {fileID: 6770968579564798716}
+  - component: {fileID: 2628654652296186544}
   m_Layer: 0
   m_Name: MeshRotator
   m_TagString: Untagged
@@ -171,7 +172,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0.933, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 4655205384944466735}
   m_Father: {fileID: 5192607769177862018}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &303390286236815029
@@ -227,6 +229,19 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &2628654652296186544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 850695334544410848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a1dac19512b46b43b4d571ad28b7658, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rotatorAxis: 2
 --- !u!1 &1052323202369434546
 GameObject:
   m_ObjectHideFlags: 0
@@ -307,12 +322,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2309074942694186879}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.225, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.29200011, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5854158393556024462}
+  m_Father: {fileID: 2674271061229788157}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6508155741231600662
 MonoBehaviour:
@@ -337,7 +352,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5854158393556024462}
-  - component: {fileID: 2108157581492187548}
+  - component: {fileID: 1062489022045437711}
   m_Layer: 0
   m_Name: Core_Base_Medium
   m_TagString: Untagged
@@ -359,11 +374,10 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5192607769177862018}
-  - {fileID: 4655205384944466735}
   - {fileID: 3826634239427474078}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2108157581492187548
+--- !u!114 &1062489022045437711
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -372,10 +386,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 7135581264667204476}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 78a9c7251c0e2dd4e8f14c4bc21010ad, type: 3}
+  m_Script: {fileID: 11500000, guid: 7e33fe6de36c3594d8581323b1b61118, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   anchorages:
   - {fileID: 6508155741231600662}
   definition: {fileID: 11400000, guid: 191cab64841c4a24b9ca5f2b390dc57b, type: 2}
   meshParent: {fileID: 5192607769177862018}
+  rotators:
+  - {fileID: 2628654652296186544}

@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5508529442678270441}
   - component: {fileID: 8241042181471378961}
+  - component: {fileID: 1076070444333303015}
   m_Layer: 0
   m_Name: TurretPlacement
   m_TagString: Untagged
@@ -50,6 +51,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   foundationAnchorage: {fileID: 5038537840474418761}
   turretDefinition: {fileID: 11400000, guid: 492052bc15eaa6141b45e3fdacf0dbda, type: 2}
+  turretCombat: {fileID: 1076070444333303015}
+--- !u!114 &1076070444333303015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1208111804405536303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 396c05df79b08e1439932a3fb412bbc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  combatActive: 0
 --- !u!1 &3482486030426153045
 GameObject:
   m_ObjectHideFlags: 0

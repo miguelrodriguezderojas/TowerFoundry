@@ -24,6 +24,9 @@ public class TurretUI : MonoBehaviour, IWorldInitializable
     [SerializeField]
     private PreviewProgressBar powerProgressBar;
 
+    [SerializeField]
+    private TextMeshProUGUI statusText;
+
     private Turret currentTurret;
 
     public Task InitializeWorld()
@@ -70,6 +73,15 @@ public class TurretUI : MonoBehaviour, IWorldInitializable
         LoadWeightData();
 
         LoadPowerData();
+
+        if (currentTurret.IsTowerActive())
+        {
+            statusText.text = "Active";
+        }
+        else
+        {
+            statusText.text = "Disabled";
+        }
     }
 
     private void LoadWeightData()

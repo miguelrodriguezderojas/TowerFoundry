@@ -19,9 +19,10 @@ public class Turret : MonoBehaviour
 
     public TurretStats previewStats = new TurretStats();
 
-    private bool active = false;
-
     public event Action OnTurretUpdated;
+
+    [SerializeField]
+    private TurretCombat turretCombat;
 
     private void Awake()
     {
@@ -68,10 +69,26 @@ public class Turret : MonoBehaviour
         ApplyModuleEffects(builtModule);
         ClearPreviewModuleEffects();
 
-        if (!active)
-            active = IsTurretCompleted();
-
         anchorage.occupied = true;
+
+        if(builtModule.GetModuleType() == ModuleSlot.Base)
+        {
+            BaseBuiltModule baseBuilt = builtModule as BaseBuiltModule;
+
+            if(baseBuilt != null)
+                turretCombat.SetTurretRotators(baseBuilt.rotators);
+        }
+
+        if(builtModule.GetModuleType() == ModuleSlot.Weapon)
+        {
+            WeaponBuiltModule weaponBuilt = builtModule as WeaponBuiltModule;
+
+            if (weaponBuilt != null)
+                turretCombat.SetMuzzleOrigin(weaponBuilt.muzzleOrigin);
+        }
+
+        if (!turretCombat.combatActive)
+            turretCombat.combatActive = IsTurretCompleted();
 
         OnTurretUpdated?.Invoke();
     }
@@ -134,5 +151,10 @@ public class Turret : MonoBehaviour
     public TurretDefinition GetTurretDefinition()
     {
         return turretDefinition;
+    }
+
+    public bool IsTowerActive()
+    {
+        return turretCombat.combatActive;
     }
 }
