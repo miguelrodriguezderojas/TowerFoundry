@@ -35,23 +35,22 @@ public class TurretUI : MonoBehaviour, IWorldInitializable
         return Task.CompletedTask;
     }
 
-    private void Update()
-    {
-        if (currentTurret == null)
-            return;
-
-        LoadUIData();
-    }
-
     private void HandleCurrentTurret(Turret turret)
     {
         if (turret == null && currentTurret != null)
+        {
             DisableUI();
-
+            currentTurret.OnTurretUpdated -= LoadUIData;
+        }
+            
         currentTurret = turret;
 
         if (currentTurret != null)
+        {
             EnableUI();
+            LoadUIData();
+            currentTurret.OnTurretUpdated += LoadUIData;
+        }         
     }
 
     private void EnableUI()

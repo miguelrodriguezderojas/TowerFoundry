@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -19,6 +20,8 @@ public class Turret : MonoBehaviour
     public TurretStats previewStats = new TurretStats();
 
     private bool active = false;
+
+    public event Action OnTurretUpdated;
 
     private void Awake()
     {
@@ -69,6 +72,8 @@ public class Turret : MonoBehaviour
             active = IsTurretCompleted();
 
         anchorage.occupied = true;
+
+        OnTurretUpdated?.Invoke();
     }
 
     public Anchorage GetAnchorageForModuleSlot(ModuleSlot slot)
@@ -90,11 +95,14 @@ public class Turret : MonoBehaviour
         {
             effect.PreviewApply(this);
         }
+        OnTurretUpdated?.Invoke();
     }
 
     public void ClearPreviewModuleEffects()
     {
         previewStats.ResetStats();
+
+        OnTurretUpdated?.Invoke();
     }
 
     public BuiltModule GetModule(ModuleSlot slot)
