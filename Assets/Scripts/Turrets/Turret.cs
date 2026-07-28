@@ -7,11 +7,16 @@ public class Turret : MonoBehaviour
     [SerializeField]
     private Anchorage foundationAnchorage;
 
+    [SerializeField]
+    private TurretDefinition turretDefinition;
+
     private List<BuiltModule> builtModules = new List<BuiltModule>();
 
     private List<Anchorage> turretAnchorages = new List<Anchorage>();
 
     public TurretStats stats = new TurretStats();
+
+    private bool active = false;
 
     private void Awake()
     {
@@ -20,7 +25,7 @@ public class Turret : MonoBehaviour
 
     public bool AcceptsModule(BuiltModule builtModule)
     {
-        if (!AcceptsModuleOfType(builtModule.GetModuleDefinition().type))
+        if (!AcceptsModuleSlot(builtModule.GetModuleDefinition().slot))
             return false;
 
         if (!AcceptsModuleWeight(builtModule.GetModuleWeight()))
@@ -29,9 +34,9 @@ public class Turret : MonoBehaviour
         return true;
     }
 
-    private bool AcceptsModuleOfType(ModuleType moduleType)
+    private bool AcceptsModuleSlot(ModuleSlot moduleSlot)
     {
-        return turretAnchorages.Where(x => x.fittingModule == moduleType && !x.occupied).Any();
+        return turretAnchorages.Where(x => x.fittingModule == moduleSlot && !x.occupied).Any();
     }
 
     public bool AcceptsModuleWeight(int weight)
@@ -41,7 +46,7 @@ public class Turret : MonoBehaviour
 
     public void PlaceModule(BuiltModule builtModule)
     {
-        Anchorage anchorage = GetAnchorageForModuleType(builtModule.GetModuleType());
+        Anchorage anchorage = GetAnchorageForModuleSlot(builtModule.GetModuleType());
         
         if (anchorage == null)
             return;
@@ -57,12 +62,15 @@ public class Turret : MonoBehaviour
 
         ApplyModuleEffects(builtModule);
 
+        if (!active)
+            active = IsTurretCompleted();
+
         anchorage.occupied = true;
     }
 
-    public Anchorage GetAnchorageForModuleType(ModuleType type)
+    public Anchorage GetAnchorageForModuleSlot(ModuleSlot slot)
     {
-        return turretAnchorages.Where(x => x.fittingModule == type && !x.occupied).FirstOrDefault();
+        return turretAnchorages.Where(x => x.fittingModule == slot && !x.occupied).FirstOrDefault();
     }
 
     private void ApplyModuleEffects(BuiltModule builtModule)
@@ -71,5 +79,31 @@ public class Turret : MonoBehaviour
         {
             effect.Apply(this);
         }
+    }
+
+    public BuiltModule GetModule(ModuleSlot slot)
+    {
+        return builtModules.FirstOrDefault(m => m.GetModuleDefinition().slot == slot);
+    }
+
+    private bool IsTurretCompleted()
+    {
+        if (!HasEnoughPower())
+            return false;
+
+        if (!HasAllRequiredModules())
+            return false;
+
+        return true;
+    }
+
+    private bool HasEnoughPower()
+    {
+        return stats.PowerConsumption <= stats.PowerGeneration;
+    }
+
+    private bool HasAllRequiredModules()
+    {
+        return turretDefinition.requiredSlots.All(slot => GetModule(slot) != null);
     }
 }

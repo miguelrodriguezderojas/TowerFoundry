@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Anchorage : MonoBehaviour
 {
-    public ModuleType fittingModule;
+    public ModuleSlot fittingModule;
 
     public bool occupied = false;
 }

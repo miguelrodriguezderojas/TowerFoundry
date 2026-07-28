@@ -13,9 +13,9 @@ public class BuiltModule : MonoBehaviour
     [SerializeField]
     private Transform meshParent;
 
-    public ModuleType GetModuleType()
+    public ModuleSlot GetModuleType()
     {
-        return definition.type;
+        return definition.slot;
     }
 
     public void ResetTransform()
@@ -47,9 +47,21 @@ public class BuiltModule : MonoBehaviour
         WeightEffect weightEffect = (WeightEffect)definition.effects.Where(x => x is WeightEffect).FirstOrDefault();
 
         if (weightEffect != null)
-            weight = weightEffect.GetModuleWeight();
+            weight = weightEffect.GetWeight();
 
 
         return weight;
+    }
+
+    public int GetModulePowerConsumption()
+    {
+        int powerConsumption = 0;
+
+        PowerConsumption powerConsumptionEffect = (PowerConsumption)definition.effects.FirstOrDefault(x => x is PowerConsumption);
+
+        if (powerConsumptionEffect != null)
+            powerConsumption = powerConsumptionEffect.GetPowerConsumption();
+
+        return powerConsumption;
     }
 }

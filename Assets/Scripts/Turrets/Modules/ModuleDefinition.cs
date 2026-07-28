@@ -6,7 +6,7 @@ public class ModuleDefinition : ScriptableObject
 {
     public string moduleName;
 
-    public ModuleType type;
+    public ModuleSlot slot;
 
     public WorldModule worldPrefab;
 
@@ -14,7 +14,7 @@ public class ModuleDefinition : ScriptableObject
 
     public ModuleEffect[] effects;
 
-    public List<ModuleType> requiredModules;
+    public List<ModuleSlot> requiredModules;
 
-    public List<ModuleType> parentModule;
+    public List<ModuleSlot> parentModule;
 }

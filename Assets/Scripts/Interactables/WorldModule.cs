@@ -104,7 +104,7 @@ public class WorldModule : Holdable, IInteractable
             return;
         }
 
-        Anchorage anchorage = currentPointedTurret.GetAnchorageForModuleType(definition.type);
+        Anchorage anchorage = currentPointedTurret.GetAnchorageForModuleSlot(definition.slot);
 
         if (anchorage == null)
             return;

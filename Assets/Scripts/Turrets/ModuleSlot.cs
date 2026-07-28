@@ -1,4 +1,4 @@
-public enum ModuleType
+public enum ModuleSlot
 {
     Foundation,
     Base,
