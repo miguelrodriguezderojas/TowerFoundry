@@ -11,16 +11,32 @@ public class Turret : MonoBehaviour
 
     private List<Anchorage> turretAnchorages = new List<Anchorage>();
 
-    public TurretStats stats;
+    public TurretStats stats = new TurretStats();
 
     private void Awake()
     {
         turretAnchorages.Add(foundationAnchorage);
     }
 
-    public bool AcceptsModuleOfType(ModuleType moduleType)
+    public bool AcceptsModule(BuiltModule builtModule)
+    {
+        if (!AcceptsModuleOfType(builtModule.GetModuleDefinition().type))
+            return false;
+
+        if (!AcceptsModuleWeight(builtModule.GetModuleWeight()))
+            return false;
+
+        return true;
+    }
+
+    private bool AcceptsModuleOfType(ModuleType moduleType)
     {
         return turretAnchorages.Where(x => x.fittingModule == moduleType && !x.occupied).Any();
+    }
+
+    public bool AcceptsModuleWeight(int weight)
+    {
+        return stats.CurrentWeight + weight <= stats.MaxWeight;
     }
 
     public void PlaceModule(BuiltModule builtModule)
@@ -39,11 +55,21 @@ public class Turret : MonoBehaviour
 
         turretAnchorages.AddRange(builtModule.GetAnchorages());
 
+        ApplyModuleEffects(builtModule);
+
         anchorage.occupied = true;
     }
 
     public Anchorage GetAnchorageForModuleType(ModuleType type)
     {
         return turretAnchorages.Where(x => x.fittingModule == type && !x.occupied).FirstOrDefault();
+    }
+
+    private void ApplyModuleEffects(BuiltModule builtModule)
+    {
+        foreach (ModuleEffect effect in builtModule.GetModuleDefinition().effects)
+        {
+            effect.Apply(this);
+        }
     }
 }

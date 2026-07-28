@@ -9,4 +9,9 @@ public class WeightEffect : ModuleEffect
     {
         turret.stats.CurrentWeight += amount;
     }
+
+    public int GetModuleWeight()
+    {
+        return amount;
+    }
 }

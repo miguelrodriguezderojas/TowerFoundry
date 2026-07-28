@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class BuiltModule : MonoBehaviour
@@ -32,5 +33,23 @@ public class BuiltModule : MonoBehaviour
     public Transform GetMeshParentTransform()
     {
         return meshParent;
+    }
+
+    public ModuleDefinition GetModuleDefinition()
+    {
+        return definition;
+    }
+
+    public int GetModuleWeight()
+    {
+        int weight = 0;
+
+        WeightEffect weightEffect = (WeightEffect)definition.effects.Where(x => x is WeightEffect).FirstOrDefault();
+
+        if (weightEffect != null)
+            weight = weightEffect.GetModuleWeight();
+
+
+        return weight;
     }
 }

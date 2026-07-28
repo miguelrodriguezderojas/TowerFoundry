@@ -43,7 +43,7 @@ public class ItemPlacePreview : MonoBehaviour
 
         foreach (MeshRenderer mr in meshRenderers)
         {
-            mr.material = validMaterial;
+            mr.material = material;
         }
 
         this.transform.position = transform.position;

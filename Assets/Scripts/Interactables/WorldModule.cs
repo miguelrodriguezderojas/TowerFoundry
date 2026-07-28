@@ -80,7 +80,7 @@ public class WorldModule : Holdable, IInteractable
         if (currentPointedTurret == null)
             return false;
 
-        if (currentPointedTurret.AcceptsModuleOfType(definition.type))
+        if (currentPointedTurret.AcceptsModule(definition.builtPrefab))
         {
             currentPointedTurret.PlaceModule(definition.builtPrefab);
             TryDisablePreview();
@@ -109,7 +109,14 @@ public class WorldModule : Holdable, IInteractable
         if (anchorage == null)
             return;
 
-        preview.PlaceValidPreview(anchorage.transform);
+        if (currentPointedTurret.AcceptsModuleWeight(definition.builtPrefab.GetModuleWeight()))
+        {
+            preview.PlaceValidPreview(anchorage.transform);
+        }
+        else
+        {
+            preview.PlaceWrongPreview(anchorage.transform);
+        }
     }
 
     private void TryDisablePreview()
