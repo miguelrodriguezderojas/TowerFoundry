@@ -43,8 +43,6 @@ public class Bootstrap : MonoBehaviour
             await system.InitializeWorld();
 
         foreach (var system in systems)
-            await system.StartGame();
-
-        
+            await system.StartGame(); 
     }
 }

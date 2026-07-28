@@ -16,6 +16,8 @@ public class Turret : MonoBehaviour
 
     public TurretStats stats = new TurretStats();
 
+    public TurretStats previewStats = new TurretStats();
+
     private bool active = false;
 
     private void Awake()
@@ -61,6 +63,7 @@ public class Turret : MonoBehaviour
         turretAnchorages.AddRange(builtModule.GetAnchorages());
 
         ApplyModuleEffects(builtModule);
+        ClearPreviewModuleEffects();
 
         if (!active)
             active = IsTurretCompleted();
@@ -79,6 +82,19 @@ public class Turret : MonoBehaviour
         {
             effect.Apply(this);
         }
+    }
+
+    public void PreviewApplyModuleEffects(BuiltModule builtModule)
+    {
+        foreach (ModuleEffect effect in builtModule.GetModuleDefinition().effects)
+        {
+            effect.PreviewApply(this);
+        }
+    }
+
+    public void ClearPreviewModuleEffects()
+    {
+        previewStats.ResetStats();
     }
 
     public BuiltModule GetModule(ModuleSlot slot)
@@ -105,5 +121,10 @@ public class Turret : MonoBehaviour
     private bool HasAllRequiredModules()
     {
         return turretDefinition.requiredSlots.All(slot => GetModule(slot) != null);
+    }
+
+    public TurretDefinition GetTurretDefinition()
+    {
+        return turretDefinition;
     }
 }

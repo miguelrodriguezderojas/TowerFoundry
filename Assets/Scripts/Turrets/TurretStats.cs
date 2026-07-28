@@ -11,4 +11,14 @@ public class TurretStats
     public float Damage;
 
     public float FireRate;
+
+    public void ResetStats()
+    {
+        CurrentWeight = 0;
+        MaxWeight = 0;
+        PowerGeneration = 0;
+        PowerConsumption = 0;
+        Damage = 0;
+        FireRate = 0;
+    }
 }

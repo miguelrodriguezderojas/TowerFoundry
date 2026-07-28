@@ -10,6 +10,11 @@ public class PowerConsumption : ModuleEffect
         turret.stats.PowerConsumption += amount;
     }
 
+    public override void PreviewApply(Turret turret)
+    {
+        turret.previewStats.PowerConsumption += amount;
+    }
+
     public int GetPowerConsumption()
     {
         return amount;

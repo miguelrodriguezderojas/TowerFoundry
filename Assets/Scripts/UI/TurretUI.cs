@@ -1,0 +1,153 @@
+using RainbowArt.CleanFlatUI;
+using System.Text;
+using System.Threading.Tasks;
+using TMPro;
+using UnityEngine;
+
+public class TurretUI : MonoBehaviour, IWorldInitializable
+{
+    [SerializeField]
+    private GameObject layout;
+
+    [SerializeField]
+    private TextMeshProUGUI turretName;
+
+    [SerializeField]
+    private TextMeshProUGUI weightText;
+
+    [SerializeField]
+    private PreviewProgressBar weightProgressBar;
+
+    [SerializeField]
+    private TextMeshProUGUI powerText;
+
+    [SerializeField]
+    private PreviewProgressBar powerProgressBar;
+
+    private Turret currentTurret;
+
+    public Task InitializeWorld()
+    {
+        TurretFinder.Instance.OnCurrentTurretChanged += HandleCurrentTurret;
+
+        DisableUI();
+
+        return Task.CompletedTask;
+    }
+
+    private void Update()
+    {
+        if (currentTurret == null)
+            return;
+
+        LoadUIData();
+    }
+
+    private void HandleCurrentTurret(Turret turret)
+    {
+        if (turret == null && currentTurret != null)
+            DisableUI();
+
+        currentTurret = turret;
+
+        if (currentTurret != null)
+            EnableUI();
+    }
+
+    private void EnableUI()
+    {
+        layout.gameObject.SetActive(true);
+    }
+
+    private void DisableUI()
+    {
+        layout.gameObject.SetActive(false);
+    }
+
+    private void LoadUIData()
+    {
+        turretName.text = currentTurret.GetTurretDefinition().turretName;
+
+        LoadWeightData();
+
+        LoadPowerData();
+    }
+
+    private void LoadWeightData()
+    {
+        int currentWeight = currentTurret.stats.CurrentWeight;
+        int previewCurrentWeight = currentTurret.previewStats.CurrentWeight;
+
+        int maxWeight = currentTurret.stats.MaxWeight;
+        int previewMaxWeight = currentTurret.previewStats.MaxWeight;
+
+        string weightString = "";
+
+        weightString += $"{currentWeight}";
+
+        if (previewCurrentWeight != 0)
+        {
+            string sign = previewCurrentWeight > 0 ? "+" : "-";
+            weightString += $" {sign} {Mathf.Abs(previewCurrentWeight)}";
+        }
+
+        weightString += $" / {maxWeight}";
+
+        if (previewMaxWeight != 0)
+        {
+            string sign = previewMaxWeight > 0 ? "+" : "-";
+            weightString += $" {sign} {Mathf.Abs(previewMaxWeight)}";
+        }
+
+        weightText.text = weightString;
+
+        PreviewProgressBarValues progressBarValues = new PreviewProgressBarValues
+        {
+            CurrentValue = currentWeight,
+            CurrentMaxValue = maxWeight,
+            PreviewValue = previewCurrentWeight + currentWeight,
+            PreviewMaxValue = previewMaxWeight + maxWeight
+        };
+
+        weightProgressBar.SetValue(progressBarValues);
+    }
+
+    private void LoadPowerData()
+    {
+        int currentPower = currentTurret.stats.PowerConsumption;
+        int previewCurrentPower = currentTurret.previewStats.PowerConsumption;
+
+        int maxPower = currentTurret.stats.PowerGeneration;
+        int previewMaxPower = currentTurret.previewStats.PowerGeneration;
+
+        string powerString = "";
+
+        powerString += $"{currentPower}";
+
+        if (previewCurrentPower != 0)
+        {
+            string sign = previewCurrentPower > 0 ? "+" : "-";
+            powerString += $" + {Mathf.Abs(previewCurrentPower)}";
+        }
+
+        powerString += $" / {maxPower}";
+
+        if (previewMaxPower != 0)
+        {
+            string sign = previewMaxPower > 0 ? "+" : "-";
+            powerString += $" + {Mathf.Abs(previewMaxPower)}";
+        }
+
+        powerText.text = powerString;
+
+        PreviewProgressBarValues progressBarValues = new PreviewProgressBarValues
+        {
+            CurrentValue = currentPower,
+            CurrentMaxValue = maxPower,
+            PreviewValue = previewCurrentPower + currentPower,
+            PreviewMaxValue = previewMaxPower + maxPower
+        };
+
+        powerProgressBar.SetValue(progressBarValues);
+    }
+}

@@ -9,4 +9,9 @@ public class PowerGeneration : ModuleEffect
     {
         turret.stats.PowerGeneration += amount;
     }
+
+    public override void PreviewApply(Turret turret)
+    {
+        turret.previewStats.PowerGeneration += amount;
+    }
 }

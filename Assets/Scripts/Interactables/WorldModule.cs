@@ -7,9 +7,6 @@ public class WorldModule : Holdable, IInteractable
     private Turret currentPointedTurret;
 
     [SerializeField]
-    private float buildRange = 3f;
-
-    [SerializeField]
     private LayerMask buildLayerMask;
 
     [SerializeField]
@@ -23,12 +20,20 @@ public class WorldModule : Holdable, IInteractable
         AdjustPreviewMesh();
     }
 
+    private void BindEvents()
+    {
+        TurretFinder.Instance.OnCurrentTurretChanged += HandleCurrentTurret;
+    }
+
+    private void UnbindEvents()
+    {
+        TurretFinder.Instance.OnCurrentTurretChanged -= HandleCurrentTurret;
+    }
+
     private void Update()
     {
         if (!isHeld)
             return;
-
-        TryFindTurretPlacement();
 
         TryPlacePreview();
     }
@@ -39,29 +44,25 @@ public class WorldModule : Holdable, IInteractable
             return;
 
         PickUpItem(player);
+        BindEvents();
     }
 
     public override void DropItem(Player player, Transform dropOrigin)
     {
         base.DropItem(player, dropOrigin);
         TryDisablePreview();
+        UnbindEvents();
     }
 
-    private void TryFindTurretPlacement()
+    private void HandleCurrentTurret(Turret turret)
     {
-        Ray ray = new(Camera.main.transform.position, Camera.main.transform.forward);
+        if (turret == null)
+            currentPointedTurret.ClearPreviewModuleEffects();
 
-        Turret turretPlacement = null;
+        currentPointedTurret = turret;
 
-        if (Physics.Raycast(ray, out RaycastHit hit, buildRange, buildLayerMask))
-        {
-            turretPlacement = hit.collider.GetComponentInParent<Turret>();
-        }
-
-        if (turretPlacement == currentPointedTurret)
-            return;
-
-        currentPointedTurret = turretPlacement;
+        if (currentPointedTurret != null)
+            currentPointedTurret.PreviewApplyModuleEffects(definition.builtPrefab);
     }
 
     public override void UseItem(Player player)
@@ -94,6 +95,7 @@ public class WorldModule : Holdable, IInteractable
     {
         player.HeldController.UnequipItem(false);
         gameObject.SetActive(false);
+        UnbindEvents();
     }
 
     private void TryPlacePreview()

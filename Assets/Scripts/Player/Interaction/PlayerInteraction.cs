@@ -11,9 +11,13 @@ public class PlayerInteraction
 
     private IHighlightable currentHighlighted;
 
+    private Turret currentTurret;
+
     private float interactionDistance = 2f;
 
     private LayerMask interactionMask;
+
+    private LayerMask turretMask;
 
     public PlayerInteraction(Player player, 
         Camera playerCamera,
@@ -97,5 +101,15 @@ public class PlayerInteraction
 
         //si es distinto, siempre asignamos el nuevo item
         currentHighlighted = highlightable;
+    }
+
+    private void TryFindTurret()
+    {
+        Ray ray = new(playerCamera.transform.position, playerCamera.transform.forward);
+
+        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance, turretMask))
+        {
+            return;
+        }
     }
 }

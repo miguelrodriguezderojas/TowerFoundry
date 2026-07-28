@@ -27,7 +27,7 @@ public class Player : MonoBehaviour, IWorldInitializable
     [Header("Player Interaction")]
 
     [SerializeField]
-    private float interactionDistance = 2f;
+    private float interactionDistance = 3f;
 
     [SerializeField]
     private LayerMask interactionMask;
