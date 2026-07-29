@@ -1,46 +1,67 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public class MultiTool : Holdable, IInteractable
 {
+    private MultiToolAttractor attractor;
+
+    private MultiToolTransfer transfer;
+
     public bool CanInteract => true;
 
-    private bool absorbing = false;
-
-    private bool ejecting = false;
+    [Header("Attractor")]
 
     [SerializeField] private Transform attractionPoint;
 
-    [SerializeField] private float attractionRadius = 5f;
+    [SerializeField] private float radius = 5;
 
-    [SerializeField] private float attractionAngle = 35f;
-
-    [SerializeField] private LayerMask screwLayer;
+    [SerializeField] private float angle = 35;
 
     [SerializeField] private float searchInterval = 0.1f;
 
-    private float nextSearchTime;
+    [SerializeField] private LayerMask screwLayer;
 
-    private float screwAmount = 0;
+    [Header("Transfer")]
 
-    private List<Screw> currentAttractedScrews = new List<Screw>();
+    [SerializeField]
+    private ScrewStorage toolStorage;
+
+    [SerializeField]
+    private int amountPerTick = 5;
+
+    [SerializeField]
+    private float interval = 0.1f;
+
+    [Header("Collector")]
+
+    [SerializeField]
+    private MultiToolCollector collector;
+
+    [Header("Storage")]
+
+    [SerializeField]
+    private ScrewStorage storage;
+
+    private void OnEnable()
+    {
+        collector.OnScrewCollected += HandleScrewCollected;
+    }
+
+    private void OnDisable()
+    {
+        collector.OnScrewCollected -= HandleScrewCollected;
+    }
+
+    protected override void Awake()
+    {
+        base.Awake();
+        transfer = new MultiToolTransfer(toolStorage, amountPerTick, interval);
+        attractor = new MultiToolAttractor(attractionPoint, radius, angle, searchInterval, screwLayer);
+    }
 
     private void Update()
     {
-        if (absorbing)
-        {
-            if (Time.time >= nextSearchTime)
-            {
-                SearchScrews();
-
-                nextSearchTime = Time.time + searchInterval;
-            }
-        }
-
-        if (ejecting)
-        {
-            // Expulsar tornillos
-        }
+        transfer.Tick();
+        attractor.Tick();
     }
 
     public void Interact(Player player)
@@ -49,139 +70,45 @@ public class MultiTool : Holdable, IInteractable
             return;
 
         PickUpItem(player);
+        transfer.BindEvents();
+    }
+
+    public override void DropItem(Player player, Transform dropOrigin)
+    {
+        base.DropItem(player, dropOrigin);
+        transfer.UnbindEvents();
     }
 
     public override void UseItem(Player player)
     {
-        if (ejecting)
+        if (transfer.IsActive())
             return;
-        absorbing = true;
+        attractor.Begin();
     }
 
     public override void CancelUseItem(Player player)
     {
-        if(absorbing)
-        {
-            TryStopAttractingScrews();
-        }
-
-        absorbing = false;
+        attractor.End();
     }
 
     public override void AlternativeUseItem(Player player)
     {
-        if (absorbing)
+        if (attractor.IsActive())
             return;
-        ejecting = true;
+        transfer.Begin();
     }
 
     public override void CancelAlternativeUseItem(Player player)
     {
-        ejecting = false;
+        transfer.End();
     }
 
-    private void SearchScrews()
+    private void HandleScrewCollected(Screw screw)
     {
-        Collider[] hits = Physics.OverlapSphere(
-            Camera.main.transform.position,
-            attractionRadius,
-            screwLayer);
+        attractor.TryRemoveAttractedScrew(screw);
 
-        foreach (Collider hit in hits)
-        {
-            Screw screw = hit.GetComponentInParent<Screw>();
+        storage.Add(1);
 
-            if (screw == null)
-                continue;
-
-            Vector3 direction = hit.transform.position - Camera.main.transform.position;
-
-            float angle = Vector3.Angle(
-                Camera.main.transform.forward,
-                direction);
-
-            if (angle > attractionAngle)
-                continue;
-
-            if (!currentAttractedScrews.Contains(screw))
-                currentAttractedScrews.Add(screw);
-
-            // El destino sigue siendo la punta del arma
-            screw.StartAttraction(attractionPoint);
-        }
-    }
-
-    private void TryStopAttractingScrews()
-    {
-        if (currentAttractedScrews.Count <= 0)
-            return;
-
-        foreach(Screw screw in currentAttractedScrews)
-        {
-            screw.StopAttraction();
-        }
-
-        currentAttractedScrews.Clear();
-    }
-
-    public void AddScrew(Screw screw)
-    {
-        if (currentAttractedScrews.Contains(screw))
-            currentAttractedScrews.Remove(screw);
-
-        screwAmount++;
-    }
-
-    public bool AcceptsScrews()
-    {
-        return absorbing;
-    }
-
-    private void OnDrawGizmos()
-    {
-        if (attractionPoint == null)
-            return;
-
-        Gizmos.color = Color.cyan;
-
-        // Esfera de alcance
-        Gizmos.DrawWireSphere(attractionPoint.position, attractionRadius);
-
-        Vector3 forward = attractionPoint.forward;
-
-        Quaternion leftRotation = Quaternion.AngleAxis(-attractionAngle, attractionPoint.up);
-        Quaternion rightRotation = Quaternion.AngleAxis(attractionAngle, attractionPoint.up);
-
-        Vector3 leftDirection = leftRotation * forward;
-        Vector3 rightDirection = rightRotation * forward;
-
-        // Límites del cono
-        Gizmos.DrawLine(
-            attractionPoint.position,
-            attractionPoint.position + leftDirection * attractionRadius);
-
-        Gizmos.DrawLine(
-            attractionPoint.position,
-            attractionPoint.position + rightDirection * attractionRadius);
-
-        // Arco del cono
-        const int segments = 30;
-
-        Vector3 previousPoint = attractionPoint.position + leftDirection * attractionRadius;
-
-        for (int i = 1; i <= segments; i++)
-        {
-            float t = i / (float)segments;
-
-            float angle = Mathf.Lerp(-attractionAngle, attractionAngle, t);
-
-            Vector3 dir = Quaternion.AngleAxis(angle, attractionPoint.up) * forward;
-
-            Vector3 point = attractionPoint.position + dir * attractionRadius;
-
-            Gizmos.DrawLine(previousPoint, point);
-
-            previousPoint = point;
-        }
+        Destroy(screw.gameObject);
     }
 }

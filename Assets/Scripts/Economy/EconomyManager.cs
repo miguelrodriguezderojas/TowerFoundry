@@ -14,6 +14,8 @@ public class EconomyManager : MonoBehaviour
     public void AddScrews(int amount)
     {
         availableScrews += amount;
+
+        Debug.Log("Total screws " + availableScrews);
     }
 
     public void SpendScrews(int amount)

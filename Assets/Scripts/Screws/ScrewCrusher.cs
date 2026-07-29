@@ -1,21 +1,15 @@
 using UnityEngine;
 
-public class ScrewCollector : MonoBehaviour
+public class ScrewCrusher : MonoBehaviour
 {
-    [SerializeField]
-    private MultiTool multiTool;
-
     private void OnTriggerEnter(Collider other)
     {
-        if (!multiTool.AcceptsScrews())
-            return;
-
         Screw screw = other.GetComponentInParent<Screw>();
 
         if (screw == null)
             return;
 
-        multiTool.AddScrew(screw);
+        EconomyManager.Instance.AddScrews(1);
 
         Destroy(screw.gameObject);
     }

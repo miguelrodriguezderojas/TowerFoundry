@@ -97,8 +97,9 @@ GameObject:
   - component: {fileID: 5146233947742193477}
   - component: {fileID: 4870608785582239309}
   - component: {fileID: 1672551624177018267}
-  - component: {fileID: 5728160894185617567}
-  - component: {fileID: 6188217117104041908}
+  - component: {fileID: 7481262009597683795}
+  - component: {fileID: 5788692948406070223}
+  - component: {fileID: 4521596345088938440}
   m_Layer: 0
   m_Name: MultiTool
   m_TagString: Untagged
@@ -168,13 +169,32 @@ MonoBehaviour:
   holdOffset: {fileID: 5232570560570068857}
   isHeld: 0
   attractionPoint: {fileID: 673481090102189645}
-  attractionRadius: 5
-  attractionAngle: 35
+  radius: 5
+  angle: 35
+  searchInterval: 0.1
   screwLayer:
     serializedVersion: 2
     m_Bits: 1024
-  searchInterval: 0.1
---- !u!114 &5728160894185617567
+  toolStorage: {fileID: 7481262009597683795}
+  amountPerTick: 5
+  interval: 0.1
+  collector: {fileID: 1089999190030926131}
+  storage: {fileID: 7481262009597683795}
+--- !u!114 &7481262009597683795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2734421464865080529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa9adb6dad441e349b5102846fdf3602, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  capacity: 500
+  currentAmount: 0
+--- !u!114 &5788692948406070223
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -188,11 +208,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   outlineMode: 0
   outlineColor: {r: 1, g: 1, b: 1, a: 1}
-  outlineWidth: 4
+  outlineWidth: 2
   precomputeOutline: 0
   bakeKeys: []
   bakeValues: []
---- !u!114 &6188217117104041908
+--- !u!114 &4521596345088938440
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -356,7 +376,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 666d8d5d81d7244489d70acec06d9a89, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  multiTool: {fileID: 1672551624177018267}
 --- !u!1 &6353412045534383309
 GameObject:
   m_ObjectHideFlags: 0
