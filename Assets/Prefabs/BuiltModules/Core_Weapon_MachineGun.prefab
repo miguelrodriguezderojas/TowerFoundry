@@ -51,7 +51,7 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: 425ab236818b9494f99ade563a13da6f, type: 2}
   meshParent: {fileID: 3128484646013930450}
   muzzleOrigin: {fileID: 5362031058345795570}
-  projectile: {fileID: 133207752006531060, guid: 64cbb710a7706eb40addabecaed7ccd5, type: 3}
+  projectileDefinition: {fileID: 11400000, guid: 5415bff7a4ad81b47b7935ba3db0ad3d, type: 2}
   shotsPerMinute: 500
   projectilePool: {fileID: 2091558327448271418}
 --- !u!114 &2091558327448271418
@@ -66,6 +66,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5264aa9a1cab6464ebd73ad5389e3228, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  projectilesParent: {fileID: 0}
 --- !u!1 &3268540656116399706
 GameObject:
   m_ObjectHideFlags: 0

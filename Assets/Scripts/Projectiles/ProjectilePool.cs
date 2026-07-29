@@ -11,14 +11,14 @@ public class ProjectilePool : MonoBehaviour
 
     public void CreatePool(WeaponBuiltModule weapon)
     {
-        int size = CalculatePoolSize(weapon.projectile, weapon.shotsPerMinute);
+        int size = CalculatePoolSize(weapon.projectileDefinition, weapon.shotsPerMinute);
 
         projectilesParent = new GameObject($"{weapon.GetType().Name.Replace("BuiltModule", "")} Pool");
         projectilesParent.transform.SetParent(null);
 
         for (int i = 0; i < size; i++)
         {
-            Projectile instance = Instantiate(weapon.projectile).GetComponent<Projectile>();
+            Projectile instance = Instantiate(weapon.projectileDefinition.projectilePrefab).GetComponent<Projectile>();
             instance.SetPool(this);
 
             instance.gameObject.SetActive(false);
@@ -28,13 +28,11 @@ public class ProjectilePool : MonoBehaviour
         }
     }
 
-    private int CalculatePoolSize(Projectile projectile, float shotsPerMinute)
+    private int CalculatePoolSize(ProjectileDefinition projectileDefinition, float shotsPerMinute)
     {
-        Projectile projectileComponent = projectile.GetComponent<Projectile>();
-
         float shotsPerSecond = shotsPerMinute / 60f;
 
-        int poolSize = Mathf.CeilToInt(shotsPerSecond * projectileComponent.Lifetime);
+        int poolSize = Mathf.CeilToInt(shotsPerSecond * projectileDefinition.lifetime);
 
         return poolSize * 2;
     }

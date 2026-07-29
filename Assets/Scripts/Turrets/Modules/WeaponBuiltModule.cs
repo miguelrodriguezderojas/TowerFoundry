@@ -5,7 +5,7 @@ public abstract class WeaponBuiltModule : BuiltModule
 {
     [SerializeField] protected Transform muzzleOrigin;
 
-    [SerializeField] public Projectile projectile;
+    [SerializeField] public ProjectileDefinition projectileDefinition;
 
     [SerializeField] public float shotsPerMinute = 60f;
 

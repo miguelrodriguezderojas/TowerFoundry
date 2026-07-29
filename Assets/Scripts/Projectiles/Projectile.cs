@@ -6,19 +6,11 @@ public abstract class Projectile : MonoBehaviour
     [SerializeField]
     protected Rigidbody rb;
 
-    [SerializeField]
-    protected float speed;
-
-    [SerializeField]
-    protected float lifetime = 10f;
-
-    public float Lifetime => lifetime;
-
     private ProjectilePool projectilePool;
 
     private IEnumerator coroutine;
 
-
+    public ProjectileDefinition projectileDefinition;
 
     public void SetPool(ProjectilePool projectilePool)
     {
@@ -30,7 +22,7 @@ public abstract class Projectile : MonoBehaviour
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
 
-        coroutine = EndLifetime(lifetime);
+        coroutine = EndLifetime(projectileDefinition.lifetime);
         StartCoroutine(coroutine);
     }
 
@@ -44,5 +36,18 @@ public abstract class Projectile : MonoBehaviour
     protected virtual void ReturnProjectile()
     {
         projectilePool.ReturnProjectile(this);
+    }
+
+    public virtual void OnHit(Enemy enemy)
+    {
+        if (enemy != null)
+        {
+            foreach (HitEffect effect in projectileDefinition.effects)
+            {
+                effect.Apply(enemy);
+            }
+        }
+
+        ReturnProjectile();
     }
 }
