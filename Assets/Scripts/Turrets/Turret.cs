@@ -84,7 +84,11 @@ public class Turret : MonoBehaviour
             WeaponBuiltModule weaponBuilt = builtModule as WeaponBuiltModule;
 
             if (weaponBuilt != null)
-                turretCombat.SetMuzzleOrigin(weaponBuilt.muzzleOrigin);
+            {
+                turretCombat.SetMuzzleOrigin(weaponBuilt.GetMuzzleOrigin());
+                turretCombat.SetWeaponBuiltModule(weaponBuilt);
+            }
+                
         }
 
         if (!turretCombat.combatActive)

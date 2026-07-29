@@ -11,6 +11,10 @@ public class TurretCombat : MonoBehaviour
 
     public TurretAimer TurretAimer => turretAimer;
 
+    private WeaponBuiltModule weaponBuiltModule;
+
+    public WeaponBuiltModule WeaponBuiltModule => weaponBuiltModule;
+
     public bool combatActive = false;
 
     private void Awake()
@@ -27,6 +31,8 @@ public class TurretCombat : MonoBehaviour
         Enemy target = targetFinder.AcquireNewTarget(100f);
 
         turretAimer.AimTo(target.aimOrigin.position, 50f);
+
+        weaponBuiltModule.TryShoot(target);
     }
 
     public void SetTurretRotators(List<TurretRotator> rotators)
@@ -37,5 +43,10 @@ public class TurretCombat : MonoBehaviour
     public void SetMuzzleOrigin(Transform muzzleOrigin)
     {
         turretAimer.SetMuzzleOrigin(muzzleOrigin);
+    }
+
+    public void SetWeaponBuiltModule(WeaponBuiltModule weaponBuiltModule)
+    {
+        this.weaponBuiltModule = weaponBuiltModule;
     }
 }
