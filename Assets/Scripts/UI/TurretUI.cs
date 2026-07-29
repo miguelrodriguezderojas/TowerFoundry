@@ -13,6 +13,9 @@ public class TurretUI : MonoBehaviour, IWorldInitializable
     private TextMeshProUGUI turretName;
 
     [SerializeField]
+    private TextMeshProUGUI rangeText;
+
+    [SerializeField]
     private TextMeshProUGUI weightText;
 
     [SerializeField]
@@ -69,6 +72,8 @@ public class TurretUI : MonoBehaviour, IWorldInitializable
     private void LoadUIData()
     {
         turretName.text = currentTurret.GetTurretDefinition().turretName;
+
+        LoadRangeData();
 
         LoadWeightData();
 
@@ -160,5 +165,23 @@ public class TurretUI : MonoBehaviour, IWorldInitializable
         };
 
         powerProgressBar.SetValue(progressBarValues);
+    }
+
+    private void LoadRangeData()
+    {
+        int currentRange = currentTurret.stats.Range;
+        int previewCurrentRange = currentTurret.previewStats.Range;
+
+        string rangeString = "";
+
+        rangeString += $"{currentRange}";
+
+        if (previewCurrentRange != 0)
+        {
+            string sign = previewCurrentRange > 0 ? "+" : "-";
+            rangeString += $" + {Mathf.Abs(previewCurrentRange)}";
+        }
+
+        rangeText.text = rangeString;
     }
 }

@@ -12,6 +12,8 @@ public class TurretStats
 
     public float FireRate;
 
+    public int Range;
+
     public void ResetStats()
     {
         CurrentWeight = 0;
@@ -20,5 +22,6 @@ public class TurretStats
         PowerConsumption = 0;
         Damage = 0;
         FireRate = 0;
+        Range = 0;
     }
 }

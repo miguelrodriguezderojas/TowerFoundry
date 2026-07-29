@@ -17,6 +17,9 @@ public class TurretCombat : MonoBehaviour
 
     public bool combatActive = false;
 
+    [SerializeField]
+    private Turret turret;
+
     private void Awake()
     {
         targetFinder = new TurretTargetFinder(TargetFinderMode.ClosestEnemy, transform);
@@ -28,7 +31,10 @@ public class TurretCombat : MonoBehaviour
         if (!combatActive)
             return;
 
-        Enemy target = targetFinder.AcquireNewTarget(100f);
+        Enemy target = targetFinder.AcquireNewTarget(turret.stats.Range);
+
+        if (target == null)
+            return;
 
         turretAimer.AimTo(target.aimOrigin.position, 50f);
 
@@ -48,5 +54,14 @@ public class TurretCombat : MonoBehaviour
     public void SetWeaponBuiltModule(WeaponBuiltModule weaponBuiltModule)
     {
         this.weaponBuiltModule = weaponBuiltModule;
+    }
+
+    private void OnDrawGizmos()
+    {
+        if (turret == null)
+            return;
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, turret.stats.Range);
     }
 }
