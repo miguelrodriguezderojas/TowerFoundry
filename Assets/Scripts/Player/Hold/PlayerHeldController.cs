@@ -26,6 +26,9 @@ public class PlayerHeldController
         InputManager.Instance.Actions.Player.Drop.performed += DropRequest;
         InputManager.Instance.Actions.Player.PrimaryUse.performed += UseItemRequest;
         InputManager.Instance.Actions.Player.SecondaryUse.performed += AlternativeUseItemRequest;
+
+        InputManager.Instance.Actions.Player.PrimaryUse.canceled += CancelUseItemRequest;
+        InputManager.Instance.Actions.Player.SecondaryUse.canceled += CancelAlternativeUseItemRequest;
     }
 
     private void UseItemRequest(InputAction.CallbackContext ctx)
@@ -34,10 +37,22 @@ public class PlayerHeldController
         currentHeldItem.UseItem(player);
     }
 
+    private void CancelUseItemRequest(InputAction.CallbackContext ctx)
+    {
+        if (currentHeldItem == null) return;
+        currentHeldItem.CancelUseItem(player);
+    }
+
     private void AlternativeUseItemRequest(InputAction.CallbackContext ctx)
     {
         if (currentHeldItem == null) return;
         currentHeldItem.AlternativeUseItem(player);
+    }
+
+    private void CancelAlternativeUseItemRequest(InputAction.CallbackContext ctx)
+    {
+        if (currentHeldItem == null) return;
+        currentHeldItem.CancelAlternativeUseItem(player);
     }
 
     private void DropRequest(InputAction.CallbackContext ctx)

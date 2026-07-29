@@ -41,7 +41,17 @@ public abstract class Holdable : MonoBehaviour
 
     }
 
+    public virtual void CancelUseItem(Player player)
+    {
+
+    }
+
     public virtual void AlternativeUseItem(Player player)
+    {
+
+    }
+
+    public virtual void CancelAlternativeUseItem(Player player)
     {
 
     }
