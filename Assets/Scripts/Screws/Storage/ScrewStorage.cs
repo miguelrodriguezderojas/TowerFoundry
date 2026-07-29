@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class ScrewStorage : MonoBehaviour, IScrewStorage
@@ -12,6 +13,8 @@ public class ScrewStorage : MonoBehaviour, IScrewStorage
 
     public int Capacity => capacity;
 
+    public event Action OnAmountChanged;
+
     public int Add(int amount)
     {
         int freeSpace = capacity - currentAmount;
@@ -19,6 +22,8 @@ public class ScrewStorage : MonoBehaviour, IScrewStorage
         int added = Mathf.Min(amount, freeSpace);
 
         currentAmount += added;
+
+        OnAmountChanged?.Invoke();
 
         return added;
     }
@@ -28,6 +33,8 @@ public class ScrewStorage : MonoBehaviour, IScrewStorage
         int removed = Mathf.Min(amount, currentAmount);
 
         currentAmount -= removed;
+
+        OnAmountChanged?.Invoke();
 
         return removed;
     }
