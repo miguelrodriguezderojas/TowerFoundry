@@ -127,6 +127,7 @@ GameObject:
   - component: {fileID: 5394778313459671202}
   - component: {fileID: 6971591470831657200}
   - component: {fileID: 5198878810237248173}
+  - component: {fileID: 790668230930119922}
   m_Layer: 0
   m_Name: IN_07_Inspection_Crawler
   m_TagString: Untagged
@@ -189,6 +190,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   aimOrigin: {fileID: 5212868460593047185}
   hitPoints: 100
+  screwsLoot: 20
+  screwsSpawner: {fileID: 790668230930119922}
+--- !u!114 &790668230930119922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2403455929023205334}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9253a4ef189130b4b988141e89c1a43e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  screwPrefab: {fileID: 4786918219285865984, guid: 8bbd278c0d5c4284fbb2bfe8c07b6d4f, type: 3}
+  minForce: 4
+  maxForce: 7
+  horizontalSpread: 0.1
 --- !u!1 &2993217897261155058
 GameObject:
   m_ObjectHideFlags: 0

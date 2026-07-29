@@ -1,0 +1,46 @@
+using UnityEngine;
+
+public class ScrewSpawner : MonoBehaviour
+{
+    [SerializeField] 
+    private Screw screwPrefab;
+
+    [SerializeField]
+    private float minForce;
+
+    [SerializeField]
+    private float maxForce;
+
+    [SerializeField]
+    [Range(0f, 1f)]
+    private float horizontalSpread = 0.5f;
+
+    public void Spawn(Vector3 position, int amount)
+    {
+        for (int i = 0; i < amount; i++)
+        {
+            SpawnSingle(position);
+        }
+    }
+
+    private void SpawnSingle(Vector3 position)
+    {
+        Screw screw = Instantiate(screwPrefab, position, Random.rotation);
+
+        Rigidbody rb = screw.GetComponent<Rigidbody>();
+
+        // Dirección horizontal aleatoria
+        Vector2 horizontal = Random.insideUnitCircle.normalized;
+
+        // Mucha componente vertical, poca horizontal
+        Vector3 dir = new Vector3(horizontal.x * horizontalSpread, 1f, horizontal.y * horizontalSpread).normalized;
+
+        rb.AddForce(
+            dir * Random.Range(minForce, maxForce),
+            ForceMode.Impulse);
+
+        rb.AddTorque(
+            Random.insideUnitSphere * 5f,
+            ForceMode.Impulse);
+    }
+}

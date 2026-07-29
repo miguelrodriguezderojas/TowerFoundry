@@ -7,6 +7,12 @@ public class Enemy : MonoBehaviour
     [SerializeField]
     private float hitPoints = 100;
 
+    [SerializeField]
+    private int screwsLoot = 20;
+
+    [SerializeField]
+    private ScrewSpawner screwsSpawner;
+
     private void Start()
     {
         EnemyManager.Instance.enemies.Add(this);
@@ -16,8 +22,6 @@ public class Enemy : MonoBehaviour
     {
         hitPoints -= amount;
 
-        Debug.Log(hitPoints);
-
         if (hitPoints <= 0)
             Die();
     }
@@ -25,6 +29,7 @@ public class Enemy : MonoBehaviour
     private void Die()
     {
         EnemyManager.Instance.enemies.Remove(this);
+        screwsSpawner.Spawn(transform.position, screwsLoot);
         gameObject.SetActive(false);
     }
 }
