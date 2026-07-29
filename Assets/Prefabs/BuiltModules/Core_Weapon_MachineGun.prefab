@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7734298130862873967}
   - component: {fileID: 3474570493521373568}
+  - component: {fileID: 2091558327448271418}
   m_Layer: 0
   m_Name: Core_Weapon_MachineGun
   m_TagString: Untagged
@@ -50,8 +51,21 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: 425ab236818b9494f99ade563a13da6f, type: 2}
   meshParent: {fileID: 3128484646013930450}
   muzzleOrigin: {fileID: 5362031058345795570}
-  projectile: {fileID: 5061343808069197501, guid: 64cbb710a7706eb40addabecaed7ccd5, type: 3}
-  shotsPerMinute: 300
+  projectile: {fileID: 133207752006531060, guid: 64cbb710a7706eb40addabecaed7ccd5, type: 3}
+  shotsPerMinute: 500
+  projectilePool: {fileID: 2091558327448271418}
+--- !u!114 &2091558327448271418
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1557094122671415955}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5264aa9a1cab6464ebd73ad5389e3228, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &3268540656116399706
 GameObject:
   m_ObjectHideFlags: 0

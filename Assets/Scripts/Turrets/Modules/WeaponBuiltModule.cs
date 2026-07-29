@@ -1,14 +1,23 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public abstract class WeaponBuiltModule : BuiltModule
 {
     [SerializeField] protected Transform muzzleOrigin;
 
-    [SerializeField] protected GameObject projectile;
+    [SerializeField] public Projectile projectile;
 
-    [SerializeField] protected float shotsPerMinute = 60f;
+    [SerializeField] public float shotsPerMinute = 60f;
 
     private float nextShootTime;
+
+    [SerializeField]
+    protected ProjectilePool projectilePool;
+
+    protected virtual void Awake()
+    {
+        projectilePool.CreatePool(this);
+    }
 
     public bool CanShoot()
     {

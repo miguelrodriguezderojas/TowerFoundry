@@ -1,0 +1,60 @@
+using ProjectZima.PolygonModularTurretsPack;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ProjectilePool : MonoBehaviour
+{
+    private Queue<Projectile> pool = new();
+
+    [SerializeField]
+    private GameObject projectilesParent;
+
+    public void CreatePool(WeaponBuiltModule weapon)
+    {
+        int size = CalculatePoolSize(weapon.projectile, weapon.shotsPerMinute);
+
+        projectilesParent = new GameObject($"{weapon.GetType().Name.Replace("BuiltModule", "")} Pool");
+        projectilesParent.transform.SetParent(null);
+
+        for (int i = 0; i < size; i++)
+        {
+            Projectile instance = Instantiate(weapon.projectile).GetComponent<Projectile>();
+            instance.SetPool(this);
+
+            instance.gameObject.SetActive(false);
+            instance.transform.parent = projectilesParent.transform;
+
+            pool.Enqueue(instance);
+        }
+    }
+
+    private int CalculatePoolSize(Projectile projectile, float shotsPerMinute)
+    {
+        Projectile projectileComponent = projectile.GetComponent<Projectile>();
+
+        float shotsPerSecond = shotsPerMinute / 60f;
+
+        int poolSize = Mathf.CeilToInt(shotsPerSecond * projectileComponent.Lifetime);
+
+        return poolSize * 2;
+    }
+
+    public Projectile GetProjectile()
+    {
+        if (pool.Count == 0)
+            return null;
+
+        Projectile projectile = pool.Dequeue();
+
+        projectile.gameObject.SetActive(true);
+
+        return projectile;
+    }
+
+    public void ReturnProjectile(Projectile projectile)
+    {
+        projectile.gameObject.SetActive(false);
+
+        pool.Enqueue(projectile);
+    }
+}

@@ -1,17 +1,13 @@
 using UnityEngine;
 
-public class Bullet : MonoBehaviour
+public class Bullet : Projectile
 {
-    [SerializeField]
-    private Rigidbody rb;
-
-    [SerializeField]
-    private float speed;
-
-    public void Initialize(Enemy target)
+    public override void Initialize(Enemy enemy)
     {
-        Vector3 direction = target.aimOrigin.position - transform.position;
+        Vector3 direction = (enemy.aimOrigin.position - transform.position).normalized;
 
         rb.AddForce(direction * speed);
+
+        base.Initialize(enemy);
     }
 }
