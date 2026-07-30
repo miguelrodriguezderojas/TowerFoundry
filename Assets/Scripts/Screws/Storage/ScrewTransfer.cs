@@ -1,19 +1,17 @@
 public static class ScrewTransfer
 {
-    public static int Transfer(IScrewStorage from, IScrewStorage to, int amount)
+    public static bool Transfer(IScrewStorage from, IScrewStorage to, int amount)
     {
         if (from == null || to == null)
-            return 0;
+            return false;
 
         int removed = from.Remove(amount);
 
-        int added = to.Add(removed);
+        if (removed == 0)
+            return false;
 
-        if (added < removed)
-        {
-            from.Add(removed - added);
-        }
+        to.Add(removed);
 
-        return added;
+        return true;
     }
 }

@@ -12,6 +12,8 @@ public class PlayerHeldController
     [HideInInspector]
     public Player player;
 
+    private bool canInteract = true;
+
     public PlayerHeldController(Player player, Transform holdParent, Transform dropOrigin)
     {
         this.player = player;
@@ -33,6 +35,9 @@ public class PlayerHeldController
 
     private void UseItemRequest(InputAction.CallbackContext ctx)
     {
+        if (!canInteract)
+            return;
+
         if (currentHeldItem == null) return;
         currentHeldItem.UseItem(player);
     }
@@ -45,6 +50,9 @@ public class PlayerHeldController
 
     private void AlternativeUseItemRequest(InputAction.CallbackContext ctx)
     {
+        if (!canInteract)
+            return;
+
         if (currentHeldItem == null) return;
         currentHeldItem.AlternativeUseItem(player);
     }
@@ -57,11 +65,17 @@ public class PlayerHeldController
 
     private void DropRequest(InputAction.CallbackContext ctx)
     {
+        if (!canInteract)
+            return;
+
         UnequipItem(true);
     }
 
     public void PickUpItem(Holdable holdable)
     {
+        if (!canInteract)
+            return;
+
         if (currentHeldItem != null)
         {
             UnequipItem(true);
@@ -90,5 +104,10 @@ public class PlayerHeldController
         }
         currentHeldItem.isHeld = false;
         currentHeldItem = null;
+    }
+
+    public void LockInteraction(bool locked)
+    {
+        canInteract = !locked;
     }
 }

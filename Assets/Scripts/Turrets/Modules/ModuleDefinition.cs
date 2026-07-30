@@ -17,4 +17,6 @@ public class ModuleDefinition : ScriptableObject
     public List<ModuleSlot> requiredModules;
 
     public List<ModuleSlot> parentModule;
+
+    public int price;
 }

@@ -2,9 +2,9 @@ public interface IScrewStorage
 {
     int CurrentAmount { get; }
 
-    int Capacity { get; }
-
-    int Add(int amount);
+    void Add(int amount);
 
     int Remove(int amount);
+
+    bool CanAfford(int amount);
 }

@@ -14,6 +14,8 @@ public class PlayerController
 
     private PlayerLookConfig playerLookConfig;
 
+    private bool canMove = true;
+
     public PlayerController(
         Player player, 
         CharacterController characterController,
@@ -31,7 +33,7 @@ public class PlayerController
 
     private void BindInputs()
     {
-        SetCursor(true);
+        SetCursor(false);
 
         InputManager.Instance.Actions.Player.Move.performed += OnMove;
         InputManager.Instance.Actions.Player.Move.canceled += OnMove;
@@ -47,6 +49,8 @@ public class PlayerController
 
     public void Tick(float deltaTime)
     {
+        if(!canMove) 
+            return;
         playerMovement.Tick(deltaTime);
         playerLook.Tick(deltaTime);
     }
@@ -71,13 +75,17 @@ public class PlayerController
         playerLook.SetLookInput(ctx.ReadValue<Vector2>());
     }
 
-    private void SetCursor(bool locked)
+    private void SetCursor(bool available)
     {
-        Cursor.lockState =
-            locked
-            ? CursorLockMode.Locked
-            : CursorLockMode.None;
+        Cursor.lockState = !available ? CursorLockMode.Locked : CursorLockMode.None;
 
-        Cursor.visible = !locked;
+        Cursor.visible = available;
+    }
+
+    public void LockMovement(bool locked)
+    {
+        canMove = !locked;
+
+        SetCursor(locked);
     }
 }

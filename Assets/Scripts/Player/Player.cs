@@ -58,4 +58,18 @@ public class Player : MonoBehaviour, IWorldInitializable
         playerController?.Tick(Time.deltaTime);
         playerInteraction?.Tick();
     }
+
+    public void OpenUI()
+    {
+        playerController?.LockMovement(true);
+        playerInteraction?.LockInteraction(true);
+        heldController?.LockInteraction(true);
+    }
+
+    public void CloseUI()
+    {
+        playerController?.LockMovement(false);
+        playerInteraction?.LockInteraction(false);
+        heldController?.LockInteraction(false);
+    }
 }

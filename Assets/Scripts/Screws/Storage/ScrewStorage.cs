@@ -3,29 +3,17 @@ using UnityEngine;
 
 public class ScrewStorage : MonoBehaviour, IScrewStorage
 {
-    [SerializeField]
-    private int capacity = 500;
-
-    [SerializeField]
     private int currentAmount = 0;
 
     public int CurrentAmount => currentAmount;
 
-    public int Capacity => capacity;
-
     public event Action OnAmountChanged;
 
-    public int Add(int amount)
+    public void Add(int amount)
     {
-        int freeSpace = capacity - currentAmount;
-
-        int added = Mathf.Min(amount, freeSpace);
-
-        currentAmount += added;
+        currentAmount += amount;
 
         OnAmountChanged?.Invoke();
-
-        return added;
     }
 
     public int Remove(int amount)
@@ -37,5 +25,10 @@ public class ScrewStorage : MonoBehaviour, IScrewStorage
         OnAmountChanged?.Invoke();
 
         return removed;
+    }
+
+    public bool CanAfford(int amount)
+    {
+        return currentAmount >= amount;
     }
 }

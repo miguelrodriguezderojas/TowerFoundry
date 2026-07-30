@@ -19,6 +19,8 @@ public class PlayerInteraction
 
     private LayerMask turretMask;
 
+    private bool canInteract = true;
+
     public PlayerInteraction(Player player, 
         Camera playerCamera,
         float interactionDistance,
@@ -39,6 +41,9 @@ public class PlayerInteraction
 
     private void InteractRequest(InputAction.CallbackContext ctx)
     {
+        if (!canInteract)
+            return;
+
         if (currentInteractable == null) return;
 
         if (!currentInteractable.CanInteract) return;
@@ -48,6 +53,8 @@ public class PlayerInteraction
 
     public void Tick()
     {
+        if (!canInteract)
+            return;
         TryFindInteractable();
     }
 
@@ -103,13 +110,8 @@ public class PlayerInteraction
         currentHighlighted = highlightable;
     }
 
-    private void TryFindTurret()
+    public void LockInteraction(bool locked)
     {
-        Ray ray = new(playerCamera.transform.position, playerCamera.transform.forward);
-
-        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance, turretMask))
-        {
-            return;
-        }
+        canInteract = !locked;
     }
 }
