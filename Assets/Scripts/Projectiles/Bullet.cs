@@ -6,6 +6,6 @@ public class Bullet : Projectile
     {
         base.Initialize(direction);
 
-        rb.AddForce(direction * projectileDefinition.speed);
+        rb.linearVelocity = direction * projectileDefinition.speed;
     }
 }

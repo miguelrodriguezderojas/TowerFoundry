@@ -53,4 +53,30 @@ public class Enemy : MonoBehaviour
         screwsSpawner.Spawn(transform.position, definition.screwsReward);
         gameObject.SetActive(false);
     }
+
+    public Vector3 GetInterceptPosition(Vector3 shooterPosition, float projectileSpeed)
+    {
+        // Diferencia de altura entre el centro del enemigo y el punto al que queremos apuntar.
+        float aimYOffset = aimOrigin.position.y - transform.position.y;
+
+        float flightTime = Vector3.Distance(shooterPosition, aimOrigin.position) / projectileSpeed;
+
+        // Refinamos dos veces
+        for (int i = 0; i < 2; i++)
+        {
+            float futureDistance = pathFollower.DistanceTravelled + pathFollower.CurrentSpeed * flightTime;
+
+            Vector3 futurePosition = pathFollower.Path.GetPositionAtDistance(futureDistance);
+            futurePosition.y += aimYOffset;
+
+            flightTime = Vector3.Distance(shooterPosition, futurePosition) / projectileSpeed;
+        }
+
+        float finalDistance = pathFollower.DistanceTravelled + pathFollower.CurrentSpeed * flightTime;
+
+        Vector3 interceptPosition = pathFollower.Path.GetPositionAtDistance(finalDistance);
+        interceptPosition.y += aimYOffset;
+
+        return interceptPosition;
+    }
 }

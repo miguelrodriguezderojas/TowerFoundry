@@ -4,6 +4,8 @@ using UnityEngine.AI;
 
 public class EnemyPathFollower
 {
+    private const float WaypointReachedDistance = 0.2f;
+
     private NavMeshAgent agent;
 
     private PathDefinition path;
@@ -11,25 +13,62 @@ public class EnemyPathFollower
 
     public event Action OnDestinationReached;
 
+    public PathDefinition Path => path;
+
+    public float CurrentSpeed => agent.velocity.magnitude;
+
+    public float DistanceTravelled
+    {
+        get
+        {
+            if (path == null)
+                return 0f;
+
+            if (currentWaypoint <= 0)
+                return 0f;
+
+            if (currentWaypoint >= path.Waypoints.Count)
+                return path.TotalLength;
+
+            Vector3 segmentStart = path.Waypoints[currentWaypoint - 1].position;
+            Vector3 segmentEnd = path.Waypoints[currentWaypoint].position;
+
+            Vector3 segment = segmentEnd - segmentStart;
+            float segmentLength = segment.magnitude;
+
+            if (segmentLength <= Mathf.Epsilon)
+                return path.GetDistanceToWaypoint(currentWaypoint - 1);
+
+            Vector3 toAgent = agent.transform.position - segmentStart;
+
+            float distanceIntoSegment = Mathf.Clamp(
+                Vector3.Dot(toAgent, segment.normalized),
+                0f,
+                segmentLength);
+
+            return path.GetDistanceToWaypoint(currentWaypoint - 1) + distanceIntoSegment;
+        }
+    }
+
     public void Initialize(PathDefinition path, float moveSpeed, NavMeshAgent agent)
     {
-        this.path = path;   
+        this.path = path;
         this.agent = agent;
+
         agent.speed = moveSpeed;
 
-        currentWaypoint = 0;
-        agent.SetDestination(path.Waypoints[0].position);
+        agent.Warp(path.Waypoints[0].position);
+
+        currentWaypoint = 1;
+        agent.SetDestination(path.Waypoints[1].position);
     }
 
     public void Tick()
     {
-        if (path == null)
+        if (path == null || agent.pathPending)
             return;
 
-        if (agent.pathPending)
-            return;
-
-        if (agent.remainingDistance > 0.2f)
+        if (agent.remainingDistance > WaypointReachedDistance)
             return;
 
         currentWaypoint++;
