@@ -3,13 +3,26 @@ using UnityEngine;
 
 public class TurretAimer
 {
-    private List<TurretRotator> turretRotators = new List<TurretRotator>();
+    private readonly List<TurretRotator> turretRotators = new();
 
     private Transform muzzleOrigin;
 
+    private Vector3 aimPoint;
+
+    private bool hasAimPoint;
+
+    private float rotationSpeed;
+
+    private const float LockAngle = 1f;
+
+    public AimState State { get; private set; } = AimState.Idle;
+
+    public bool TargetLocked => State == AimState.Locked;
+
     public void SetRotators(List<TurretRotator> rotators)
     {
-        turretRotators = rotators;
+        turretRotators.Clear();
+        turretRotators.AddRange(rotators);
     }
 
     public void SetMuzzleOrigin(Transform muzzleOrigin)
@@ -17,28 +30,63 @@ public class TurretAimer
         this.muzzleOrigin = muzzleOrigin;
     }
 
-    public void AimTo(Vector3 position, float rotationSpeed)
+    public void SetAimPoint(Vector3 point, float rotationSpeed)
     {
-        foreach(TurretRotator rotator in turretRotators)
+        aimPoint = point;
+        this.rotationSpeed = rotationSpeed;
+        hasAimPoint = true;
+    }
+
+    public void ClearAimPoint()
+    {
+        hasAimPoint = false;
+        State = AimState.Idle;
+    }
+
+    public void Update()
+    {
+        if (!hasAimPoint || muzzleOrigin == null)
         {
-            rotator.RotateTo(position, muzzleOrigin.position, rotationSpeed);
+            State = AimState.Idle;
+            return;
         }
 
-        DrawTargetRay(position);
-        DrawAimRay(100f);
+        foreach (TurretRotator rotator in turretRotators)
+        {
+            rotator.RotateTo(aimPoint, muzzleOrigin.position, rotationSpeed);
+        }
+
+        State = IsLocked() ? AimState.Locked : AimState.Rotating;
+
+        DrawDebug();
     }
 
-    public void DrawTargetRay(Vector3 destination)
+    private bool IsLocked()
     {
-        if (muzzleOrigin == null)
-            return;
+        Vector3 desiredDirection = (aimPoint - muzzleOrigin.position).normalized;
 
-        Debug.DrawLine(muzzleOrigin.position, destination, Color.red);
+        float angle = Vector3.Angle(muzzleOrigin.forward, desiredDirection);
+
+        return angle <= LockAngle;
     }
 
-    public void DrawAimRay(float length = 100f)
+    private void DrawDebug()
     {
-        if (muzzleOrigin == null) return;
-        Debug.DrawLine(muzzleOrigin.position, muzzleOrigin.position + muzzleOrigin.forward * length, Color.blue);
+        Debug.DrawLine(
+            muzzleOrigin.position,
+            aimPoint,
+            Color.red);
+
+        Debug.DrawRay(
+            muzzleOrigin.position,
+            muzzleOrigin.forward * 100f,
+            Color.blue);
     }
+}
+
+public enum AimState
+{
+    Idle,
+    Rotating,
+    Locked
 }

@@ -24,19 +24,19 @@ public abstract class WeaponBuiltModule : BuiltModule
         return Time.time >= nextShootTime;
     }
 
-    public bool TryShoot(Enemy target)
+    public bool TryShoot()
     {
         if (!CanShoot())
             return false;
 
         nextShootTime = Time.time + (60f / shotsPerMinute);
 
-        Shoot(target);
+        Shoot();
 
         return true;
     }
 
-    protected abstract void Shoot(Enemy target);
+    protected abstract void Shoot();
 
     public Transform GetMuzzleOrigin()
     {

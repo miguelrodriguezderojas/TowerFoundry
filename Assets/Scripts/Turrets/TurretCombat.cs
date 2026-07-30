@@ -20,6 +20,9 @@ public class TurretCombat : MonoBehaviour
     [SerializeField]
     private Turret turret;
 
+    [SerializeField]
+    private float rotationSpeed = 50f;
+
     private void Awake()
     {
         targetFinder = new TurretTargetFinder(TargetFinderMode.ClosestEnemy, transform);
@@ -34,11 +37,18 @@ public class TurretCombat : MonoBehaviour
         Enemy target = targetFinder.AcquireNewTarget(turret.stats.Range);
 
         if (target == null)
+        {
+            turretAimer.ClearAimPoint();
             return;
+        }
 
-        turretAimer.AimTo(target.aimOrigin.position, 50f);
+        turretAimer.SetAimPoint(target.aimOrigin.position, rotationSpeed);
+        turretAimer.Update();
 
-        weaponBuiltModule.TryShoot(target);
+        if (turretAimer.TargetLocked)
+        {
+            weaponBuiltModule.TryShoot();
+        }
     }
 
     public void SetTurretRotators(List<TurretRotator> rotators)

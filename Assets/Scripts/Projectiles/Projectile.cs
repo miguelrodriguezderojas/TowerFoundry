@@ -17,7 +17,7 @@ public abstract class Projectile : MonoBehaviour
         this.projectilePool = projectilePool;
     }
 
-    public virtual void Initialize(Enemy enemy)
+    public virtual void Initialize(Vector3 direction)
     {
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;

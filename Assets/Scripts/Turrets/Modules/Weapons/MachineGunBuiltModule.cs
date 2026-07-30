@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class MachineGunBuiltModule : WeaponBuiltModule
 {
-    protected override void Shoot(Enemy target)
+    protected override void Shoot()
     {
         Projectile projectile = projectilePool.GetProjectile();
 
@@ -11,6 +11,6 @@ public class MachineGunBuiltModule : WeaponBuiltModule
         Bullet projectileComponent = projectile.GetComponent<Bullet>();
 
         if (projectileComponent != null)
-            projectileComponent.Initialize(target);
+            projectileComponent.Initialize(muzzleOrigin.forward);
     }
 }
