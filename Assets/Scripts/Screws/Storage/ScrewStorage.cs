@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class ScrewStorage : MonoBehaviour, IScrewStorage
 {
+    [SerializeField]
     private int currentAmount = 0;
 
     public int CurrentAmount => currentAmount;

@@ -46,7 +46,7 @@ public class TurretTargetFinder
 
         float bestDistance = float.MaxValue;
 
-        foreach (var enemy in EnemyManager.Instance.enemies)
+        foreach (var enemy in EnemyManager.Instance.GetEnemies())
         {
             float distance = Vector3.Distance(
                 turretTransform.position,
@@ -67,12 +67,12 @@ public class TurretTargetFinder
 
     private Enemy FindFirstEnemy(float maxRange)
     {
-        return EnemyManager.Instance.enemies.FirstOrDefault();
+        return EnemyManager.Instance.GetEnemies().FirstOrDefault();
     }
 
     private Enemy FindLastEnemy(float maxRange)
     {
-        return EnemyManager.Instance.enemies.LastOrDefault();
+        return EnemyManager.Instance.GetEnemies().LastOrDefault();
     }
 }
 

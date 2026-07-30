@@ -1,35 +1,56 @@
 using UnityEngine;
+using UnityEngine.AI;
 
+[RequireComponent(typeof(NavMeshAgent))]
 public class Enemy : MonoBehaviour
 {
     public Transform aimOrigin;
 
-    [SerializeField]
-    private float hitPoints = 100;
-
-    [SerializeField]
-    private int screwsLoot = 20;
+    private float currentHealth = 100;
 
     [SerializeField]
     private ScrewSpawner screwsSpawner;
 
-    private void Start()
+    [HideInInspector]
+    public EnemyDefinition definition;
+
+    private EnemyPathFollower pathFollower;
+
+    private void Awake()
     {
-        EnemyManager.Instance.enemies.Add(this);
+        pathFollower = new EnemyPathFollower();
+    }
+
+    public void Initialize(EnemyDefinition definition, PathDefinition path)
+    {
+        this.definition = definition;
+
+        currentHealth = definition.maxHealth;
+
+        NavMeshAgent agent = GetComponent<NavMeshAgent>();
+
+        pathFollower.Initialize(path, this.definition.moveSpeed, agent);
+
+        EnemyManager.Instance.Register(this);
+    }
+
+    private void Update()
+    {
+        pathFollower?.Tick();
     }
 
     public void TakeDamage(float amount)
     {
-        hitPoints -= amount;
+        currentHealth -= amount;
 
-        if (hitPoints <= 0)
+        if (currentHealth <= 0)
             Die();
     }
 
     private void Die()
     {
-        EnemyManager.Instance.enemies.Remove(this);
-        screwsSpawner.Spawn(transform.position, screwsLoot);
+        EnemyManager.Instance.Unregister(this);
+        screwsSpawner.Spawn(transform.position, definition.screwsReward);
         gameObject.SetActive(false);
     }
 }
