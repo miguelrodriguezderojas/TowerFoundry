@@ -7,9 +7,6 @@ public class WorldModule : Holdable, IInteractable
     private Turret currentPointedTurret;
 
     [SerializeField]
-    private LayerMask buildLayerMask;
-
-    [SerializeField]
     private ModuleDefinition definition;
 
     [SerializeField]
