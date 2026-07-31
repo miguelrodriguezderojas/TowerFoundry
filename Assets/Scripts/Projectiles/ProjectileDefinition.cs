@@ -13,4 +13,6 @@ public class ProjectileDefinition : ScriptableObject
     public float speed;
 
     public float lifetime;
+
+    public int piercings;
 }

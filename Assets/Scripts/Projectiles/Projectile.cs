@@ -12,6 +12,8 @@ public abstract class Projectile : MonoBehaviour
 
     public ProjectileDefinition projectileDefinition;
 
+    private int remainingPiercings;
+
     public void SetPool(ProjectilePool projectilePool)
     {
         this.projectilePool = projectilePool;
@@ -21,6 +23,8 @@ public abstract class Projectile : MonoBehaviour
     {
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
+
+        remainingPiercings = projectileDefinition.piercings;
 
         coroutine = EndLifetime(projectileDefinition.lifetime);
         StartCoroutine(coroutine);
@@ -40,14 +44,14 @@ public abstract class Projectile : MonoBehaviour
 
     public virtual void OnHit(Enemy enemy)
     {
-        if (enemy != null)
+        foreach (HitEffect effect in projectileDefinition.effects)
         {
-            foreach (HitEffect effect in projectileDefinition.effects)
-            {
-                effect.Apply(enemy);
-            }
+            effect.Apply(enemy);
         }
 
-        ReturnProjectile();
+        remainingPiercings--;
+
+        if(remainingPiercings < 0)
+            ReturnProjectile();
     }
 }
