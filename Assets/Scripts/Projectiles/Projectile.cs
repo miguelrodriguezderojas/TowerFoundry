@@ -42,16 +42,16 @@ public abstract class Projectile : MonoBehaviour
         projectilePool.ReturnProjectile(this);
     }
 
-    public virtual void OnHit(Enemy enemy)
+    public virtual void OnHit(Enemy enemy, Vector3 impactPoint)
     {
         foreach (HitEffect effect in projectileDefinition.effects)
         {
-            effect.Apply(enemy);
+            effect.Apply(enemy, impactPoint);
         }
 
         remainingPiercings--;
 
-        if(remainingPiercings < 0)
-            ReturnProjectile();
+        if (remainingPiercings < 0)
+            ReturnProjectile();   
     }
 }

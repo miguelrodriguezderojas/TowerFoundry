@@ -5,8 +5,12 @@ public class DamageEffect : HitEffect
 {
     public float damage;
 
-    public override void Apply(Enemy enemy)
+    public override void Apply(Enemy enemy, Vector3 position)
     {
+        if (enemy == null)
+            return;
+
         enemy.TakeDamage(damage);
     }
+
 }

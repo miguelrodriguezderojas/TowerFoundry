@@ -9,9 +9,8 @@ public class ProjectileHitter : MonoBehaviour
     {
         Enemy enemy = other.GetComponentInParent<Enemy>();
 
-        if (enemy == null)
-            return;
+        Vector3 impactPoint = other.ClosestPoint(transform.position);
 
-        projectile.OnHit(enemy);
+        projectile.OnHit(enemy, impactPoint);
     }
 }
