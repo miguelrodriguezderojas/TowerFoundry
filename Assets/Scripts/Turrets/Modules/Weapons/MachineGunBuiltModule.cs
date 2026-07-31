@@ -1,16 +1,15 @@
+using System.Linq;
 using UnityEngine;
 
 public class MachineGunBuiltModule : WeaponBuiltModule
 {
     protected override void Shoot()
     {
-        Projectile projectile = projectilePool.GetProjectile();
+        Transform muzzleOrigin = muzzleOrigins.FirstOrDefault();
 
-        projectile.transform.SetPositionAndRotation(muzzleOrigin.position, muzzleOrigin.rotation);
+        if (muzzleOrigin == null)
+            return;
 
-        Bullet projectileComponent = projectile.GetComponent<Bullet>();
-
-        if (projectileComponent != null)
-            projectileComponent.Initialize(muzzleOrigin.forward);
+        InitializeBullet(muzzleOrigin.position, muzzleOrigin.forward);
     }
 }

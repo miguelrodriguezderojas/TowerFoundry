@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class TurretCombat : MonoBehaviour
@@ -42,7 +43,7 @@ public class TurretCombat : MonoBehaviour
             return;
         }
 
-        Vector3 aimPoint = target.GetInterceptPosition(weaponBuiltModule.GetMuzzleOrigin().position, weaponBuiltModule.projectileDefinition.speed);
+        Vector3 aimPoint = target.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.projectileDefinition.speed);
 
         turretAimer.SetAimPoint(aimPoint, rotationSpeed);
         turretAimer.Update();
@@ -60,7 +61,7 @@ public class TurretCombat : MonoBehaviour
 
     public void SetMuzzleOrigin(Transform muzzleOrigin)
     {
-        turretAimer.SetMuzzleOrigin(muzzleOrigin);
+        turretAimer.SetAimOrigin(muzzleOrigin);
     }
 
     public void SetWeaponBuiltModule(WeaponBuiltModule weaponBuiltModule)

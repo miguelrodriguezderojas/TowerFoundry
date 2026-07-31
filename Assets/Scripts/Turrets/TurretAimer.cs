@@ -5,7 +5,7 @@ public class TurretAimer
 {
     private readonly List<TurretRotator> turretRotators = new();
 
-    private Transform muzzleOrigin;
+    private Transform aimOrigin;
 
     private Vector3 aimPoint;
 
@@ -25,9 +25,9 @@ public class TurretAimer
         turretRotators.AddRange(rotators);
     }
 
-    public void SetMuzzleOrigin(Transform muzzleOrigin)
+    public void SetAimOrigin(Transform aimOrigin)
     {
-        this.muzzleOrigin = muzzleOrigin;
+        this.aimOrigin = aimOrigin;
     }
 
     public void SetAimPoint(Vector3 point, float rotationSpeed)
@@ -45,7 +45,7 @@ public class TurretAimer
 
     public void Update()
     {
-        if (!hasAimPoint || muzzleOrigin == null)
+        if (!hasAimPoint || aimOrigin == null)
         {
             State = AimState.Idle;
             return;
@@ -53,7 +53,7 @@ public class TurretAimer
 
         foreach (TurretRotator rotator in turretRotators)
         {
-            rotator.RotateTo(aimPoint, muzzleOrigin.position, rotationSpeed);
+            rotator.RotateTo(aimPoint, aimOrigin.position, rotationSpeed);
         }
 
         State = IsLocked() ? AimState.Locked : AimState.Rotating;
@@ -63,9 +63,9 @@ public class TurretAimer
 
     private bool IsLocked()
     {
-        Vector3 desiredDirection = (aimPoint - muzzleOrigin.position).normalized;
+        Vector3 desiredDirection = (aimPoint - aimOrigin.position).normalized;
 
-        float angle = Vector3.Angle(muzzleOrigin.forward, desiredDirection);
+        float angle = Vector3.Angle(aimOrigin.forward, desiredDirection);
 
         return angle <= LockAngle;
     }
@@ -73,13 +73,13 @@ public class TurretAimer
     private void DrawDebug()
     {
         Debug.DrawLine(
-            muzzleOrigin.position,
+            aimOrigin.position,
             aimPoint,
             Color.red);
 
         Debug.DrawRay(
-            muzzleOrigin.position,
-            muzzleOrigin.forward * 100f,
+            aimOrigin.position,
+            aimOrigin.forward * 100f,
             Color.blue);
     }
 }

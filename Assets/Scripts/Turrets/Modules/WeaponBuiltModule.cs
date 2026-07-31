@@ -3,11 +3,15 @@ using UnityEngine;
 
 public abstract class WeaponBuiltModule : BuiltModule
 {
-    [SerializeField] protected Transform muzzleOrigin;
+    [SerializeField] protected List<Transform> muzzleOrigins;
+
+    [SerializeField] protected Transform aimOrigin;
 
     [SerializeField] public ProjectileDefinition projectileDefinition;
 
     [SerializeField] public float shotsPerMinute = 60f;
+
+    [SerializeField] public int projectilesPerShot = 1;
 
     private float nextShootTime;
 
@@ -38,8 +42,26 @@ public abstract class WeaponBuiltModule : BuiltModule
 
     protected abstract void Shoot();
 
-    public Transform GetMuzzleOrigin()
+    public List<Transform> GetMuzzleOrigin()
     {
-        return muzzleOrigin;
+        return muzzleOrigins;
+    }
+
+    public Transform GetAimOrigin()
+    {
+        return aimOrigin;
+    }
+
+    protected void InitializeBullet(Vector3 position, Vector3 direction)
+    {
+        Projectile projectile = projectilePool.GetProjectile();
+
+        projectile.transform.position = position;
+        projectile.transform.LookAt(direction);
+
+        Bullet projectileComponent = projectile.GetComponent<Bullet>();
+
+        if (projectileComponent != null)
+            projectileComponent.Initialize(direction);
     }
 }

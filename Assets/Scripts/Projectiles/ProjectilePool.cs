@@ -11,7 +11,7 @@ public class ProjectilePool : MonoBehaviour
 
     public void CreatePool(WeaponBuiltModule weapon)
     {
-        int size = CalculatePoolSize(weapon.projectileDefinition, weapon.shotsPerMinute);
+        int size = CalculatePoolSize(weapon.projectileDefinition, weapon.shotsPerMinute * weapon.projectilesPerShot);
 
         projectilesParent = new GameObject($"{weapon.GetType().Name.Replace("BuiltModule", "")} Pool");
         projectilesParent.transform.SetParent(null);
