@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Tower Foundry/Hit Effects/Explosion", fileName = "Explosion")]
 
 public class ExplosionEffect : HitEffect
 {
-    public float explosionDamage;
+    public List<HitEffect> explosionEffects;
 
     public float explosionRadius;
 
@@ -28,13 +29,16 @@ public class ExplosionEffect : HitEffect
             Enemy enemy = overlapResults[i].GetComponentInParent<Enemy>();
 
             if (enemy != null)
-                ApplyExplosionToEnemy(enemy);
+                ApplyExplosionToEnemy(enemy, position);
         }
     }
 
-    private void ApplyExplosionToEnemy(Enemy enemy)
+    private void ApplyExplosionToEnemy(Enemy enemy, Vector3 position)
     {
-        enemy.TakeDamage(explosionDamage);
+        foreach (HitEffect effect in explosionEffects)
+        {
+            effect.Apply(enemy, position);
+        }
     }
 
     private void DrawDebugSphere(Vector3 center, float radius, Color color, float duration)

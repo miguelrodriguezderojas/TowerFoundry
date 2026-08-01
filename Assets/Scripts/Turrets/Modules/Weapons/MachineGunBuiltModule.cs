@@ -5,11 +5,9 @@ public class MachineGunBuiltModule : WeaponBuiltModule
 {
     protected override void Shoot()
     {
-        Transform muzzleOrigin = muzzleOrigins.FirstOrDefault();
-
-        if (muzzleOrigin == null)
-            return;
-
-        InitializeBullet(muzzleOrigin.position, muzzleOrigin.forward);
+        foreach(Transform muzzle in muzzleOrigins)
+        {
+            InitializeBullet(muzzle.position, muzzle.forward);
+        }
     }
 }

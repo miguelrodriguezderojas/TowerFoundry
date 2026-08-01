@@ -7,15 +7,6 @@ public class ShotgunBuiltModule : WeaponBuiltModule
 
     protected override void Shoot()
     {
-        //for (int i = 0; i < muzzleOrigins.Count; i++)
-        //{
-        //    Transform muzzle = muzzleOrigins[i];
-
-        //    int shellCount = GetShellsForMuzzle(i);
-
-        //    FireSpread(muzzle, shellCount);
-        //}
-
         int muzzleCount = muzzleOrigins.Count;
 
         for (int shell = 0; shell < projectilesPerShot; shell++)
