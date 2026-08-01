@@ -53,6 +53,11 @@ public class Enemy : MonoBehaviour
         pathFollower.StopMovement(time);
     }
 
+    public void SlowMovement(float amount, float time)
+    {
+        pathFollower.SlowMovement(amount, time);
+    }
+
     private void Die()
     {
         EnemyManager.Instance.Unregister(this);

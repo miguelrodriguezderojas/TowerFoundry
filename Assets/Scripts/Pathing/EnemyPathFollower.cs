@@ -13,6 +13,12 @@ public class EnemyPathFollower
 
     private float stopTimer;
 
+    private float slowTimer;
+
+    private float currentSpeedMultiplier = 1f;
+
+    private float originalSpeed;
+
     public event Action OnDestinationReached;
 
     public PathDefinition Path => path;
@@ -57,6 +63,7 @@ public class EnemyPathFollower
         this.path = path;
         this.agent = agent;
 
+        originalSpeed = moveSpeed;
         agent.speed = moveSpeed;
 
         agent.Warp(path.Waypoints[0].position);
@@ -69,6 +76,14 @@ public class EnemyPathFollower
     {
         stopTimer = Mathf.Max(stopTimer, time);
         agent.isStopped = true;
+    }
+
+    public void SlowMovement(float amount, float time)
+    {
+        slowTimer = Mathf.Max(slowTimer, time);
+        currentSpeedMultiplier = Mathf.Min(currentSpeedMultiplier, amount);
+
+        agent.speed = originalSpeed * currentSpeedMultiplier;
     }
 
     public void Tick()
@@ -87,6 +102,18 @@ public class EnemyPathFollower
             }
 
             return;
+        }
+
+        if(slowTimer > 0f)
+        {
+            slowTimer -= Time.deltaTime;
+
+            if(slowTimer <= 0f)
+            {
+                slowTimer = 0f;
+                agent.speed = originalSpeed;
+                currentSpeedMultiplier = 1f;
+            }
         }
 
         if (agent.remainingDistance > WaypointReachedDistance)
