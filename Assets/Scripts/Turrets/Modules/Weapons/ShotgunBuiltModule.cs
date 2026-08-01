@@ -23,35 +23,4 @@ public class ShotgunBuiltModule : WeaponBuiltModule
             InitializeBullet(muzzleOrigins[muzzleIndex].position, direction);
         }
     }
-
-    private void FireSpread(Transform muzzle, int shellCount)
-    {
-        if (shellCount == 1)
-        {
-            InitializeBullet(muzzle.position, muzzle.forward);
-
-            return;
-        }
-
-        for (int i = 0; i < shellCount; i++)
-        {
-            float t = i / (float)(shellCount - 1);
-
-            float angle = Mathf.Lerp(-angleSpread * 0.5f, angleSpread * 0.5f, t);
-
-            Vector3 direction = (Quaternion.AngleAxis(angle, aimOrigin.up) * aimOrigin.forward).normalized;
-
-            InitializeBullet(muzzle.position, direction);
-        }
-    }
-
-    private int GetShellsForMuzzle(int muzzleIndex)
-    {
-        int muzzleCount = muzzleOrigins.Count;
-
-        int baseAmount = projectilesPerShot / muzzleCount;
-        int remainder = projectilesPerShot % muzzleCount;
-
-        return baseAmount + (muzzleIndex < remainder ? 1 : 0);
-    }
 }

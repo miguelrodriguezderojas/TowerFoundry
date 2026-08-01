@@ -43,7 +43,7 @@ public class TurretAimer
         State = AimState.Idle;
     }
 
-    public void Update()
+    public void Tick()
     {
         if (!hasAimPoint || aimOrigin == null)
         {

@@ -54,7 +54,7 @@ public class Enemy : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    public Vector3 GetInterceptPosition(Vector3 shooterPosition, float projectileSpeed)
+    public Vector3 GetInterceptPosition(Vector3 shooterPosition, float projectileSpeed, bool aimFloor)
     {
         // Diferencia de altura entre el centro del enemigo y el punto al que queremos apuntar.
         float aimYOffset = aimOrigin.position.y - transform.position.y;
@@ -67,7 +67,10 @@ public class Enemy : MonoBehaviour
             float futureDistance = pathFollower.DistanceTravelled + pathFollower.CurrentSpeed * flightTime;
 
             Vector3 futurePosition = pathFollower.Path.GetPositionAtDistance(futureDistance);
-            futurePosition.y += aimYOffset;
+
+            // Algunas armas prefieren disparar al suelo
+            if(!aimFloor)
+                futurePosition.y += aimYOffset;
 
             flightTime = Vector3.Distance(shooterPosition, futurePosition) / projectileSpeed;
         }
@@ -75,7 +78,10 @@ public class Enemy : MonoBehaviour
         float finalDistance = pathFollower.DistanceTravelled + pathFollower.CurrentSpeed * flightTime;
 
         Vector3 interceptPosition = pathFollower.Path.GetPositionAtDistance(finalDistance);
-        interceptPosition.y += aimYOffset;
+
+        // Algunas armas prefieren disparar al suelo
+        if (!aimFloor)
+            interceptPosition.y += aimYOffset;
 
         return interceptPosition;
     }

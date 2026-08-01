@@ -43,10 +43,10 @@ public class TurretCombat : MonoBehaviour
             return;
         }
 
-        Vector3 aimPoint = target.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.projectileDefinition.speed);
+        Vector3 aimPoint = target.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.projectileDefinition.speed, weaponBuiltModule.aimFloor);
 
         turretAimer.SetAimPoint(aimPoint, rotationSpeed);
-        turretAimer.Update();
+        turretAimer.Tick();
 
         if (turretAimer.TargetLocked)
         {

@@ -1,0 +1,46 @@
+using System.Collections;
+using UnityEngine;
+
+public class RocketLauncherBuiltModule : WeaponBuiltModule
+{
+    private float RocketDelay
+    {
+        get
+        {
+            float burstTime = (60f / shotsPerMinute) * 0.9f;
+            return burstTime / muzzleOrigins.Count;
+        }
+    }
+
+    private Coroutine firingRoutine;
+
+    protected override void Start()
+    {
+        projectilesPerShot = muzzleOrigins.Count;
+
+        base.Start();
+    }
+
+    protected override void Shoot()
+    {
+        if (firingRoutine != null)
+            return;
+
+        firingRoutine = StartCoroutine(FireSequence());
+    }
+
+    private IEnumerator FireSequence()
+    {
+        float delay = RocketDelay;
+
+        for (int i = 0; i < muzzleOrigins.Count; i++)
+        {
+            InitializeBullet(muzzleOrigins[i].position, muzzleOrigins[i].forward);
+
+            if (i < muzzleOrigins.Count - 1)
+                yield return new WaitForSeconds(delay);
+        }
+
+        firingRoutine = null;
+    }
+}

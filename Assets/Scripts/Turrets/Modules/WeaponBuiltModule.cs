@@ -13,12 +13,14 @@ public abstract class WeaponBuiltModule : BuiltModule
 
     [SerializeField] public int projectilesPerShot = 1;
 
+    [SerializeField] public bool aimFloor = false;
+
     private float nextShootTime;
 
     [SerializeField]
     protected ProjectilePool projectilePool;
 
-    protected virtual void Awake()
+    protected virtual void Start()
     {
         projectilePool.CreatePool(this);
     }
