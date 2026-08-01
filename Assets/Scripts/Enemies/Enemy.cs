@@ -6,6 +6,7 @@ public class Enemy : MonoBehaviour
 {
     public Transform aimOrigin;
 
+    [SerializeField]
     private float currentHealth = 100;
 
     [SerializeField]
