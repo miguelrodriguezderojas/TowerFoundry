@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -16,6 +17,8 @@ public class Enemy : MonoBehaviour
     public EnemyDefinition definition;
 
     private EnemyPathFollower pathFollower;
+
+    private readonly List<DamageOverTime> damageOverTimeEffects = new();
 
     private void Awake()
     {
@@ -38,6 +41,8 @@ public class Enemy : MonoBehaviour
     private void Update()
     {
         pathFollower?.Tick();
+
+        UpdateDamageOverTime();
     }
 
     public void TakeDamage(float amount)
@@ -56,6 +61,11 @@ public class Enemy : MonoBehaviour
     public void SlowMovement(float amount, float time)
     {
         pathFollower.SlowMovement(amount, time);
+    }
+
+    public void TakeDamageOverTime(DamageOverTime dot)
+    {
+        damageOverTimeEffects.Add(dot);
     }
 
     private void Die()
@@ -95,5 +105,22 @@ public class Enemy : MonoBehaviour
             interceptPosition.y += aimYOffset;
 
         return interceptPosition;
+    }
+
+    private void UpdateDamageOverTime()
+    {
+        float dt = Time.deltaTime;
+
+        for (int i = damageOverTimeEffects.Count - 1; i >= 0; i--)
+        {
+            DamageOverTime effect = damageOverTimeEffects[i];
+
+            TakeDamage(effect.DamagePerSecond * dt);
+
+            effect.RemainingTime -= dt;
+
+            if (effect.RemainingTime <= 0f)
+                damageOverTimeEffects.RemoveAt(i);
+        }
     }
 }
