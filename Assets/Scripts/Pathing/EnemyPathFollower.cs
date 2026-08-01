@@ -11,6 +11,8 @@ public class EnemyPathFollower
     private PathDefinition path;
     private int currentWaypoint;
 
+    private float stopTimer;
+
     public event Action OnDestinationReached;
 
     public PathDefinition Path => path;
@@ -63,10 +65,29 @@ public class EnemyPathFollower
         agent.SetDestination(path.Waypoints[1].position);
     }
 
+    public void StopMovement(float time)
+    {
+        stopTimer = Mathf.Max(stopTimer, time);
+        agent.isStopped = true;
+    }
+
     public void Tick()
     {
         if (path == null || agent.pathPending)
             return;
+
+        if (stopTimer > 0f)
+        {
+            stopTimer -= Time.deltaTime;
+
+            if (stopTimer <= 0f)
+            {
+                stopTimer = 0f;
+                agent.isStopped = false;
+            }
+
+            return;
+        }
 
         if (agent.remainingDistance > WaypointReachedDistance)
             return;

@@ -47,6 +47,11 @@ public class Enemy : MonoBehaviour
             Die();
     }
 
+    public void StopMovement(float time)
+    {
+        pathFollower.StopMovement(time);
+    }
+
     private void Die()
     {
         EnemyManager.Instance.Unregister(this);
