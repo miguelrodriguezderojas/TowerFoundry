@@ -3,11 +3,13 @@ using UnityEngine;
 
 public class MachineGunBuiltModule : WeaponBuiltModule
 {
-    protected override void Shoot()
+    protected override bool Shoot()
     {
         foreach(Transform muzzle in muzzleOrigins)
         {
             InitializeBullet(muzzle.position, muzzle.forward);
         }
+
+        return true;
     }
 }

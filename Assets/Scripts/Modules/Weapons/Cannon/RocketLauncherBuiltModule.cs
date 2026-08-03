@@ -21,12 +21,14 @@ public class RocketLauncherBuiltModule : WeaponBuiltModule
         base.Start();
     }
 
-    protected override void Shoot()
+    protected override bool Shoot()
     {
         if (firingRoutine != null)
-            return;
+            return false;
 
         firingRoutine = StartCoroutine(FireSequence());
+
+        return true;
     }
 
     private IEnumerator FireSequence()

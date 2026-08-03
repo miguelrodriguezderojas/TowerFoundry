@@ -87,8 +87,15 @@ public class Turret : MonoBehaviour
             {
                 turretCombat.SetMuzzleOrigin(weaponBuilt.GetAimOrigin());
                 turretCombat.SetWeaponBuiltModule(weaponBuilt);
-            }
-                
+            }   
+        }
+
+        if (builtModule.GetModuleType() == ModuleSlot.Battery)
+        {
+            FireBattery fireBattery = builtModule as FireBattery;
+
+            if (fireBattery != null)
+                turretCombat.SetFireBattery(fireBattery);
         }
 
         if (!turretCombat.combatActive)

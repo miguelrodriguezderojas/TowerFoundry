@@ -1,3 +1,4 @@
+using ProjectZima.PolygonModularTurretsPack;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -15,6 +16,10 @@ public class TurretCombat : MonoBehaviour
     private WeaponBuiltModule weaponBuiltModule;
 
     public WeaponBuiltModule WeaponBuiltModule => weaponBuiltModule;
+
+    private FireBattery fireBattery;
+
+    public FireBattery FireBattery => fireBattery;
 
     public bool combatActive = false;
 
@@ -37,21 +42,23 @@ public class TurretCombat : MonoBehaviour
 
         Enemy target = targetFinder.AcquireNewTarget(turret.stats.Range);
 
-        if (target == null)
+        bool targetAcquired = false;
+
+        if (target != null)
+        {
+            Vector3 aimPoint = target.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.projectileDefinition.speed, weaponBuiltModule.aimFloor);
+
+            turretAimer.SetAimPoint(aimPoint, rotationSpeed);
+            turretAimer.Tick();
+
+            targetAcquired = turretAimer.TargetLocked;
+        }
+        else
         {
             turretAimer.ClearAimPoint();
-            return;
         }
 
-        Vector3 aimPoint = target.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.projectileDefinition.speed, weaponBuiltModule.aimFloor);
-
-        turretAimer.SetAimPoint(aimPoint, rotationSpeed);
-        turretAimer.Tick();
-
-        if (turretAimer.TargetLocked)
-        {
-            weaponBuiltModule.TryShoot();
-        }
+        fireBattery.Tick(targetAcquired);
     }
 
     public void SetTurretRotators(List<TurretRotator> rotators)
@@ -67,6 +74,18 @@ public class TurretCombat : MonoBehaviour
     public void SetWeaponBuiltModule(WeaponBuiltModule weaponBuiltModule)
     {
         this.weaponBuiltModule = weaponBuiltModule;
+
+        if (fireBattery != null)
+            this.fireBattery.Initialize(this.weaponBuiltModule);
+    }
+
+    public void SetFireBattery(FireBattery fireBattery)
+    {
+        this.fireBattery = fireBattery;
+
+        if(weaponBuiltModule != null)
+            this.fireBattery.Initialize(weaponBuiltModule);
+
     }
 
     private void OnDrawGizmos()

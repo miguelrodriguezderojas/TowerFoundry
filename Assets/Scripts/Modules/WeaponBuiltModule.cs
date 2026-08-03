@@ -15,34 +15,47 @@ public abstract class WeaponBuiltModule : BuiltModule
 
     [SerializeField] public bool aimFloor = false;
 
-    private float nextShootTime;
+    //private float nextShootTime;
 
     [SerializeField]
     protected ProjectilePool projectilePool;
+
+    public float ShotInterval
+    {
+        get
+        {
+            return 60f / shotsPerMinute;
+        }
+    }
 
     protected virtual void Start()
     {
         projectilePool.CreatePool(this);
     }
 
-    public bool CanShoot()
+    //public bool CanShoot()
+    //{
+    //    return Time.time >= nextShootTime;
+    //}
+
+    //public bool TryShoot()
+    //{
+    //    if (!CanShoot())
+    //        return false;
+
+    //    nextShootTime = Time.time + (60f / shotsPerMinute);
+
+    //    Shoot();
+
+    //    return true;
+    //}
+
+    public bool Fire()
     {
-        return Time.time >= nextShootTime;
+        return Shoot();
     }
 
-    public bool TryShoot()
-    {
-        if (!CanShoot())
-            return false;
-
-        nextShootTime = Time.time + (60f / shotsPerMinute);
-
-        Shoot();
-
-        return true;
-    }
-
-    protected abstract void Shoot();
+    protected abstract bool Shoot();
 
     public List<Transform> GetMuzzleOrigin()
     {

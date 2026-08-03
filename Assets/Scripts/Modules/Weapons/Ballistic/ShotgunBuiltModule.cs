@@ -5,7 +5,7 @@ public class ShotgunBuiltModule : WeaponBuiltModule
 {
     [SerializeField] private float angleSpread;
 
-    protected override void Shoot()
+    protected override bool Shoot()
     {
         int muzzleCount = muzzleOrigins.Count;
 
@@ -22,5 +22,7 @@ public class ShotgunBuiltModule : WeaponBuiltModule
 
             InitializeBullet(muzzleOrigins[muzzleIndex].position, direction);
         }
+
+        return true;
     }
 }
