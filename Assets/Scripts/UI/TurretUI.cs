@@ -3,8 +3,9 @@ using System.Text;
 using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
-public class TurretUI : MonoBehaviour, IWorldInitializable
+public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 {
     [SerializeField]
     private GameObject layout;
@@ -30,11 +31,21 @@ public class TurretUI : MonoBehaviour, IWorldInitializable
     [SerializeField]
     private TextMeshProUGUI statusText;
 
+    [SerializeField]
+    private Button rotateLeftButton;
+
+    [SerializeField]
+    private Button rotateRightButton;
+
     private Turret currentTurret;
 
     public Task InitializeWorld()
     {
         TurretFinder.Instance.OnCurrentTurretChanged += HandleCurrentTurret;
+        TurretFinder.Instance.OnTurretSelected += SelectTurret;
+
+        rotateLeftButton.onClick.AddListener(OnRotateLeftClicked);
+        rotateRightButton.onClick.AddListener(OnRotateRightClicked);
 
         DisableUI();
 
@@ -183,5 +194,39 @@ public class TurretUI : MonoBehaviour, IWorldInitializable
         }
 
         rangeText.text = rangeString;
+    }
+
+    private void OnRotateLeftClicked()
+    {
+        if (currentTurret == null)
+            return;
+
+        currentTurret.RotateTurretAngle(-15);
+    }
+
+    private void OnRotateRightClicked()
+    {
+        if (currentTurret == null)
+            return;
+
+        currentTurret.RotateTurretAngle(15);
+    }
+
+    private void SelectTurret(Turret turret)
+    {
+        Player.Instance.OpenUI(this);
+    }
+
+    public bool TryOpenUI()
+    {
+        EnableUI();
+        LoadUIData();
+
+        return true;
+    }
+
+    public void TryCloseUI()
+    {
+
     }
 }

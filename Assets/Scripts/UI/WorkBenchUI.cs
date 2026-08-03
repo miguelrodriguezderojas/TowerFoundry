@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class WorkBenchUI : MonoBehaviour
+public class WorkBenchUI : MonoBehaviour, IInterface
 {
     [SerializeField]
     private GameObject layout;
@@ -16,16 +16,28 @@ public class WorkBenchUI : MonoBehaviour
 
     private void Start()
     {
-        CloseUI();
+        TryCloseUI();
     }
 
-    public void OpenUI()
+    private void OnEnable()
+    {
+        closeButton.onClick.AddListener(HandleCloseButton);
+    }
+
+    public bool TryOpenUI()
     {
         layout.SetActive(true);
+
+        return true;
     }
 
-    public void CloseUI()
+    public void TryCloseUI()
     {
         layout.SetActive(false);
+    }
+
+    private void HandleCloseButton()
+    {
+        Player.Instance.CloseUI();
     }
 }

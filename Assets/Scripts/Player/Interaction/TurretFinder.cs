@@ -1,7 +1,9 @@
 using System;
+using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
-public class TurretFinder : MonoBehaviour
+public class TurretFinder : MonoBehaviour, IWorldInitializable
 {
     public static TurretFinder Instance;
 
@@ -15,9 +17,18 @@ public class TurretFinder : MonoBehaviour
 
     public event Action<Turret> OnCurrentTurretChanged;
 
+    public event Action<Turret> OnTurretSelected;
+
     private void Awake()
     {
         Instance = this;
+    }
+
+    public Task InitializeWorld()
+    {
+        InputManager.Instance.Actions.Player.Interact.performed += TrySelectTurret;
+
+        return Task.CompletedTask;
     }
 
     private void Update()
@@ -43,4 +54,12 @@ public class TurretFinder : MonoBehaviour
 
         OnCurrentTurretChanged?.Invoke(currentTurret);
     }
+
+    private void TrySelectTurret(InputAction.CallbackContext ctx)
+    {
+        if(currentTurret == null)
+            return;
+
+        OnTurretSelected?.Invoke(currentTurret);
+    } 
 }

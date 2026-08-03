@@ -5,14 +5,10 @@ public class OutlineTarget : MonoBehaviour, IHighlightable
 {
     private Outline outline;
 
-    private Holdable holdable;
-
     private void Awake()
     {
         outline = GetComponent<Outline>();
         outline.enabled = false;
-
-        holdable = GetComponent<Holdable>();
     }
 
     public void Highlight(bool enabled)

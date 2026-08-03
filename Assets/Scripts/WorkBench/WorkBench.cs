@@ -7,8 +7,6 @@ public class WorkBench : MonoBehaviour, IInteractable
     [SerializeField]
     private WorkBenchUI workBenchUI;
 
-    private Player interactingPlayer;
-
     [SerializeField]
     private ScrewStorage storage;
 
@@ -17,8 +15,6 @@ public class WorkBench : MonoBehaviour, IInteractable
 
     private void OnEnable()
     {
-        workBenchUI.closeButton.onClick.AddListener(CloseUI);
-
         foreach (BuyModuleButton button in workBenchUI.buyModuleButtons)
         {
             button.OnClickBuyModule += TryBuyModule;
@@ -27,8 +23,6 @@ public class WorkBench : MonoBehaviour, IInteractable
 
     private void OnDisable()
     {
-        workBenchUI.closeButton.onClick.RemoveListener(CloseUI);
-
         foreach (BuyModuleButton button in workBenchUI.buyModuleButtons)
         {
             button.OnClickBuyModule -= TryBuyModule;
@@ -37,25 +31,7 @@ public class WorkBench : MonoBehaviour, IInteractable
 
     public void Interact(Player player)
     {
-        interactingPlayer = player;
-
-        interactingPlayer.OpenUI();
-
-        OpenUI();
-    }
-
-    private void OpenUI()
-    {
-        workBenchUI.OpenUI();
-    }
-
-    private void CloseUI()
-    {
-        interactingPlayer.CloseUI();
-
-        interactingPlayer = null;
-
-        workBenchUI.CloseUI();
+        player.OpenUI(workBenchUI);
     }
 
     private void TryBuyModule(ModuleDefinition module)
@@ -77,6 +53,6 @@ public class WorkBench : MonoBehaviour, IInteractable
         WorldModule worldModule = Instantiate(module.worldPrefab, null);
         worldModule.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
 
-        CloseUI();
+        Player.Instance.CloseUI();
     }
 }

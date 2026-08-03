@@ -1,9 +1,12 @@
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
 public class Player : MonoBehaviour, IWorldInitializable
 {
+    public static Player Instance;
+
     private PlayerController playerController;
 
     public PlayerController PlayerController => playerController;
@@ -40,6 +43,13 @@ public class Player : MonoBehaviour, IWorldInitializable
     [SerializeField]
     private Transform dropOrigin;
 
+    private IInterface currentUI;
+
+    private void Awake()
+    {
+        Instance = this;
+    }
+
     public Task InitializeWorld()
     {
         CharacterController characterController = GetComponent<CharacterController>();
@@ -50,8 +60,12 @@ public class Player : MonoBehaviour, IWorldInitializable
 
         heldController = new PlayerHeldController(this, holdParent, dropOrigin);
 
+        InputManager.Instance.Actions.Player.Escape.performed += HandleEscape;
+
         return Task.CompletedTask;
     }
+
+    
 
     private void Update()
     {
@@ -59,17 +73,35 @@ public class Player : MonoBehaviour, IWorldInitializable
         playerInteraction?.Tick();
     }
 
-    public void OpenUI()
+    public void OpenUI(IInterface ui)
     {
-        playerController?.LockMovement(true);
-        playerInteraction?.LockInteraction(true);
-        heldController?.LockInteraction(true);
+        LockPlayer(true);
+
+        if (ui.TryOpenUI())
+            currentUI = ui;
+    }
+
+    private void HandleEscape(InputAction.CallbackContext ctx)
+    {
+        CloseUI();
     }
 
     public void CloseUI()
     {
-        playerController?.LockMovement(false);
-        playerInteraction?.LockInteraction(false);
-        heldController?.LockInteraction(false);
+        if (currentUI == null)
+            return;
+
+        LockPlayer(false);
+
+        currentUI.TryCloseUI();
+
+        currentUI = null;
+    }
+
+    private void LockPlayer(bool locked)
+    {
+        playerController?.LockMovement(locked);
+        playerInteraction?.LockInteraction(locked);
+        heldController?.LockInteraction(locked);
     }
 }

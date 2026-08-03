@@ -168,4 +168,9 @@ public class Turret : MonoBehaviour
     {
         return turretCombat.combatActive;
     }
+
+    public void RotateTurretAngle(int angle)
+    {
+        transform.Rotate(0f, angle, 0f, Space.Self);
+    }
 }
