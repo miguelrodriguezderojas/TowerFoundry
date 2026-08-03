@@ -18,61 +18,94 @@ public class TurretTargetFinder
         targetFinderMode = mode;
     }
 
-    public Enemy AcquireNewTarget(float maxRange)
+    public Enemy AcquireNewTarget(float maxRange, float maxRotationAngle)
     {
         Enemy enemy = null;
 
         switch (targetFinderMode)
         {
             case TargetFinderMode.ClosestEnemy:
-                enemy = FindClosestEnemy(maxRange);
+                enemy = FindClosestEnemy(maxRange, maxRotationAngle);
                 break;
 
             case TargetFinderMode.FirstEnemy:
-                enemy = FindFirstEnemy(maxRange);
+                enemy = FindFirstEnemy(maxRange, maxRotationAngle);
                 break;
 
             case TargetFinderMode.LastEnemy:
-                enemy = FindLastEnemy(maxRange);
+                enemy = FindLastEnemy(maxRange, maxRotationAngle);
                 break;
         }
 
         return enemy;
     }
 
-    private Enemy FindClosestEnemy(float maxRange)
+    private Enemy FindClosestEnemy(float maxRange, float maxRotationAngle)
     {
         Enemy bestTarget = null;
-
         float bestDistance = float.MaxValue;
 
-        foreach (var enemy in EnemyManager.Instance.GetEnemies())
+        foreach (Enemy enemy in EnemyManager.Instance.GetEnemies())
         {
-            float distance = Vector3.Distance(
-                turretTransform.position,
-                enemy.transform.position);
-
-            if (distance > maxRange)
+            if (!IsValidTarget(enemy, maxRange, maxRotationAngle))
                 continue;
+
+            float distance = (enemy.transform.position - turretTransform.position).sqrMagnitude;
 
             if (distance < bestDistance)
             {
-                bestTarget = enemy;
                 bestDistance = distance;
+                bestTarget = enemy;
             }
         }
 
         return bestTarget;
     }
 
-    private Enemy FindFirstEnemy(float maxRange)
+    private Enemy FindFirstEnemy(float maxRange, float maxRotationAngle)
     {
-        return EnemyManager.Instance.GetEnemies().FirstOrDefault();
+        foreach (Enemy enemy in EnemyManager.Instance.GetEnemies())
+        {
+            if (IsValidTarget(enemy, maxRange, maxRotationAngle))
+                return enemy;
+        }
+
+        return null;
     }
 
-    private Enemy FindLastEnemy(float maxRange)
+    private Enemy FindLastEnemy(float maxRange, float maxRotationAngle)
     {
-        return EnemyManager.Instance.GetEnemies().LastOrDefault();
+        Enemy last = null;
+
+        foreach (Enemy enemy in EnemyManager.Instance.GetEnemies())
+        {
+            if (IsValidTarget(enemy, maxRange, maxRotationAngle))
+                last = enemy;
+        }
+
+        return last;
+    }
+
+    private bool IsValidTarget(Enemy enemy, float maxRange, float maxRotationAngle)
+    {
+        Vector3 direction = enemy.transform.position - turretTransform.position;
+
+        // Alcance
+        if (direction.sqrMagnitude > maxRange * maxRange)
+            return false;
+
+        // Ángulo horizontal
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.001f)
+            return true;
+
+        float angle = Vector3.SignedAngle(
+            turretTransform.forward,
+            direction.normalized,
+            Vector3.up);
+
+        return Mathf.Abs(angle) <= maxRotationAngle * 0.5f;
     }
 }
 

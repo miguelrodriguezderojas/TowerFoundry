@@ -26,9 +26,6 @@ public class TurretCombat : MonoBehaviour
     [SerializeField]
     private Turret turret;
 
-    [SerializeField]
-    private float rotationSpeed = 50f;
-
     private void Awake()
     {
         targetFinder = new TurretTargetFinder(TargetFinderMode.ClosestEnemy, transform);
@@ -40,7 +37,7 @@ public class TurretCombat : MonoBehaviour
         if (!combatActive)
             return;
 
-        Enemy target = targetFinder.AcquireNewTarget(turret.stats.Range);
+        Enemy target = targetFinder.AcquireNewTarget(turret.stats.Range, turret.stats.RotationAngle);
 
         bool targetAcquired = false;
 
@@ -48,7 +45,7 @@ public class TurretCombat : MonoBehaviour
         {
             Vector3 aimPoint = target.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.projectileDefinition.speed, weaponBuiltModule.aimFloor);
 
-            turretAimer.SetAimPoint(aimPoint, rotationSpeed);
+            turretAimer.SetAimPoint(aimPoint, turret.stats.RotationSpeed);
             turretAimer.Tick();
 
             targetAcquired = turretAimer.TargetLocked;
@@ -93,7 +90,25 @@ public class TurretCombat : MonoBehaviour
         if (turret == null)
             return;
 
+        // Alcance
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, turret.stats.Range);
+
+        float halfAngle = turret.stats.RotationAngle * 0.5f;
+
+        Vector3 origin = transform.position;
+        Vector3 forward = transform.forward;
+
+        // Forward de referencia
+        Gizmos.color = Color.green;
+        Gizmos.DrawLine(origin, origin + forward * turret.stats.Range);
+
+        // Límites izquierdo y derecho
+        Vector3 leftLimit = Quaternion.AngleAxis(-halfAngle, Vector3.up) * forward;
+        Vector3 rightLimit = Quaternion.AngleAxis(halfAngle, Vector3.up) * forward;
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawLine(origin, origin + leftLimit * turret.stats.Range);
+        Gizmos.DrawLine(origin, origin + rightLimit * turret.stats.Range);
     }
 }

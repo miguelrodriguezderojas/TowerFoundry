@@ -8,11 +8,11 @@ public class TurretStats
 
     public int PowerConsumption;
 
-    public float Damage;
-
-    public float FireRate;
-
     public int Range;
+
+    public int RotationAngle;
+
+    public int RotationSpeed;
 
     public void ResetStats()
     {
@@ -20,8 +20,8 @@ public class TurretStats
         MaxWeight = 0;
         PowerGeneration = 0;
         PowerConsumption = 0;
-        Damage = 0;
-        FireRate = 0;
         Range = 0;
+        RotationAngle = 0;
+        RotationSpeed = 0;
     }
 }
