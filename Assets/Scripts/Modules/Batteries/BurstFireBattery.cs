@@ -31,9 +31,6 @@ public class BurstFireBattery : FireBattery
                 if (!canFire)
                     return;
 
-                if (weapon.IsBusy)
-                    return;
-
                 if (Time.time < nextShotTime)
                     return;
 
@@ -43,8 +40,6 @@ public class BurstFireBattery : FireBattery
                 shotsRemaining--;
 
                 nextShotTime = Time.time + weapon.CurrentShotInterval;
-
-                Debug.Log($"Shot Fired | Time: {Time.time} | Next Shot: {nextShotTime} | Remaining Shots: {shotsRemaining}");
 
                 if (shotsRemaining == 0)
                 {
@@ -87,8 +82,6 @@ public class BurstFireBattery : FireBattery
         nextShotTime = Time.time;
 
         state = State.Burst;
-
-        Debug.Log($"Start Burst | Time: {Time.time} | Next Shot: {nextShotTime}");
     }
 
     private void StartCooldown()
@@ -97,7 +90,5 @@ public class BurstFireBattery : FireBattery
 
         state = State.Cooldown;
         stateEndTime = Time.time + cooldown;
-
-        Debug.Log($"Start Cooldown | Time: {Time.time} | End Time: {stateEndTime}");
     }
 }

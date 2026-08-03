@@ -14,5 +14,7 @@ public class ContinuousFireBattery : FireBattery
 
         if (!weapon.Fire())
             return;
+
+        nextShotTime = Time.time + weapon.CurrentShotInterval;
     }
 }

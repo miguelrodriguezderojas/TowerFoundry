@@ -44,6 +44,9 @@ public abstract class WeaponBuiltModule : BuiltModule
 
     public bool Fire()
     {
+        if (IsBusy)
+            return false;
+
         return Shoot();
     }
 
