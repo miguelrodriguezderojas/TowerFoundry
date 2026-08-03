@@ -2,18 +2,17 @@ using UnityEngine;
 
 public class ContinuousFireBattery : FireBattery
 {
-    float nextShot;
+    private float nextShotTime;
 
     public override void Tick(bool canFire)
     {
-        if (Time.time < nextShot)
-            return;
-
-        nextShot = Time.time + weapon.ShotInterval;
-
         if (!canFire)
             return;
 
-        weapon.Fire();
+        if (Time.time < nextShotTime)
+            return;
+
+        if (!weapon.Fire())
+            return;
     }
 }

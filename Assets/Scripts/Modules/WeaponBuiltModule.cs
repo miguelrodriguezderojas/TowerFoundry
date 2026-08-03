@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,40 +17,30 @@ public abstract class WeaponBuiltModule : BuiltModule
 
     [SerializeField] public bool aimFloor = false;
 
-    //private float nextShootTime;
-
     [SerializeField]
     protected ProjectilePool projectilePool;
 
-    public float ShotInterval
+    public virtual bool IsBusy => false;
+
+    public float CurrentShotInterval
     {
         get
         {
-            return 60f / shotsPerMinute;
+            return (60f / shotsPerMinute) / CadenceMultiplier;
         }
+    }
+
+    public float CadenceMultiplier { get; private set; } = 1f;
+
+    public void SetCadenceMultiplier(float multiplier)
+    {
+        CadenceMultiplier = Mathf.Max(0.01f, multiplier);
     }
 
     protected virtual void Start()
     {
         projectilePool.CreatePool(this);
     }
-
-    //public bool CanShoot()
-    //{
-    //    return Time.time >= nextShootTime;
-    //}
-
-    //public bool TryShoot()
-    //{
-    //    if (!CanShoot())
-    //        return false;
-
-    //    nextShootTime = Time.time + (60f / shotsPerMinute);
-
-    //    Shoot();
-
-    //    return true;
-    //}
 
     public bool Fire()
     {

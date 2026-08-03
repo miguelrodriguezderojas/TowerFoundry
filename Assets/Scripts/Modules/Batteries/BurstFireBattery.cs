@@ -2,28 +2,25 @@ using UnityEngine;
 
 public class BurstFireBattery : FireBattery
 {
-    /// Tiempo durante el que dispara la ráfaga.
     public float burstDuration = 1.5f;
 
-    /// Multiplica la velocidad de disparo del arma.
-    /// 2 = el doble de rápido.
-    /// 4 = cuatro veces más rápido.
     public float cadenceMultiplier = 3f;
 
-    /// Tiempo de espera entre ráfagas.
     public float cooldown = 2f;
 
     private enum State
     {
         Burst,
-        Cooldown
+        Cooldown,
+        WaitingLastInterval
     }
 
-    [SerializeField]
     private State state = State.Cooldown;
 
-    private float stateEndTime;
+    private int shotsRemaining;
+
     private float nextShotTime;
+    private float stateEndTime;
 
     public override void Tick(bool canFire)
     {
@@ -31,45 +28,76 @@ public class BurstFireBattery : FireBattery
         {
             case State.Burst:
 
-                // ¿Ha terminado la ráfaga?
-                if (Time.time >= stateEndTime)
-                {
-                    state = State.Cooldown;
-                    stateEndTime = Time.time + cooldown;
-                    return;
-                }
-
                 if (!canFire)
                     return;
 
-                // ¿Toca disparar?
-                if (Time.time >= nextShotTime)
+                if (weapon.IsBusy)
+                    return;
+
+                if (Time.time < nextShotTime)
+                    return;
+
+                if (!weapon.Fire())
+                    return;
+
+                shotsRemaining--;
+
+                nextShotTime = Time.time + weapon.CurrentShotInterval;
+
+                Debug.Log($"Shot Fired | Time: {Time.time} | Next Shot: {nextShotTime} | Remaining Shots: {shotsRemaining}");
+
+                if (shotsRemaining == 0)
                 {
-                    if (weapon.Fire())
-                    {
-                        float shotDelay = weapon.ShotInterval / cadenceMultiplier;
-                        nextShotTime = Time.time + shotDelay;
-                    }
+                    state = State.WaitingLastInterval;
                 }
+
+                break;
+
+            case State.WaitingLastInterval:
+
+                // Esperamos un intervalo completo después
+                // de la última orden enviada.
+                if (Time.time < nextShotTime)
+                    return;
+
+                StartCooldown();
 
                 break;
 
             case State.Cooldown:
 
-                // Todavía enfriándose
                 if (Time.time < stateEndTime)
                     return;
 
-                // Ya terminó el cooldown, pero no hay objetivo.
                 if (!canFire)
                     return;
 
-                // Hay objetivo: comienza una nueva ráfaga.
-                state = State.Burst;
-                stateEndTime = Time.time + burstDuration;
-                nextShotTime = Time.time;
+                StartBurst();
 
                 break;
         }
+    }
+
+    private void StartBurst()
+    {
+        weapon.SetCadenceMultiplier(cadenceMultiplier);
+
+        shotsRemaining = Mathf.Max(1, Mathf.RoundToInt(burstDuration / weapon.CurrentShotInterval));
+
+        nextShotTime = Time.time;
+
+        state = State.Burst;
+
+        Debug.Log($"Start Burst | Time: {Time.time} | Next Shot: {nextShotTime}");
+    }
+
+    private void StartCooldown()
+    {
+        weapon.SetCadenceMultiplier(1f);
+
+        state = State.Cooldown;
+        stateEndTime = Time.time + cooldown;
+
+        Debug.Log($"Start Cooldown | Time: {Time.time} | End Time: {stateEndTime}");
     }
 }

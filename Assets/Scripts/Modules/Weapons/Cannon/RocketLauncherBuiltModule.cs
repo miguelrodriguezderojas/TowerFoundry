@@ -7,10 +7,13 @@ public class RocketLauncherBuiltModule : WeaponBuiltModule
     {
         get
         {
-            float burstTime = (60f / shotsPerMinute) * 0.9f;
+            float burstTime = CurrentShotInterval * 0.9f;
+
             return burstTime / muzzleOrigins.Count;
         }
     }
+
+    public override bool IsBusy => firingRoutine != null;
 
     private Coroutine firingRoutine;
 
