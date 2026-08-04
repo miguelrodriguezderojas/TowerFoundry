@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8789584084840208545}
   - component: {fileID: 2592257058110930469}
   - component: {fileID: 8495573112652439153}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: MeshBarrel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -99,7 +99,7 @@ GameObject:
   - component: {fileID: 856840751582795078}
   - component: {fileID: 2442198984801226680}
   - component: {fileID: 2615041895820566165}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: SniperWorldModule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -210,7 +210,7 @@ GameObject:
   - component: {fileID: 2254973240036303356}
   - component: {fileID: 7508105222633464184}
   - component: {fileID: 6804163684662086434}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -296,7 +296,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4180407924783553082}
   - component: {fileID: 2951148801604982598}
-  m_Layer: 6
+  m_Layer: 15
   m_Name: InteractionCollider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -348,7 +348,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1632110767601754029}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: HoldOffset
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -380,7 +380,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8062034956014346248}
   - component: {fileID: 3720029647213773280}
-  m_Layer: 3
+  m_Layer: 15
   m_Name: WorldCollider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -431,6 +431,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 9167675378826706698}
     m_Modifications:
+    - target: {fileID: 1915074321705681689, guid: a8435cb8c9d3ad849b74d3748a717729, type: 3}
+      propertyPath: m_Layer
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 2333934300448712893, guid: a8435cb8c9d3ad849b74d3748a717729, type: 3}
+      propertyPath: m_Layer
+      value: 15
+      objectReference: {fileID: 0}
     - target: {fileID: 3261443845504778616, guid: a8435cb8c9d3ad849b74d3748a717729, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -474,6 +482,10 @@ PrefabInstance:
     - target: {fileID: 7768207881516239802, guid: a8435cb8c9d3ad849b74d3748a717729, type: 3}
       propertyPath: m_Name
       value: SniperPreview
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768207881516239802, guid: a8435cb8c9d3ad849b74d3748a717729, type: 3}
+      propertyPath: m_Layer
+      value: 15
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
