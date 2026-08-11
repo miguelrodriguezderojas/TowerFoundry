@@ -72,6 +72,8 @@ public class TurretCombat : MonoBehaviour
     {
         this.weaponBuiltModule = weaponBuiltModule;
 
+        this.weaponBuiltModule.Initialize(turret);
+
         if (fireBattery != null)
             this.fireBattery.Initialize(this.weaponBuiltModule);
     }

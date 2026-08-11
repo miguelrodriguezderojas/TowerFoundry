@@ -48,4 +48,9 @@ public class RocketLauncherBuiltModule : WeaponBuiltModule
 
         firingRoutine = null;
     }
+
+    public override void Initialize(Turret turret)
+    {
+        throw new System.NotImplementedException();
+    }
 }

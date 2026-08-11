@@ -22,14 +22,19 @@ public class BurstFireBattery : FireBattery
     private float nextShotTime;
     private float stateEndTime;
 
-    public override void Tick(bool canFire)
+    public override void Tick(bool targetAcquired)
     {
         switch (state)
         {
             case State.Burst:
 
-                if (!canFire)
+                if (!targetAcquired)
+                {
+                    weapon.SetAttackingTarget(false);
                     return;
+                }
+
+                weapon.SetAttackingTarget(true);
 
                 if (Time.time < nextShotTime)
                     return;
@@ -64,8 +69,10 @@ public class BurstFireBattery : FireBattery
                 if (Time.time < stateEndTime)
                     return;
 
-                if (!canFire)
+                if (!targetAcquired)
+                {
                     return;
+                }
 
                 StartBurst();
 
@@ -86,6 +93,8 @@ public class BurstFireBattery : FireBattery
 
     private void StartCooldown()
     {
+        weapon.SetAttackingTarget(false);
+
         weapon.SetCadenceMultiplier(1f);
 
         state = State.Cooldown;

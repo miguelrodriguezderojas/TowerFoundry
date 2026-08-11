@@ -22,6 +22,8 @@ public abstract class WeaponBuiltModule : BuiltModule
 
     public virtual bool IsBusy => false;
 
+    private bool attackingTarget = false;
+
     public float CurrentShotInterval
     {
         get
@@ -42,12 +44,19 @@ public abstract class WeaponBuiltModule : BuiltModule
         projectilePool.CreatePool(this);
     }
 
+    public abstract void Initialize(Turret turret);
+
     public bool Fire()
     {
         if (IsBusy)
             return false;
 
         return Shoot();
+    }
+
+    public virtual void SetAttackingTarget(bool attackingTarget)
+    {
+        this.attackingTarget = attackingTarget;
     }
 
     protected abstract bool Shoot();

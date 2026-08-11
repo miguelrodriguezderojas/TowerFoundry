@@ -9,5 +9,5 @@ public abstract class FireBattery : BuiltModule
         this.weapon = weapon;
     }
 
-    public abstract void Tick(bool canFire);
+    public abstract void Tick(bool targetAcquired);
 }

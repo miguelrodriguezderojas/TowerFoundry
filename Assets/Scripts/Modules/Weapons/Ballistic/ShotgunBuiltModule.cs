@@ -5,6 +5,11 @@ public class ShotgunBuiltModule : WeaponBuiltModule
 {
     [SerializeField] private float angleSpread;
 
+    public override void Initialize(Turret turret)
+    {
+        throw new System.NotImplementedException();
+    }
+
     protected override bool Shoot()
     {
         int muzzleCount = muzzleOrigins.Count;
