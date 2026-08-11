@@ -30,8 +30,6 @@ public class FlamethrowerBuiltModule : MachineGunBuiltModule
             return;
 
         flameParticles.Play();
-
-        Debug.Log("flames");
     }
 
     private void TryTurnOffParticles()
@@ -40,7 +38,5 @@ public class FlamethrowerBuiltModule : MachineGunBuiltModule
             return;
 
         flameParticles.Stop();
-
-        Debug.Log("stop");
     }
 }

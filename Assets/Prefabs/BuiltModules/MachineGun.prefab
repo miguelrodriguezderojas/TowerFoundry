@@ -56,7 +56,9 @@ MonoBehaviour:
   projectileDefinition: {fileID: 11400000, guid: 5415bff7a4ad81b47b7935ba3db0ad3d, type: 2}
   shotsPerMinute: 500
   projectilesPerShot: 1
+  aimFloor: 0
   projectilePool: {fileID: 2091558327448271418}
+  muzzleParticles: {fileID: 6544785336198543824}
 --- !u!114 &2091558327448271418
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -325,6 +327,74 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0.4896}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 6544785336183340176}
   m_Father: {fileID: 8592442129449427446}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &3560366423605662238
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5362031058345795570}
+    m_Modifications:
+    - target: {fileID: 7762879679645281934, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7762879679645281934, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7762879679645281934, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.0034
+      objectReference: {fileID: 0}
+    - target: {fileID: 7762879679645281934, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7762879679645281934, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7762879679645281934, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.000001498028
+      objectReference: {fileID: 0}
+    - target: {fileID: 7762879679645281934, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7762879679645281934, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7762879679645281934, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -1800
+      objectReference: {fileID: 0}
+    - target: {fileID: 7762879679645281934, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7762879679645446830, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+      propertyPath: m_Name
+      value: MachineGunMuzzleFlash
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+--- !u!4 &6544785336183340176 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7762879679645281934, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+  m_PrefabInstance: {fileID: 3560366423605662238}
+  m_PrefabAsset: {fileID: 0}
+--- !u!198 &6544785336198543824 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 7762879679630076878, guid: 35c2019d0c13e974ea3c29e40bb8e95a, type: 3}
+  m_PrefabInstance: {fileID: 3560366423605662238}
+  m_PrefabAsset: {fileID: 0}

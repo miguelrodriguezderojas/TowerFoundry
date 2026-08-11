@@ -3,9 +3,12 @@ using UnityEngine;
 
 public class MachineGunBuiltModule : WeaponBuiltModule
 {
+    [SerializeField]
+    private ParticleSystem muzzleParticles;
+
     public override void Initialize(Turret turret)
     {
-        throw new System.NotImplementedException();
+        return;
     }
 
     protected override bool Shoot()
@@ -14,6 +17,8 @@ public class MachineGunBuiltModule : WeaponBuiltModule
         {
             InitializeBullet(muzzle.position, muzzle.forward);
         }
+
+        muzzleParticles.Play(true);
 
         return true;
     }
