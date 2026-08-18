@@ -13,6 +13,9 @@ public class ExplosionEffect : HitEffect
 
     private static readonly Collider[] overlapResults = new Collider[64];
 
+    [SerializeField]
+    private GameObject explosionPrefab;
+
     public override void Apply(Enemy enemy, Vector3 position)
     {
         CreateExplosion(position, explosionRadius);
@@ -31,6 +34,8 @@ public class ExplosionEffect : HitEffect
             if (enemy != null)
                 ApplyExplosionToEnemy(enemy, position);
         }
+
+        InstantiateExplosionParticles(position);
     }
 
     private void ApplyExplosionToEnemy(Enemy enemy, Vector3 position)
@@ -39,6 +44,14 @@ public class ExplosionEffect : HitEffect
         {
             effect.Apply(enemy, position);
         }
+    }
+
+    private void InstantiateExplosionParticles(Vector3 position)
+    {
+        GameObject explosion = Instantiate(explosionPrefab, position, Quaternion.identity);
+
+        float scale = explosion.transform.localScale.x * explosionRadius;
+        explosion.transform.localScale = new Vector3(scale, scale, scale);
     }
 
     private void DrawDebugSphere(Vector3 center, float radius, Color color, float duration)

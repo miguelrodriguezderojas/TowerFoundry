@@ -13,6 +13,9 @@ public class BuiltModule : MonoBehaviour
     [SerializeField]
     private Transform meshParent;
 
+    [SerializeField]
+    private ParticleSystem spawnParticles;
+
     public ModuleSlot GetModuleType()
     {
         return definition.slot;
@@ -63,5 +66,10 @@ public class BuiltModule : MonoBehaviour
             powerConsumption = powerConsumptionEffect.GetPowerConsumption();
 
         return powerConsumption;
+    }
+
+    public void PlaySpawnParticles()
+    {
+        spawnParticles.Play();
     }
 }

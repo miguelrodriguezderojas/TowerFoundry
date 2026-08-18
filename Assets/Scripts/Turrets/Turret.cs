@@ -61,6 +61,7 @@ public class Turret : MonoBehaviour
         builtModule.gameObject.SetActive(true);
         builtModule.transform.parent = anchorage.transform;
         builtModule.ResetTransform();
+        builtModule.PlaySpawnParticles();
 
         builtModules.Add(builtModule);
 
