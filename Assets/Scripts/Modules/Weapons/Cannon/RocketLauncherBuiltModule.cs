@@ -51,6 +51,6 @@ public class RocketLauncherBuiltModule : WeaponBuiltModule
 
     public override void Initialize(Turret turret)
     {
-        throw new System.NotImplementedException();
+        return;
     }
 }

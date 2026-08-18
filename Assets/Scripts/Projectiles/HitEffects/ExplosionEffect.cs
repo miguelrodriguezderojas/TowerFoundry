@@ -50,7 +50,7 @@ public class ExplosionEffect : HitEffect
     {
         GameObject explosion = Instantiate(explosionPrefab, position, Quaternion.identity);
 
-        float scale = explosion.transform.localScale.x * explosionRadius;
+        float scale = explosion.transform.localScale.x * explosionRadius * 2;
         explosion.transform.localScale = new Vector3(scale, scale, scale);
     }
 
