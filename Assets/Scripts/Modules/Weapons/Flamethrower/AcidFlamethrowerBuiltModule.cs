@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class AcidFlamethrowerBuiltModule : MachineGunBuiltModule
+public class AcidFlamethrowerBuiltModule : FlamethrowerBuiltModule
 {
 
 }
