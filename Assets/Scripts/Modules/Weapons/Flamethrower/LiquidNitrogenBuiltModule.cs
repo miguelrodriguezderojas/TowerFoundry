@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class LiquidNitrogenBuiltModule : MachineGunBuiltModule
+public class LiquidNitrogenBuiltModule : FlamethrowerBuiltModule
 {
 
 }
