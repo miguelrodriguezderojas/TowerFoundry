@@ -5,11 +5,11 @@ public class ProjectileHitter : MonoBehaviour
     [SerializeField]
     private Projectile projectile;
 
-    private void OnCollisionEnter(Collision collision)
+    private void OnTriggerEnter(Collider other)
     {
-        Enemy enemy = collision.collider.GetComponentInParent<Enemy>();
+        Enemy enemy = other.GetComponentInParent<Enemy>();
 
-        Vector3 impactPoint = collision.GetContact(0).point;
+        Vector3 impactPoint = other.ClosestPoint(transform.position);
 
         projectile.OnHit(enemy, impactPoint);
     }

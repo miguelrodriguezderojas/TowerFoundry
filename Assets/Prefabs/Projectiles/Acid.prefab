@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5959585008887075453}
   - component: {fileID: 1610007824878249926}
+  - component: {fileID: 5774699457080380428}
   m_Layer: 9
   m_Name: DamageCollider
   m_TagString: Untagged
@@ -47,12 +48,25 @@ SphereCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &5774699457080380428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2256827132118239691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b5e57334ea5f9a4b8ffea8633cd7acf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  projectile: {fileID: 766221406653640440}
 --- !u!1 &2666254202561954716
 GameObject:
   m_ObjectHideFlags: 0
@@ -64,7 +78,6 @@ GameObject:
   - component: {fileID: 2572707517706599463}
   - component: {fileID: 7009452776164687486}
   - component: {fileID: 766221406653640440}
-  - component: {fileID: 4008921837937787327}
   m_Layer: 0
   m_Name: Acid
   m_TagString: Untagged
@@ -130,19 +143,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 7009452776164687486}
   projectileDefinition: {fileID: 11400000, guid: daa988e3e6102af46b6a57f09ef2afed, type: 2}
---- !u!114 &4008921837937787327
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2666254202561954716}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2b5e57334ea5f9a4b8ffea8633cd7acf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  projectile: {fileID: 766221406653640440}
 --- !u!1 &6212976486252226980
 GameObject:
   m_ObjectHideFlags: 0
