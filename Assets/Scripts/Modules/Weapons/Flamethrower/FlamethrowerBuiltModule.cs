@@ -3,15 +3,11 @@ using UnityEngine;
 public class FlamethrowerBuiltModule : MachineGunBuiltModule
 {
     [SerializeField]
-    private ParticleSystem flameParticles;
+    private FlamethrowerVFX flameParticles;
 
     public override void Initialize(Turret turret)
     {
-        float lifeTime = turret.stats.Range / projectileDefinition.speed;
-
-        var main = flameParticles.main;
-        main.startLifetime = lifeTime;
-        main.startSpeed = projectileDefinition.speed;
+        flameParticles.Initialize(turret, projectileDefinition);
     }
 
     public override void SetAttackingTarget(bool attackingTarget)
@@ -26,17 +22,11 @@ public class FlamethrowerBuiltModule : MachineGunBuiltModule
 
     private void TryTurnOnParticles()
     {
-        if (flameParticles.isEmitting)
-            return;
-
-        flameParticles.Play();
+        flameParticles.PlayParticles();
     }
 
     private void TryTurnOffParticles()
     {
-        if (!flameParticles.isEmitting)
-            return;
-
-        flameParticles.Stop();
+        flameParticles.StopParticles();
     }
 }
