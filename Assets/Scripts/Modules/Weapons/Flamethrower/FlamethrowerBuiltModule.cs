@@ -1,13 +1,17 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class FlamethrowerBuiltModule : MachineGunBuiltModule
 {
     [SerializeField]
-    private FlamethrowerVFX flameParticles;
+    private List<FlamethrowerVFX> flameParticles = new List<FlamethrowerVFX>();
 
     public override void Initialize(Turret turret)
     {
-        flameParticles.Initialize(turret, projectileDefinition);
+        foreach(FlamethrowerVFX vFX in flameParticles)
+        {
+            vFX.Initialize(turret, projectileDefinition);
+        }
     }
 
     public override void SetAttackingTarget(bool attackingTarget)
@@ -22,11 +26,17 @@ public class FlamethrowerBuiltModule : MachineGunBuiltModule
 
     private void TryTurnOnParticles()
     {
-        flameParticles.PlayParticles();
+        foreach(FlamethrowerVFX vFX in flameParticles)
+        {
+            vFX.PlayParticles();
+        }
     }
 
     private void TryTurnOffParticles()
     {
-        flameParticles.StopParticles();
+        foreach (FlamethrowerVFX vFX in flameParticles)
+        {
+            vFX.StopParticles();
+        }
     }
 }
