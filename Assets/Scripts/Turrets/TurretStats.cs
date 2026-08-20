@@ -2,49 +2,39 @@ using UnityEngine;
 
 public class TurretStats
 {
-    public int CurrentWeight;
+    public TurretStat CurrentWeight = new TurretStat();
 
-    public int MaxWeight;
+    public TurretStat MaxWeight = new TurretStat();
 
-    public int PowerGeneration;
+    public TurretStat PowerGeneration = new TurretStat();
 
-    public int PowerConsumption;
+    public TurretStat PowerConsumption = new TurretStat();
 
-    public int RangeFlat;
+    public TurretStat Range = new TurretStat();
 
-    public float RangeModifier;
+    public TurretStat RotationAngle = new TurretStat();
 
-    public int Range
-    {
-        get
-        {
-            return Mathf.RoundToInt(
-                RangeFlat * (1f + RangeModifier)
-            );
-        }
-    }
-
-    public int CalculateRange(int baseRange)
-    {
-        float result = baseRange + RangeFlat;
-        result *= 1f + RangeModifier;
-
-        return Mathf.RoundToInt(result);
-    }
-
-    public int RotationAngle;
-
-    public int RotationSpeed;
+    public TurretStat RotationSpeed = new TurretStat();
 
     public void ResetStats()
     {
-        CurrentWeight = 0;
-        MaxWeight = 0;
-        PowerGeneration = 0;
-        PowerConsumption = 0;
-        RangeFlat = 0;
-        RangeModifier = 0;
-        RotationAngle = 0;
-        RotationSpeed = 0;
+        CurrentWeight.ResetStat();
+        MaxWeight.ResetStat();
+        PowerGeneration.ResetStat();
+        PowerConsumption.ResetStat();
+        Range.ResetStat();
+        RotationAngle.ResetStat();
+        RotationSpeed.ResetStat();
+    }
+
+    public void ResetPreviews()
+    {
+        CurrentWeight.ResetPreview();
+        MaxWeight.ResetPreview();
+        PowerGeneration.ResetPreview();
+        PowerConsumption.ResetPreview();
+        Range.ResetPreview();
+        RotationAngle.ResetPreview();
+        RotationSpeed.ResetPreview();
     }
 }

@@ -9,13 +9,13 @@ public class RangeEffect : ModuleEffect
 
     public override void Apply(Turret turret)
     {
-        turret.stats.RangeFlat += flatAmount;
-        turret.stats.RangeModifier += modifierAmount;
+        turret.stats.Range.flatValue += flatAmount;
+        turret.stats.Range.valueModifier += modifierAmount;
     }
 
     public override void PreviewApply(Turret turret)
     {
-        turret.previewStats.RangeFlat += flatAmount;
-        turret.previewStats.RangeModifier += modifierAmount;
+        turret.stats.Range.previewFlatValue += flatAmount;
+        turret.stats.Range.previewValueModifier += modifierAmount;
     }
 }

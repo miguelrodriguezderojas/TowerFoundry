@@ -102,28 +102,29 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     private void LoadWeightData()
     {
-        int currentWeight = currentTurret.stats.CurrentWeight;
-        int previewCurrentWeight = currentTurret.previewStats.CurrentWeight;
+        int currentWeight = currentTurret.stats.CurrentWeight.GetCurrentValue();
+        int previewWeight = currentTurret.stats.CurrentWeight.GetPreviewValue();
 
-        int maxWeight = currentTurret.stats.MaxWeight;
-        int previewMaxWeight = currentTurret.previewStats.MaxWeight;
+        int maxWeight = currentTurret.stats.MaxWeight.GetCurrentValue();
+        int previewMaxWeight = currentTurret.stats.MaxWeight.GetPreviewValue();
 
-        string weightString = "";
+        int weightDifference = previewWeight - currentWeight;
+        int maxWeightDifference = previewMaxWeight - maxWeight;
 
-        weightString += $"{currentWeight}";
+        string weightString = $"{currentWeight}";
 
-        if (previewCurrentWeight != 0)
+        if (weightDifference != 0)
         {
-            string sign = previewCurrentWeight > 0 ? "+" : "-";
-            weightString += $" {sign} {Mathf.Abs(previewCurrentWeight)}";
+            string sign = weightDifference > 0 ? "+" : "-";
+            weightString += $" {sign} {Mathf.Abs(weightDifference)}";
         }
 
         weightString += $" / {maxWeight}";
 
-        if (previewMaxWeight != 0)
+        if (maxWeightDifference != 0)
         {
-            string sign = previewMaxWeight > 0 ? "+" : "-";
-            weightString += $" {sign} {Mathf.Abs(previewMaxWeight)}";
+            string sign = maxWeightDifference > 0 ? "+" : "-";
+            weightString += $" {sign} {Mathf.Abs(maxWeightDifference)}";
         }
 
         weightText.text = weightString;
@@ -132,8 +133,8 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
         {
             CurrentValue = currentWeight,
             CurrentMaxValue = maxWeight,
-            PreviewValue = previewCurrentWeight + currentWeight,
-            PreviewMaxValue = previewMaxWeight + maxWeight
+            PreviewValue = previewWeight,
+            PreviewMaxValue = previewMaxWeight
         };
 
         weightProgressBar.SetValue(progressBarValues);
@@ -141,28 +142,29 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     private void LoadPowerData()
     {
-        int currentPower = currentTurret.stats.PowerConsumption;
-        int previewCurrentPower = currentTurret.previewStats.PowerConsumption;
+        int currentPower = currentTurret.stats.PowerConsumption.GetCurrentValue();
+        int previewPower = currentTurret.stats.PowerConsumption.GetPreviewValue();
 
-        int maxPower = currentTurret.stats.PowerGeneration;
-        int previewMaxPower = currentTurret.previewStats.PowerGeneration;
+        int maxPower = currentTurret.stats.PowerGeneration.GetCurrentValue();
+        int previewMaxPower = currentTurret.stats.PowerGeneration.GetPreviewValue();
 
-        string powerString = "";
+        int powerDifference = previewPower - currentPower;
+        int maxPowerDifference = previewMaxPower - maxPower;
 
-        powerString += $"{currentPower}";
+        string powerString = $"{currentPower}";
 
-        if (previewCurrentPower != 0)
+        if (powerDifference != 0)
         {
-            string sign = previewCurrentPower > 0 ? "+" : "-";
-            powerString += $" + {Mathf.Abs(previewCurrentPower)}";
+            string sign = powerDifference > 0 ? "+" : "-";
+            powerString += $" {sign} {Mathf.Abs(powerDifference)}";
         }
 
         powerString += $" / {maxPower}";
 
-        if (previewMaxPower != 0)
+        if (maxPowerDifference != 0)
         {
-            string sign = previewMaxPower > 0 ? "+" : "-";
-            powerString += $" + {Mathf.Abs(previewMaxPower)}";
+            string sign = maxPowerDifference > 0 ? "+" : "-";
+            powerString += $" {sign} {Mathf.Abs(maxPowerDifference)}";
         }
 
         powerText.text = powerString;
@@ -171,8 +173,8 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
         {
             CurrentValue = currentPower,
             CurrentMaxValue = maxPower,
-            PreviewValue = previewCurrentPower + currentPower,
-            PreviewMaxValue = previewMaxPower + maxPower
+            PreviewValue = previewPower,
+            PreviewMaxValue = previewMaxPower
         };
 
         powerProgressBar.SetValue(progressBarValues);
@@ -180,17 +182,17 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     private void LoadRangeData()
     {
-        int currentRange = currentTurret.stats.Range;
-        int previewCurrentRange = currentTurret.previewStats.Range;
+        int currentRange = currentTurret.stats.Range.GetCurrentValue();
+        int previewCurrentRange = currentTurret.stats.Range.GetPreviewValue();
 
-        string rangeString = "";
+        int rangeDifference = previewCurrentRange - currentRange;
 
-        rangeString += $"{currentRange}";
+        string rangeString = $"{currentRange}";
 
-        if (previewCurrentRange != 0)
+        if (rangeDifference != 0)
         {
-            string sign = previewCurrentRange > 0 ? "+" : "-";
-            rangeString += $" + {Mathf.Abs(previewCurrentRange)}";
+            string sign = rangeDifference > 0 ? "+" : "-";
+            rangeString += $" {sign} {Mathf.Abs(rangeDifference)}";
         }
 
         rangeText.text = rangeString;

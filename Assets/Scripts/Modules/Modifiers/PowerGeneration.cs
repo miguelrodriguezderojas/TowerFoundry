@@ -7,11 +7,11 @@ public class PowerGeneration : ModuleEffect
 
     public override void Apply(Turret turret)
     {
-        turret.stats.PowerGeneration += amount;
+        turret.stats.PowerGeneration.flatValue += amount;
     }
 
     public override void PreviewApply(Turret turret)
     {
-        turret.previewStats.PowerGeneration += amount;
+        turret.stats.PowerGeneration.previewFlatValue += amount;
     }
 }

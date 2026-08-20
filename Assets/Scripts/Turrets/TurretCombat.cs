@@ -37,7 +37,7 @@ public class TurretCombat : MonoBehaviour
         if (!combatActive)
             return;
 
-        Enemy target = targetFinder.AcquireNewTarget(turret.stats.Range, turret.stats.RotationAngle);
+        Enemy target = targetFinder.AcquireNewTarget(turret.stats.Range.GetCurrentValue(), turret.stats.RotationAngle.GetCurrentValue());
 
         bool targetAcquired = false;
 
@@ -45,7 +45,7 @@ public class TurretCombat : MonoBehaviour
         {
             Vector3 aimPoint = target.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.projectileDefinition.speed, weaponBuiltModule.aimFloor);
 
-            turretAimer.SetAimPoint(aimPoint, turret.stats.RotationSpeed);
+            turretAimer.SetAimPoint(aimPoint, turret.stats.RotationSpeed.GetCurrentValue());
             turretAimer.Tick();
 
             targetAcquired = turretAimer.TargetLocked;
@@ -94,23 +94,23 @@ public class TurretCombat : MonoBehaviour
 
         // Alcance
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(transform.position, turret.stats.Range);
+        Gizmos.DrawWireSphere(transform.position, turret.stats.Range.GetCurrentValue());
 
-        float halfAngle = turret.stats.RotationAngle * 0.5f;
+        float halfAngle = turret.stats.RotationAngle.GetCurrentValue() * 0.5f;
 
         Vector3 origin = transform.position;
         Vector3 forward = transform.forward;
 
         // Forward de referencia
         Gizmos.color = Color.green;
-        Gizmos.DrawLine(origin, origin + forward * turret.stats.Range);
+        Gizmos.DrawLine(origin, origin + forward * turret.stats.Range.GetCurrentValue());
 
         // Límites izquierdo y derecho
         Vector3 leftLimit = Quaternion.AngleAxis(-halfAngle, Vector3.up) * forward;
         Vector3 rightLimit = Quaternion.AngleAxis(halfAngle, Vector3.up) * forward;
 
         Gizmos.color = Color.red;
-        Gizmos.DrawLine(origin, origin + leftLimit * turret.stats.Range);
-        Gizmos.DrawLine(origin, origin + rightLimit * turret.stats.Range);
+        Gizmos.DrawLine(origin, origin + leftLimit * turret.stats.Range.GetCurrentValue());
+        Gizmos.DrawLine(origin, origin + rightLimit * turret.stats.Range.GetCurrentValue());
     }
 }

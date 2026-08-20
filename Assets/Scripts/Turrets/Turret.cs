@@ -17,8 +17,6 @@ public class Turret : MonoBehaviour
 
     public TurretStats stats = new TurretStats();
 
-    public TurretStats previewStats = new TurretStats();
-
     public event Action OnTurretUpdated;
 
     [SerializeField]
@@ -47,7 +45,7 @@ public class Turret : MonoBehaviour
 
     public bool AcceptsModuleWeight(int weight)
     {
-        return stats.CurrentWeight + weight <= stats.MaxWeight;
+        return stats.CurrentWeight.GetCurrentValue() + weight <= stats.MaxWeight.GetCurrentValue();
     }
 
     public void PlaceModule(BuiltModule builtModule)
@@ -129,7 +127,7 @@ public class Turret : MonoBehaviour
 
     public void ClearPreviewModuleEffects()
     {
-        previewStats.ResetStats();
+        stats.ResetPreviews();
 
         OnTurretUpdated?.Invoke();
     }
@@ -152,7 +150,7 @@ public class Turret : MonoBehaviour
 
     private bool HasEnoughPower()
     {
-        return stats.PowerConsumption <= stats.PowerGeneration;
+        return stats.PowerConsumption.GetCurrentValue() <= stats.PowerGeneration.GetCurrentValue();
     }
 
     private bool HasAllRequiredModules()

@@ -7,11 +7,11 @@ public class RotationAngleEffect : ModuleEffect
 
     public override void Apply(Turret turret)
     {
-        turret.stats.RotationAngle += amount;
+        turret.stats.RotationAngle.flatValue += amount;
     }
 
     public override void PreviewApply(Turret turret)
     {
-        turret.previewStats.RotationAngle += amount;
+        turret.stats.RotationAngle.previewFlatValue += amount;
     }
 }

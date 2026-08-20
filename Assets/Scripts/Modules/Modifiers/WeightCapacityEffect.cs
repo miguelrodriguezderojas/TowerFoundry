@@ -7,11 +7,11 @@ public class WeightCapacityEffect : ModuleEffect
 
     public override void Apply(Turret turret)
     {
-        turret.stats.MaxWeight += amount;
+        turret.stats.MaxWeight.flatValue += amount;
     }
 
     public override void PreviewApply(Turret turret)
     {
-        turret.previewStats.MaxWeight += amount;
+        turret.stats.MaxWeight.previewFlatValue += amount;
     }
 }
