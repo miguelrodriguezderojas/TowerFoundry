@@ -95,7 +95,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3318061031390324714}
-  - component: {fileID: 3858041067837182035}
+  - component: {fileID: 5495823018058174861}
   - component: {fileID: 133207752006531060}
   m_Layer: 0
   m_Name: MachineGunBullet
@@ -122,7 +122,7 @@ Transform:
   - {fileID: 7263152047169144901}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!54 &3858041067837182035
+--- !u!54 &5495823018058174861
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -148,7 +148,7 @@ Rigidbody:
   m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 112
-  m_CollisionDetection: 0
+  m_CollisionDetection: 2
 --- !u!114 &133207752006531060
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -161,7 +161,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0bfcd9b8734e47b4884f0d6c94ed5dbe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rb: {fileID: 3858041067837182035}
+  rb: {fileID: 5495823018058174861}
   projectileDefinition: {fileID: 11400000, guid: 5415bff7a4ad81b47b7935ba3db0ad3d, type: 2}
 --- !u!1 &7267887306823145009
 GameObject:

@@ -15,4 +15,6 @@ public class ProjectileDefinition : ScriptableObject
     public float lifetime;
 
     public int piercings;
+
+    public GameObject impactPrefab;
 }

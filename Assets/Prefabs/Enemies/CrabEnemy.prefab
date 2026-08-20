@@ -40,7 +40,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3786527605040691859}
-  - component: {fileID: 8862342683168777480}
+  - component: {fileID: 885904035905595294}
   m_Layer: 8
   m_Name: HitCollider
   m_TagString: Untagged
@@ -57,14 +57,14 @@ Transform:
   m_GameObject: {fileID: 1392439434060499514}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.376, z: 0.009}
-  m_LocalScale: {x: 1.327, y: 1.327, z: 1.327}
+  m_LocalPosition: {x: 0, y: 0.427, z: 0.009}
+  m_LocalScale: {x: 0.571891, y: 0.90210086, z: 0.571891}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5394778313459671202}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!135 &8862342683168777480
-SphereCollider:
+--- !u!136 &885904035905595294
+CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -81,8 +81,10 @@ SphereCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
+  serializedVersion: 2
   m_Radius: 0.5
+  m_Height: 1
+  m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1585419265088700540
 GameObject:
@@ -190,6 +192,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   aimOrigin: {fileID: 5212868460593047185}
+  currentHealth: 100
   screwsSpawner: {fileID: 790668230930119922}
   definition: {fileID: 0}
 --- !u!114 &790668230930119922

@@ -49,6 +49,9 @@ public abstract class Projectile : MonoBehaviour
             effect.Apply(enemy, impactPoint);
         }
 
+        if(projectileDefinition.impactPrefab != null)
+            Instantiate(projectileDefinition.impactPrefab, impactPoint, Quaternion.identity);
+
         remainingPiercings--;
 
         if (remainingPiercings < 0)
