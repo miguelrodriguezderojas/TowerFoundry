@@ -97,6 +97,7 @@ GameObject:
   - component: {fileID: 3318061031390324714}
   - component: {fileID: 3858041067837182035}
   - component: {fileID: 133207752006531060}
+  - component: {fileID: 8611392483294134360}
   m_Layer: 0
   m_Name: EMP
   m_TagString: Untagged
@@ -162,6 +163,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 3858041067837182035}
   projectileDefinition: {fileID: 11400000, guid: d770966b77bc6e34da0e1b7888d02cde, type: 2}
+--- !u!114 &8611392483294134360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5061343808069197501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b5e57334ea5f9a4b8ffea8633cd7acf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  projectile: {fileID: 133207752006531060}
 --- !u!1 &9126945340029725966
 GameObject:
   m_ObjectHideFlags: 0
@@ -172,7 +186,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2238286442535063500}
   - component: {fileID: 3251557846219541138}
-  - component: {fileID: 1249136157427163331}
   m_Layer: 9
   m_Name: DamageCollider
   m_TagString: Untagged
@@ -210,22 +223,9 @@ SphereCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &1249136157427163331
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9126945340029725966}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2b5e57334ea5f9a4b8ffea8633cd7acf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  projectile: {fileID: 133207752006531060}

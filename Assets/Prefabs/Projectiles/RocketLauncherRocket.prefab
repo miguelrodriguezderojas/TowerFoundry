@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3823514316495990891}
   - component: {fileID: 3997466915166563941}
   - component: {fileID: 2050590663826115797}
+  - component: {fileID: 8420193251376280922}
   m_Layer: 0
   m_Name: RocketLauncherRocket
   m_TagString: Untagged
@@ -76,6 +77,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 3997466915166563941}
   projectileDefinition: {fileID: 11400000, guid: 4b4c076441130d442a12ab741b8f151a, type: 2}
+--- !u!114 &8420193251376280922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1566917582255770218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b5e57334ea5f9a4b8ffea8633cd7acf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  projectile: {fileID: 2050590663826115797}
 --- !u!1 &4639365056004586326
 GameObject:
   m_ObjectHideFlags: 0
@@ -171,7 +185,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3713065181553768349}
-  - component: {fileID: 8616096657763716511}
   - component: {fileID: 1497557493572790080}
   m_Layer: 9
   m_Name: DamageCollider
@@ -195,19 +208,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3823514316495990891}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &8616096657763716511
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6395441356676641660}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2b5e57334ea5f9a4b8ffea8633cd7acf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  projectile: {fileID: 2050590663826115797}
 --- !u!136 &1497557493572790080
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -223,7 +223,7 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2

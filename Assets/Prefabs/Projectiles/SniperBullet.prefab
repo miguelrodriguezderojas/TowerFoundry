@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3318061031390324714}
   - component: {fileID: 3858041067837182035}
   - component: {fileID: 133207752006531060}
+  - component: {fileID: 8695322218068351631}
   m_Layer: 0
   m_Name: SniperBullet
   m_TagString: Untagged
@@ -76,6 +77,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 3858041067837182035}
   projectileDefinition: {fileID: 11400000, guid: 5fcf5cddae2db5042984a6fc40ac1b95, type: 2}
+--- !u!114 &8695322218068351631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5061343808069197501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b5e57334ea5f9a4b8ffea8633cd7acf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  projectile: {fileID: 133207752006531060}
 --- !u!1 &6691817824820200270
 GameObject:
   m_ObjectHideFlags: 0
@@ -86,7 +100,6 @@ GameObject:
   m_Component:
   - component: {fileID: 6026055264943245199}
   - component: {fileID: 7135581924550211421}
-  - component: {fileID: 2934465194378710590}
   m_Layer: 9
   m_Name: DamageCollider
   m_TagString: Untagged
@@ -124,7 +137,7 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
@@ -132,19 +145,6 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &2934465194378710590
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6691817824820200270}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2b5e57334ea5f9a4b8ffea8633cd7acf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  projectile: {fileID: 133207752006531060}
 --- !u!1 &8870237213209010240
 GameObject:
   m_ObjectHideFlags: 0
