@@ -16,7 +16,7 @@ public class ProjectileHitter : MonoBehaviour
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody>();
+        rb = projectile.GetComponent<Rigidbody>();
         projectileCollider = GetComponent<Collider>();
     }
 

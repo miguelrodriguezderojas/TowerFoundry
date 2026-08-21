@@ -76,6 +76,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 3858041067837182035}
   projectileDefinition: {fileID: 11400000, guid: 5fcf5cddae2db5042984a6fc40ac1b95, type: 2}
+  remainingPiercings: 0
+  hitter: {fileID: 2934465194378710590}
 --- !u!1 &6691817824820200270
 GameObject:
   m_ObjectHideFlags: 0
@@ -145,6 +147,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   projectile: {fileID: 133207752006531060}
+  raycastDistance: 5
 --- !u!1 &8870237213209010240
 GameObject:
   m_ObjectHideFlags: 0
