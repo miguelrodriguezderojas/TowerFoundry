@@ -41,6 +41,9 @@ public class MultiTool : Holdable, IInteractable
     [SerializeField]
     private ScrewStorage storage;
 
+    [SerializeField]
+    private ParticleSystem attractParticles;
+
     private void OnEnable()
     {
         collector.OnScrewCollected += HandleScrewCollected;
@@ -84,11 +87,15 @@ public class MultiTool : Holdable, IInteractable
         if (transfer.IsActive())
             return;
         attractor.Begin();
+
+        attractParticles.Play();
     }
 
     public override void CancelUseItem(Player player)
     {
         attractor.End();
+
+        attractParticles.Stop(true);
     }
 
     public override void AlternativeUseItem(Player player)

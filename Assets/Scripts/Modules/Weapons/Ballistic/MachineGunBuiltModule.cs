@@ -15,7 +15,8 @@ public class MachineGunBuiltModule : WeaponBuiltModule
         {
             InitializeBullet(muzzle.position, muzzle.forward);
 
-            Instantiate(muzzleFlashVFX, muzzle.position, muzzle.rotation);
+            if(muzzleFlashVFX != null)
+                Instantiate(muzzleFlashVFX, muzzle.position, muzzle.rotation);
         }
 
         return true;
