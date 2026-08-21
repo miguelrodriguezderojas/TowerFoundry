@@ -44,6 +44,17 @@ public class MultiTool : Holdable, IInteractable
     [SerializeField]
     private ParticleSystem attractParticles;
 
+    [SerializeField]
+    private ParticleSystem transferParticles;
+
+    private bool transferActive;
+
+    [SerializeField]
+    private float aimDistance = 100f;
+
+    [SerializeField]
+    private LayerMask aimLayer;
+
     private void OnEnable()
     {
         collector.OnScrewCollected += HandleScrewCollected;
@@ -65,6 +76,11 @@ public class MultiTool : Holdable, IInteractable
     {
         transfer.Tick();
         attractor.Tick();
+
+        if (transferActive)
+        {
+            UpdateTransferDirection();
+        }
     }
 
     public void Interact(Player player)
@@ -95,7 +111,7 @@ public class MultiTool : Holdable, IInteractable
     {
         attractor.End();
 
-        attractParticles.Stop(true);
+        attractParticles.Stop();
     }
 
     public override void AlternativeUseItem(Player player)
@@ -103,11 +119,19 @@ public class MultiTool : Holdable, IInteractable
         if (attractor.IsActive())
             return;
         transfer.Begin();
+
+        transferActive = true;
+
+        transferParticles.Play();
     }
 
     public override void CancelAlternativeUseItem(Player player)
     {
         transfer.End();
+
+        transferActive = false  ;
+
+        transferParticles.Stop();
     }
 
     private void HandleScrewCollected(Screw screw)
@@ -117,5 +141,39 @@ public class MultiTool : Holdable, IInteractable
         storage.Add(1);
 
         Destroy(screw.gameObject);
+    }
+
+    private void UpdateTransferDirection()
+    {
+        if (Camera.main == null)
+            return;
+
+        Camera camera = Camera.main;
+
+        Vector3 rayOrigin = camera.transform.position;
+        Vector3 rayDirection = camera.transform.forward;
+
+        Vector3 targetPoint;
+
+        if (Physics.Raycast(
+            rayOrigin,
+            rayDirection,
+            out RaycastHit hit,
+            aimDistance,
+            aimLayer))
+        {
+            targetPoint = hit.point;
+        }
+        else
+        {
+            targetPoint = rayOrigin + rayDirection * aimDistance;
+        }
+
+        Vector3 direction = targetPoint - transferParticles.transform.position;
+
+        if (direction.sqrMagnitude < 0.001f)
+            return;
+
+        transferParticles.transform.forward = direction.normalized;
     }
 }
