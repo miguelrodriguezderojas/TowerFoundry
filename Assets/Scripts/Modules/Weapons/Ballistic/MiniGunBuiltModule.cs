@@ -2,5 +2,27 @@ using UnityEngine;
 
 public class MiniGunBuiltModule : MachineGunBuiltModule
 {
-    
+    [SerializeField]
+    private Transform rotatoryBarrel;
+
+    private const int BarrelCount = 6;
+
+    private void Update()
+    {
+        if (!attackingTarget)
+            return;
+
+        float roundsPerMinute = shotsPerMinute;
+
+        float shotsPerSecond = roundsPerMinute / 60f;
+        float rotationPerShot = 360f / BarrelCount;
+
+        float degreesPerSecond = shotsPerSecond * rotationPerShot;
+
+        rotatoryBarrel.Rotate(
+            Vector3.forward,
+            degreesPerSecond * Time.deltaTime,
+            Space.Self
+        );
+    }
 }

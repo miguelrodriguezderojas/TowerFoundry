@@ -22,7 +22,7 @@ public abstract class WeaponBuiltModule : BuiltModule
 
     public virtual bool IsBusy => false;
 
-    private bool attackingTarget = false;
+    protected bool attackingTarget = false;
 
     public float CurrentShotInterval
     {
