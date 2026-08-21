@@ -24,6 +24,9 @@ public abstract class WeaponBuiltModule : BuiltModule
 
     protected bool attackingTarget = false;
 
+    [SerializeField]
+    protected GameObject muzzleFlashVFX;
+
     public float CurrentShotInterval
     {
         get

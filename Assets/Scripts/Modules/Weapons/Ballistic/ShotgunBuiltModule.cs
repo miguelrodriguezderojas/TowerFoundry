@@ -6,9 +6,6 @@ public class ShotgunBuiltModule : WeaponBuiltModule
 {
     [SerializeField] private float angleSpread;
 
-    [SerializeField]
-    private List<ParticleSystem> muzzleParticles;
-
     public override void Initialize(Turret turret)
     {
         return;
@@ -32,31 +29,11 @@ public class ShotgunBuiltModule : WeaponBuiltModule
             InitializeBullet(muzzleOrigins[muzzleIndex].position, direction);
         }
 
-        PlayVFX();
+        foreach(Transform muzzle in muzzleOrigins)
+        {
+            Instantiate(muzzleFlashVFX, muzzle.position, muzzle.rotation);
+        }
 
         return true;
-    }
-
-    private void PlayVFX()
-    {
-        if (muzzleParticles != null && muzzleParticles.Count > 0)
-        {
-            foreach (ParticleSystem particle in muzzleParticles)
-            {
-                List<ParticleSystem> particleChilds = new List<ParticleSystem>();
-
-                particleChilds = particle.transform.GetComponentsInChildren<ParticleSystem>().ToList();
-
-                particle.Emit(1);
-
-                if (particleChilds != null && particleChilds.Count > 0)
-                {
-                    foreach (ParticleSystem childParticle in particleChilds)
-                    {
-                        childParticle.Emit(1);
-                    }
-                }
-            }
-        }
     }
 }

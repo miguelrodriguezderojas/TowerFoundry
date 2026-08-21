@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class RocketLauncherBuiltModule : WeaponBuiltModule
@@ -41,6 +43,8 @@ public class RocketLauncherBuiltModule : WeaponBuiltModule
         for (int i = 0; i < muzzleOrigins.Count; i++)
         {
             InitializeBullet(muzzleOrigins[i].position, muzzleOrigins[i].forward);
+
+            Instantiate(muzzleFlashVFX, muzzleOrigins[i].position, muzzleOrigins[i].rotation);
 
             if (i < muzzleOrigins.Count - 1)
                 yield return new WaitForSeconds(delay);
