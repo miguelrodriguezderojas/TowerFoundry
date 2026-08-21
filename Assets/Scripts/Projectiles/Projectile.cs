@@ -12,7 +12,10 @@ public abstract class Projectile : MonoBehaviour
 
     public ProjectileDefinition projectileDefinition;
 
-    private int remainingPiercings;
+    public int remainingPiercings;
+
+    [SerializeField]
+    private ProjectileHitter hitter;
 
     public void SetPool(ProjectilePool projectilePool)
     {
@@ -25,6 +28,8 @@ public abstract class Projectile : MonoBehaviour
         rb.angularVelocity = Vector3.zero;
 
         remainingPiercings = projectileDefinition.piercings;
+
+        hitter.ResetIgnoredColliders();
 
         coroutine = EndLifetime(projectileDefinition.lifetime);
         StartCoroutine(coroutine);
@@ -55,6 +60,8 @@ public abstract class Projectile : MonoBehaviour
         remainingPiercings--;
 
         if (remainingPiercings < 0)
-            ReturnProjectile();   
+        {
+            ReturnProjectile();
+        }
     }
 }
