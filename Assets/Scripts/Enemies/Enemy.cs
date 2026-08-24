@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
@@ -10,6 +11,8 @@ public class Enemy : MonoBehaviour
     [SerializeField]
     private float currentHealth = 100;
 
+    public float CurrentHealth => currentHealth;
+
     [SerializeField]
     private ScrewSpawner screwsSpawner;
 
@@ -19,6 +22,8 @@ public class Enemy : MonoBehaviour
     private EnemyPathFollower pathFollower;
 
     private readonly List<DamageOverTime> damageOverTimeEffects = new();
+
+    public event Action OnHpModified;
 
     private void Awake()
     {
@@ -48,6 +53,8 @@ public class Enemy : MonoBehaviour
     public void TakeDamage(float amount)
     {
         currentHealth -= amount;
+
+        OnHpModified?.Invoke();
 
         if (currentHealth <= 0)
             Die();
