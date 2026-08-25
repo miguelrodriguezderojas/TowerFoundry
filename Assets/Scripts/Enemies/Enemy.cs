@@ -23,15 +23,19 @@ public class Enemy : MonoBehaviour
 
     public event Action OnHpModified;
 
-    public void Initialize(EnemyDefinition definition)
+    private NavMeshAgent agent;
+
+    public void Initialize(EnemyDefinition definition, Transform attackTransform)
     {
-        this.definition = definition;
+        this.definition = definition;        
 
         currentHealth = definition.maxHealth;
 
         OnHpModified?.Invoke();
 
-        NavMeshAgent agent = GetComponent<NavMeshAgent>();
+        agent = GetComponent<NavMeshAgent>();
+
+        agent.SetDestination(attackTransform.position);
 
         EnemyManager.Instance.Register(this);
     }
@@ -75,7 +79,72 @@ public class Enemy : MonoBehaviour
 
     public Vector3 GetInterceptPosition(Vector3 shooterPosition, float projectileSpeed, bool aimFloor)
     {
-        return Vector3.zero;
+        Vector3 targetPosition = aimOrigin.position;
+
+        if (aimFloor)
+        {
+            targetPosition.y = shooterPosition.y;
+        }
+
+        Vector3 targetVelocity = agent.velocity;
+
+        Vector3 toTarget = targetPosition - shooterPosition;
+
+        float a = targetVelocity.sqrMagnitude - projectileSpeed * projectileSpeed;
+        float b = 2f * Vector3.Dot(toTarget, targetVelocity);
+        float c = toTarget.sqrMagnitude;
+
+        float time;
+
+        // El enemigo está parado
+        if (targetVelocity.sqrMagnitude < 0.001f)
+        {
+            return targetPosition;
+        }
+
+        // Caso prácticamente lineal
+        if (Mathf.Abs(a) < 0.001f)
+        {
+            if (Mathf.Abs(b) < 0.001f)
+                return targetPosition;
+
+            time = -c / b;
+
+            if (time < 0f)
+                return targetPosition;
+        }
+        else
+        {
+            float discriminant = b * b - 4f * a * c;
+
+            // El proyectil no puede interceptar al enemigo
+            if (discriminant < 0f)
+                return targetPosition;
+
+            float sqrt = Mathf.Sqrt(discriminant);
+
+            float t1 = (-b - sqrt) / (2f * a);
+            float t2 = (-b + sqrt) / (2f * a);
+
+            time = float.MaxValue;
+
+            if (t1 > 0f)
+                time = t1;
+
+            if (t2 > 0f && t2 < time)
+                time = t2;
+
+            if (time == float.MaxValue)
+                return targetPosition;
+        }
+
+        Vector3 interceptPosition =
+            targetPosition + targetVelocity * time;
+
+        if (aimFloor)
+            interceptPosition.y = shooterPosition.y;
+
+        return interceptPosition;
     }
 
     private void UpdateDamageOverTime()
