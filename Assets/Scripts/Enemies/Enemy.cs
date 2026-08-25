@@ -83,7 +83,7 @@ public class Enemy : MonoBehaviour
 
         if (aimFloor)
         {
-            targetPosition.y = shooterPosition.y;
+            targetPosition.y = transform.position.y;
         }
 
         Vector3 targetVelocity = agent.velocity;
@@ -142,7 +142,7 @@ public class Enemy : MonoBehaviour
             targetPosition + targetVelocity * time;
 
         if (aimFloor)
-            interceptPosition.y = shooterPosition.y;
+            interceptPosition.y = transform.position.y;
 
         return interceptPosition;
     }
