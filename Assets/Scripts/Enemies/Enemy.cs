@@ -19,34 +19,25 @@ public class Enemy : MonoBehaviour
     [HideInInspector]
     public EnemyDefinition definition;
 
-    private EnemyPathFollower pathFollower;
-
     private readonly List<DamageOverTime> damageOverTimeEffects = new();
 
     public event Action OnHpModified;
 
-    private void Awake()
-    {
-        pathFollower = new EnemyPathFollower();
-    }
-
-    public void Initialize(EnemyDefinition definition, PathDefinition path)
+    public void Initialize(EnemyDefinition definition)
     {
         this.definition = definition;
 
         currentHealth = definition.maxHealth;
 
-        NavMeshAgent agent = GetComponent<NavMeshAgent>();
+        OnHpModified?.Invoke();
 
-        pathFollower.Initialize(path, this.definition.moveSpeed, agent);
+        NavMeshAgent agent = GetComponent<NavMeshAgent>();
 
         EnemyManager.Instance.Register(this);
     }
 
     private void Update()
     {
-        pathFollower?.Tick();
-
         UpdateDamageOverTime();
     }
 
@@ -62,12 +53,12 @@ public class Enemy : MonoBehaviour
 
     public void StopMovement(float time)
     {
-        pathFollower.StopMovement(time);
+
     }
 
     public void SlowMovement(float amount, float time)
     {
-        pathFollower.SlowMovement(amount, time);
+
     }
 
     public void TakeDamageOverTime(DamageOverTime dot)
@@ -84,34 +75,7 @@ public class Enemy : MonoBehaviour
 
     public Vector3 GetInterceptPosition(Vector3 shooterPosition, float projectileSpeed, bool aimFloor)
     {
-        // Diferencia de altura entre el centro del enemigo y el punto al que queremos apuntar.
-        float aimYOffset = aimOrigin.position.y - transform.position.y;
-
-        float flightTime = Vector3.Distance(shooterPosition, aimOrigin.position) / projectileSpeed;
-
-        // Refinamos dos veces
-        for (int i = 0; i < 2; i++)
-        {
-            float futureDistance = pathFollower.DistanceTravelled + pathFollower.CurrentSpeed * flightTime;
-
-            Vector3 futurePosition = pathFollower.Path.GetPositionAtDistance(futureDistance);
-
-            // Algunas armas prefieren disparar al suelo
-            if(!aimFloor)
-                futurePosition.y += aimYOffset;
-
-            flightTime = Vector3.Distance(shooterPosition, futurePosition) / projectileSpeed;
-        }
-
-        float finalDistance = pathFollower.DistanceTravelled + pathFollower.CurrentSpeed * flightTime;
-
-        Vector3 interceptPosition = pathFollower.Path.GetPositionAtDistance(finalDistance);
-
-        // Algunas armas prefieren disparar al suelo
-        if (!aimFloor)
-            interceptPosition.y += aimYOffset;
-
-        return interceptPosition;
+        return Vector3.zero;
     }
 
     private void UpdateDamageOverTime()
