@@ -12,7 +12,7 @@ public class WorkBenchUI : MonoBehaviour, IInterface
     public Button closeButton;
 
     [SerializeField]
-    public List<BuyModuleButton> buyModuleButtons;
+    public List<ModuleCard> moduleCards;
 
     private void Start()
     {

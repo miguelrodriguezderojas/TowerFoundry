@@ -15,17 +15,17 @@ public class WorkBench : MonoBehaviour, IInteractable
 
     private void OnEnable()
     {
-        foreach (BuyModuleButton button in workBenchUI.buyModuleButtons)
+        foreach (ModuleCard moduleCard in workBenchUI.moduleCards)
         {
-            button.OnClickBuyModule += TryBuyModule;
+            moduleCard.OnClickBuyModule += TryBuyModule;
         }
     }
 
     private void OnDisable()
     {
-        foreach (BuyModuleButton button in workBenchUI.buyModuleButtons)
+        foreach (ModuleCard moduleCard in workBenchUI.moduleCards)
         {
-            button.OnClickBuyModule -= TryBuyModule;
+            moduleCard.OnClickBuyModule -= TryBuyModule;
         }
     }
 

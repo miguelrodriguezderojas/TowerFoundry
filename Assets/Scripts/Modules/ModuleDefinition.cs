@@ -6,6 +6,8 @@ public class ModuleDefinition : ScriptableObject
 {
     public string moduleName;
 
+    public Sprite moduleIcon;
+
     public ModuleSlot slot;
 
     public WorldModule worldPrefab;
