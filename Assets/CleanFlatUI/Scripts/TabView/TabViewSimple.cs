@@ -126,6 +126,7 @@ namespace RainbowArt.CleanFlatUI
                     toggle.SetIsOnWithoutNotify(true);                    
                     CanvasGroup canvasGroup  = item.view.GetComponent<CanvasGroup>();
                     SetCanvasGroupAlpha(canvasGroup, 1.0f);
+                    AllowCanvasInteraction(canvasGroup, true);
                     item.tab.GetComponent<TabSimple>().SetTabOn(true);
                 }
                 else
@@ -133,6 +134,7 @@ namespace RainbowArt.CleanFlatUI
                     toggle.SetIsOnWithoutNotify(false);
                     CanvasGroup canvasGroup  = item.view.GetComponent<CanvasGroup>();
                     SetCanvasGroupAlpha(canvasGroup, 0f);
+                    AllowCanvasInteraction(canvasGroup, false);
                     item.tab.GetComponent<TabSimple>().UpdateStatusContent();
                 }
             }
@@ -149,13 +151,15 @@ namespace RainbowArt.CleanFlatUI
                 currentIndex = index;
                 onValueChanged.Invoke(currentIndex);
                 CanvasGroup canvasGroup  = item.view.GetComponent<CanvasGroup>();
-                SetCanvasGroupAlpha(canvasGroup, 1.0f);  
+                SetCanvasGroupAlpha(canvasGroup, 1.0f);
+                AllowCanvasInteraction(canvasGroup, true);
                 item.tab.GetComponent<TabSimple>().SetTabOn(true);
             }
             else
             {
                 CanvasGroup canvasGroup  = item.view.GetComponent<CanvasGroup>();
                 SetCanvasGroupAlpha(canvasGroup, 0f);
+                AllowCanvasInteraction(canvasGroup, false);
                 item.tab.GetComponent<TabSimple>().SetTabOn(false);
             }
         }         
@@ -164,5 +168,11 @@ namespace RainbowArt.CleanFlatUI
         {
             obj.alpha = alpha;
         }   
+
+        private void AllowCanvasInteraction(CanvasGroup canvasGroup, bool allow)
+        {
+            canvasGroup.interactable = allow;
+            canvasGroup.blocksRaycasts = allow;
+        }
     }
 }

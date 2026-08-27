@@ -36,6 +36,7 @@ public class Enemy : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
 
         agent.SetDestination(attackTransform.position);
+        agent.speed = definition.moveSpeed;
 
         EnemyManager.Instance.Register(this);
     }
