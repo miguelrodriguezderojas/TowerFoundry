@@ -66,7 +66,7 @@ GameObject:
   - component: {fileID: 6524626286041235799}
   - component: {fileID: 571083134474715386}
   - component: {fileID: 141683721794937798}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Canvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -80,17 +80,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 519232420863773861}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.0502}
-  m_LocalScale: {x: 0.005, y: 0.005, z: 0.005}
+  m_LocalRotation: {x: -0, y: -0, z: 0.000000029802319, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 1.6733238}
+  m_LocalScale: {x: 0.16666667, y: 0.16666669, z: 0.16666669}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 9096705573853404427}
-  m_Father: {fileID: 5146233947742193477}
+  m_Father: {fileID: 6276665670050410675}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: -0.007, y: 0.291}
+  m_AnchoredPosition: {x: -0.23333395, y: 9.700014}
   m_SizeDelta: {x: 100, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &7247578562874522846
@@ -242,7 +242,6 @@ Transform:
   - {fileID: 6943012569947733257}
   - {fileID: 5232570560570068857}
   - {fileID: 673481090102189645}
-  - {fileID: 6297873783990220815}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &4870608785582239309
@@ -285,6 +284,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   holdOffset: {fileID: 5232570560570068857}
+  holdableMask:
+    serializedVersion: 2
+    m_Bits: 32768
+  defaultMask:
+    serializedVersion: 2
+    m_Bits: 1
+  meshParent: {fileID: 5341369400544784816}
   isHeld: 0
   attractionPoint: {fileID: 673481090102189645}
   radius: 5
@@ -358,7 +364,7 @@ GameObject:
   - component: {fileID: 6276665670050410675}
   - component: {fileID: 4399898347985236828}
   - component: {fileID: 5870469545558626694}
-  m_Layer: 15
+  m_Layer: 0
   m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -377,7 +383,8 @@ Transform:
   m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 0.03, y: 0.03, z: 0.03}
   m_ConstrainProportionsScale: 1
-  m_Children: []
+  m_Children:
+  - {fileID: 6297873783990220815}
   m_Father: {fileID: 5146233947742193477}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4399898347985236828
@@ -544,7 +551,7 @@ GameObject:
   - component: {fileID: 9096705573853404427}
   - component: {fileID: 2301179000711549307}
   - component: {fileID: 8592878995494302541}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: AmountText
   m_TagString: Untagged
   m_Icon: {fileID: 0}

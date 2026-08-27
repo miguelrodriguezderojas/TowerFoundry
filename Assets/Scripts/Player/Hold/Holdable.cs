@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,12 +10,26 @@ public abstract class Holdable : MonoBehaviour
 
     public Transform holdOffset;
 
+    [SerializeField]
+    private LayerMask holdableMask;
+
+    [SerializeField]
+    private LayerMask defaultMask;
+
+    [SerializeField]
+    private GameObject meshParent;
+
+    private List<GameObject> meshList = new List<GameObject>();
+
     [HideInInspector]
     public bool isHeld = false;
 
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        RegisterMeshesRecursively(meshParent);
+
+        SetMeshLayer(defaultMask);
     }
 
     public virtual void PickUpItem(Player player)
@@ -23,6 +38,8 @@ public abstract class Holdable : MonoBehaviour
         rb.useGravity = false;
         player.HeldController.PickUpItem(this);
         ResetTransform();
+
+        SetMeshLayer(holdableMask);
     }
 
     public virtual void DropItem(Player player, Transform dropOrigin)
@@ -34,6 +51,8 @@ public abstract class Holdable : MonoBehaviour
         transform.rotation = dropOrigin.rotation;
 
         rb.AddForce(dropOrigin.forward * 3f, ForceMode.Impulse);
+
+        SetMeshLayer(defaultMask);
     }
 
     public virtual void UseItem(Player player)
@@ -61,5 +80,28 @@ public abstract class Holdable : MonoBehaviour
         transform.localPosition = Vector3.zero;
         transform.localRotation = Quaternion.identity;
         transform.localScale = Vector3.one;
+    }
+
+    void RegisterMeshesRecursively(GameObject obj)
+    {
+        if (obj == null)
+            return;
+
+        meshList.Add(obj);
+
+        foreach (Transform child in obj.transform)
+        {
+            RegisterMeshesRecursively(child.gameObject);
+        }
+    }
+
+    private void SetMeshLayer(LayerMask layer)
+    {
+        int layerIndex = Mathf.RoundToInt(Mathf.Log(layer.value, 2));
+
+        foreach (GameObject go in meshList)
+        {
+            go.layer = layerIndex;
+        }
     }
 }
