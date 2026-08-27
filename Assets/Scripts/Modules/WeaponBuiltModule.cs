@@ -81,7 +81,7 @@ public abstract class WeaponBuiltModule : BuiltModule
         projectile.transform.position = position;
         projectile.transform.forward = direction;
 
-        Bullet projectileComponent = projectile.GetComponent<Bullet>();
+        Projectile projectileComponent = projectile.GetComponent<Projectile>();
 
         if (projectileComponent != null)
             projectileComponent.Initialize(direction);

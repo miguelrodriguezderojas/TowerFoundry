@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public abstract class Projectile : MonoBehaviour
+public class Projectile : MonoBehaviour
 {
     [SerializeField]
     protected Rigidbody rb;
@@ -24,7 +24,7 @@ public abstract class Projectile : MonoBehaviour
 
     public virtual void Initialize(Vector3 direction)
     {
-        rb.linearVelocity = Vector3.zero;
+        rb.linearVelocity = direction * projectileDefinition.speed;
         rb.angularVelocity = Vector3.zero;
 
         remainingPiercings = projectileDefinition.piercings;
