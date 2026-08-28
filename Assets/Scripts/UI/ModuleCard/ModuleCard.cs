@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public class ModuleCard : MonoBehaviour
 {
     [SerializeField]
-    private ModuleDefinition moduleDefinition;
+    public TechTreeItemDefinition moduleTechTreeDefinition;
 
     [SerializeField]
     private Image moduleIcon;
@@ -15,7 +15,10 @@ public class ModuleCard : MonoBehaviour
     private TextMeshProUGUI moduleName;
 
     [SerializeField]
-    private TextMeshProUGUI modulePrice;
+    private TextMeshProUGUI moduleBuyPrice;
+
+    [SerializeField]
+    private TextMeshProUGUI moduleUnlockPrice;
 
     [SerializeField]
     private GameObject produceSection;
@@ -23,9 +26,12 @@ public class ModuleCard : MonoBehaviour
     [SerializeField]
     private GameObject researchSection;
 
+    [SerializeField]
+    private GameObject lockedSection;
+
     private Button button;
 
-    public event Action<ModuleDefinition> OnClickBuyModule;
+    public event Action<TechTreeItemDefinition> OnClickModuleCard;
 
     private void Awake()
     {
@@ -40,13 +46,35 @@ public class ModuleCard : MonoBehaviour
 
     private void LoadContent()
     {
-        moduleIcon.sprite = moduleDefinition.moduleIcon;
-        moduleName.text = moduleDefinition.moduleName;
-        modulePrice.text = moduleDefinition.price.ToString();
+        moduleIcon.sprite = moduleTechTreeDefinition.Module.moduleIcon;
+        moduleName.text = moduleTechTreeDefinition.Module.moduleName;
+        moduleBuyPrice.text = moduleTechTreeDefinition.Module.price.ToString();
+        moduleUnlockPrice.text = moduleTechTreeDefinition.UnlockCost.ToString();
     }
 
     private void ClickBuyModule()
     {
-        OnClickBuyModule.Invoke(moduleDefinition);
+        OnClickModuleCard.Invoke(moduleTechTreeDefinition);
+    }
+
+    public void SetUnlockedCard()
+    {
+        produceSection.SetActive(true);
+        researchSection.SetActive(false);
+        lockedSection.SetActive(false);
+    }
+
+    public void SetAvailableCard()
+    {
+        produceSection.SetActive(false);
+        researchSection.SetActive(true);
+        lockedSection.SetActive(false);
+    }  
+
+    public void SetLockedCard()
+    {
+        produceSection.SetActive(false);
+        researchSection.SetActive(false);
+        lockedSection.SetActive(true);
     }
 }

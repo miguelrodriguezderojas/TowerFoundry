@@ -17,7 +17,7 @@ public class WorkBench : MonoBehaviour, IInteractable
     {
         foreach (ModuleCard moduleCard in workBenchUI.moduleCards)
         {
-            moduleCard.OnClickBuyModule += TryBuyModule;
+            moduleCard.OnClickModuleCard += HandleModuleCardClick;
         }
     }
 
@@ -25,13 +25,30 @@ public class WorkBench : MonoBehaviour, IInteractable
     {
         foreach (ModuleCard moduleCard in workBenchUI.moduleCards)
         {
-            moduleCard.OnClickBuyModule -= TryBuyModule;
+            moduleCard.OnClickModuleCard -= HandleModuleCardClick;
         }
     }
 
     public void Interact(Player player)
     {
         player.OpenUI(workBenchUI);
+    }
+
+    private void HandleModuleCardClick(TechTreeItemDefinition item)
+    {
+        TechTreeItemState state = TechTreeManager.Instance.GetItemState(item);
+
+        switch (state)
+        {
+            case TechTreeItemState.Unlocked:
+                TryBuyModule(item.Module);
+                break;
+
+            case TechTreeItemState.Available:
+                TryUnlockModule(item);
+                break;
+
+        }
     }
 
     private void TryBuyModule(ModuleDefinition module)
@@ -54,5 +71,20 @@ public class WorkBench : MonoBehaviour, IInteractable
         worldModule.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
 
         Player.Instance.CloseUI();
+    }
+
+    private void TryUnlockModule(TechTreeItemDefinition item)
+    {
+        if (storage.CanAfford(item.UnlockCost))
+        {
+            UnlockModule(item);
+        }
+    }
+
+    private void UnlockModule(TechTreeItemDefinition item)
+    {
+        storage.Remove(item.UnlockCost);
+
+        TechTreeManager.Instance.UnlockItem(item);
     }
 }
