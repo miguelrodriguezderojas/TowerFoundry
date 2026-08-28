@@ -13,12 +13,19 @@ public class WorkBench : MonoBehaviour, IInteractable
     [SerializeField]
     private Transform spawnPoint;
 
+    private void Start()
+    {
+        UpdateCurrentBalance();
+    }
+
     private void OnEnable()
     {
         foreach (ModuleCard moduleCard in workBenchUI.moduleCards)
         {
             moduleCard.OnClickModuleCard += HandleModuleCardClick;
         }
+
+        storage.OnAmountChanged += UpdateCurrentBalance;
     }
 
     private void OnDisable()
@@ -27,6 +34,8 @@ public class WorkBench : MonoBehaviour, IInteractable
         {
             moduleCard.OnClickModuleCard -= HandleModuleCardClick;
         }
+
+        storage.OnAmountChanged -= UpdateCurrentBalance;
     }
 
     public void Interact(Player player)
@@ -86,5 +95,10 @@ public class WorkBench : MonoBehaviour, IInteractable
         storage.Remove(item.UnlockCost);
 
         TechTreeManager.Instance.UnlockItem(item);
+    }
+
+    private void UpdateCurrentBalance()
+    {
+        workBenchUI.SetCurrentBalanceUI(storage.CurrentAmount);
     }
 }

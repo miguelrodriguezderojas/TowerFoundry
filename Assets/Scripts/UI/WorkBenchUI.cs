@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,6 +16,9 @@ public class WorkBenchUI : MonoBehaviour, IInterface, IWorldInitializable
 
     [SerializeField]
     public List<ModuleCard> moduleCards;
+
+    [SerializeField]
+    private TextMeshProUGUI currentBalance;
 
     public Task InitializeWorld()
     {
@@ -82,5 +86,10 @@ public class WorkBenchUI : MonoBehaviour, IInterface, IWorldInitializable
                 card.SetUnlockedCard();
                 break;
         }
+    }
+
+    public void SetCurrentBalanceUI(int balance)
+    {
+        currentBalance.text = balance.ToString();
     }
 }
