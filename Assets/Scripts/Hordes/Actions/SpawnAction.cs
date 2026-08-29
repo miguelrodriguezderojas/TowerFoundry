@@ -24,8 +24,6 @@ public class SpawnAction : HordeAction
 
     public override IEnumerator Execute(HordeManager manager)
     {
-        Debug.Log("Starting Spawn Action");
-
         for (int iteration = 0; iteration < iterations; iteration++)
         {
             for (int i = 0; i < amountPerInterval; i++)
@@ -36,7 +34,5 @@ public class SpawnAction : HordeAction
             if (iteration < iterations - 1)
                 yield return new WaitForSeconds(interval);
         }
-
-        Debug.Log("Ending Spawn Action");
     }
 }
