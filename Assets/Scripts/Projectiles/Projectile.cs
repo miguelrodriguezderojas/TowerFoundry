@@ -12,6 +12,7 @@ public class Projectile : MonoBehaviour
 
     public ProjectileDefinition projectileDefinition;
 
+    [HideInInspector]
     public int remainingPiercings;
 
     [SerializeField]
