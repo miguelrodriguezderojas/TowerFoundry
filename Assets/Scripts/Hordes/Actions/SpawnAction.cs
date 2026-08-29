@@ -1,0 +1,42 @@
+using UnityEngine;
+using System.Collections;
+
+[CreateAssetMenu(
+    menuName = "Tower Foundry/Hordes/Actions/Spawn",
+    fileName = "SpawnAction_"
+)]
+public class SpawnAction : HordeAction
+{
+    [SerializeField]
+    private EnemyDefinition enemyDefinition;
+
+    [SerializeField]
+    private int amountPerInterval = 1;
+
+    [SerializeField]
+    private float interval = 1f;
+
+    [SerializeField]
+    private int iterations = 1;
+
+    [SerializeField]
+    private SpawnDirection direction;
+
+    public override IEnumerator Execute(HordeManager manager)
+    {
+        Debug.Log("Starting Spawn Action");
+
+        for (int iteration = 0; iteration < iterations; iteration++)
+        {
+            for (int i = 0; i < amountPerInterval; i++)
+            {
+                manager.Spawn(enemyDefinition, direction);
+            }
+
+            if (iteration < iterations - 1)
+                yield return new WaitForSeconds(interval);
+        }
+
+        Debug.Log("Ending Spawn Action");
+    }
+}

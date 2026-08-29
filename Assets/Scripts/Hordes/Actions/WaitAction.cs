@@ -9,6 +9,8 @@ public class WaitAction : HordeAction
 
     public override IEnumerator Execute(HordeManager manager)
     {
+        Debug.Log("Starting Wait Action");
         yield return new WaitForSeconds(duration);
+        Debug.Log("Ending Wait Action");
     }
 }
