@@ -25,11 +25,15 @@ public class Enemy : MonoBehaviour
 
     private NavMeshAgent agent;
 
-    public void Initialize(EnemyDefinition definition, Transform attackTransform)
+    public SpawnDirection spawnDirection { get; private set; }
+
+    public void Initialize(EnemyDefinition definition, Transform attackTransform, SpawnDirection spawnDirection)
     {
         this.definition = definition;        
 
         currentHealth = definition.maxHealth;
+
+        this.spawnDirection = spawnDirection;
 
         OnHpModified?.Invoke();
 

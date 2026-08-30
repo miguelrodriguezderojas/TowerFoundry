@@ -72,7 +72,7 @@ public class HordeManager : MonoBehaviour, IGameSystem
 
         Enemy enemy = Instantiate(enemyDefinition.prefab, hit.position, rotation, EnemiesParent);
 
-        enemy.Initialize(enemyDefinition, spawn.attackTransform);
+        enemy.Initialize(enemyDefinition, spawn.attackTransform, direction);
     }
 
     public Task Initialize()
