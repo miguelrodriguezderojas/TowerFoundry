@@ -278,6 +278,7 @@ Transform:
   - {fileID: 3786527605040691859}
   - {fileID: 3943236843980999766}
   - {fileID: 4260660435028916972}
+  - {fileID: 6920418207717045012}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &6971591470831657200
@@ -318,6 +319,8 @@ MonoBehaviour:
   currentHealth: 100
   screwsSpawner: {fileID: 790668230930119922}
   definition: {fileID: 0}
+  deathParticlesPrefab: {fileID: 9147205188242358401, guid: d5ce377b17153ee4599700ecc212f17e, type: 3}
+  deathParticlesOrigin: {fileID: 6920418207717045012}
 --- !u!114 &790668230930119922
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -914,6 +917,37 @@ Transform:
   m_Children:
   - {fileID: 542624824839761095}
   m_Father: {fileID: 4014317453300184158}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6003979372623202822
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6920418207717045012}
+  m_Layer: 0
+  m_Name: DeathEffectOrigin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6920418207717045012
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6003979372623202822}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0.685, z: 0}
+  m_LocalScale: {x: 3, y: 3, z: 3}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 5394778313459671202}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6638008244516743435
 GameObject:

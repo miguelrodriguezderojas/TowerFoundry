@@ -27,6 +27,12 @@ public class Enemy : MonoBehaviour
 
     public SpawnDirection spawnDirection { get; private set; }
 
+    [SerializeField]
+    private GameObject deathParticlesPrefab;
+
+    [SerializeField]
+    private Transform deathParticlesOrigin;
+
     public void Initialize(EnemyDefinition definition, Transform attackTransform, SpawnDirection spawnDirection)
     {
         this.definition = definition;        
@@ -79,6 +85,8 @@ public class Enemy : MonoBehaviour
     {
         EnemyManager.Instance.Unregister(this);
         screwsSpawner.Spawn(transform.position, definition.screwsReward);
+        GameObject deathParticles = Instantiate(deathParticlesPrefab, deathParticlesOrigin.position, deathParticlesOrigin.rotation);
+        deathParticles.transform.localScale = deathParticlesOrigin.localScale;
         gameObject.SetActive(false);
     }
 
