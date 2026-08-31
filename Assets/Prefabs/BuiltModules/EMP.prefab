@@ -390,6 +390,7 @@ GameObject:
   - component: {fileID: 5592241782343613774}
   - component: {fileID: 6475205158363420217}
   - component: {fileID: 4656246986618650854}
+  - component: {fileID: 6035765149596677445}
   m_Layer: 0
   m_Name: EMP
   m_TagString: Untagged
@@ -438,8 +439,7 @@ MonoBehaviour:
   shotsPerMinute: 100
   projectilesPerShot: 1
   aimFloor: 1
-  projectilePool: {fileID: 4656246986618650854}
-  muzzleFlashVFX: {fileID: 6663372740495282271, guid: 6193eec7375ee5340805591f425a08d3, type: 3}
+  muzzleFlashVFX: {fileID: 3549573164059196628, guid: 6193eec7375ee5340805591f425a08d3, type: 3}
 --- !u!114 &4656246986618650854
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -452,7 +452,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5264aa9a1cab6464ebd73ad5389e3228, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  projectilesParent: {fileID: 0}
+--- !u!114 &6035765149596677445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6567522480876739545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a421c9b395135404097ce1d0753759cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &9055746548356322427
 GameObject:
   m_ObjectHideFlags: 0

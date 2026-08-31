@@ -3,6 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent (typeof (ProjectilePool))]
+[RequireComponent(typeof(MuzzleFlashPool))]
 public abstract class WeaponBuiltModule : BuiltModule
 {
     [SerializeField] protected List<Transform> muzzleOrigins;
@@ -17,15 +19,16 @@ public abstract class WeaponBuiltModule : BuiltModule
 
     [SerializeField] public bool aimFloor = false;
 
-    [SerializeField]
     protected ProjectilePool projectilePool;
+
+    protected MuzzleFlashPool muzzleFlashPool;
 
     public virtual bool IsBusy => false;
 
     protected bool attackingTarget = false;
 
     [SerializeField]
-    protected GameObject muzzleFlashVFX;
+    public PooledMuzzleFlash muzzleFlashVFX;
 
     public float CurrentShotInterval
     {
@@ -44,7 +47,16 @@ public abstract class WeaponBuiltModule : BuiltModule
 
     protected virtual void Start()
     {
+        projectilePool = GetComponent<ProjectilePool>();
+
         projectilePool.CreatePool(this);
+
+        if(muzzleFlashVFX != null)
+        {
+            muzzleFlashPool = GetComponent<MuzzleFlashPool>();
+
+            muzzleFlashPool.CreatePool(this);
+        }
     }
 
     public abstract void Initialize(Turret turret);
@@ -85,5 +97,15 @@ public abstract class WeaponBuiltModule : BuiltModule
 
         if (projectileComponent != null)
             projectileComponent.Initialize(direction);
+    }
+
+    public ParticleSystem GetMuzzleFlashVFX()
+    {
+        return muzzleFlashVFX.gameObject.GetComponent<ParticleSystem>();
+    }
+
+    public int GetMuzzlesCount()
+    {
+        return muzzleOrigins.Count;
     }
 }

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3315938368692132996}
   - component: {fileID: 3309530716884719327}
   - component: {fileID: 794152023954347862}
+  - component: {fileID: 7299889978950879267}
   m_Layer: 0
   m_Name: Sniper
   m_TagString: Untagged
@@ -59,8 +60,7 @@ MonoBehaviour:
   shotsPerMinute: 100
   projectilesPerShot: 1
   aimFloor: 0
-  projectilePool: {fileID: 794152023954347862}
-  muzzleFlashVFX: {fileID: 6633790695080007963, guid: 5349fb24206e8514abec2c0cda5616fd, type: 3}
+  muzzleFlashVFX: {fileID: -1300719609738988241, guid: 5349fb24206e8514abec2c0cda5616fd, type: 3}
 --- !u!114 &794152023954347862
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -73,7 +73,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5264aa9a1cab6464ebd73ad5389e3228, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  projectilesParent: {fileID: 0}
+--- !u!114 &7299889978950879267
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2184293301957952063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a421c9b395135404097ce1d0753759cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2801040744293498653
 GameObject:
   m_ObjectHideFlags: 0

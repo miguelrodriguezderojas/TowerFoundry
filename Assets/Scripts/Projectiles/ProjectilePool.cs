@@ -6,12 +6,11 @@ public class ProjectilePool : MonoBehaviour
 {
     private Queue<Projectile> pool = new();
 
-    [SerializeField]
     private GameObject projectilesParent;
 
     public void CreatePool(WeaponBuiltModule weapon)
     {
-        int size = CalculatePoolSize(weapon.projectileDefinition, weapon.shotsPerMinute * weapon.projectilesPerShot);
+        int size = CalculatePoolSize(weapon.projectileDefinition, weapon.shotsPerMinute * weapon.projectilesPerShot * weapon.GetMuzzlesCount());
 
         projectilesParent = new GameObject($"{weapon.GetModuleDefinition().moduleName} Pool");
         projectilesParent.transform.SetParent(PoolingManager.Instance.GetProjectilesPoolsParent());

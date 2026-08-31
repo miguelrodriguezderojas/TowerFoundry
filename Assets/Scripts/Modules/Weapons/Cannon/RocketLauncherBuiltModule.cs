@@ -44,7 +44,11 @@ public class RocketLauncherBuiltModule : WeaponBuiltModule
         {
             InitializeBullet(muzzleOrigins[i].position, muzzleOrigins[i].forward);
 
-            Instantiate(muzzleFlashVFX, muzzleOrigins[i].position, muzzleOrigins[i].rotation);
+            if (muzzleFlashVFX != null)
+            {
+                PooledMuzzleFlash instanceMuzzleFlash = muzzleFlashPool.GetMuzzleFlashVFX();
+                instanceMuzzleFlash.transform.SetPositionAndRotation(muzzleOrigins[i].position, muzzleOrigins[i].rotation);
+            }
 
             if (i < muzzleOrigins.Count - 1)
                 yield return new WaitForSeconds(delay);

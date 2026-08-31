@@ -29,10 +29,14 @@ public class ShotgunBuiltModule : WeaponBuiltModule
             InitializeBullet(muzzleOrigins[muzzleIndex].position, direction);
         }
 
-        foreach(Transform muzzle in muzzleOrigins)
+        if (muzzleFlashVFX != null)
         {
-            Instantiate(muzzleFlashVFX, muzzle.position, muzzle.rotation);
-        }
+            foreach (Transform muzzle in muzzleOrigins)
+            {
+                PooledMuzzleFlash instanceMuzzleFlash = muzzleFlashPool.GetMuzzleFlashVFX();
+                instanceMuzzleFlash.transform.SetPositionAndRotation(muzzle.position, muzzle.rotation);
+            }
+        }      
 
         return true;
     }

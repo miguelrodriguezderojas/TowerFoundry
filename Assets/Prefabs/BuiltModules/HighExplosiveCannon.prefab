@@ -423,6 +423,7 @@ GameObject:
   - component: {fileID: 3697602110369916709}
   - component: {fileID: 4162554109108720657}
   - component: {fileID: 4652037905082839208}
+  - component: {fileID: 7510179632913273089}
   m_Layer: 0
   m_Name: HighExplosiveCannon
   m_TagString: Untagged
@@ -472,8 +473,7 @@ MonoBehaviour:
   shotsPerMinute: 80
   projectilesPerShot: 1
   aimFloor: 1
-  projectilePool: {fileID: 4652037905082839208}
-  muzzleFlashVFX: {fileID: 6917701666578217065, guid: f391259000bfcf44db04dfd5d65210df, type: 3}
+  muzzleFlashVFX: {fileID: -3478460941636251109, guid: f391259000bfcf44db04dfd5d65210df, type: 3}
 --- !u!114 &4652037905082839208
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -486,7 +486,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5264aa9a1cab6464ebd73ad5389e3228, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  projectilesParent: {fileID: 0}
+--- !u!114 &7510179632913273089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2907237023410848064}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a421c9b395135404097ce1d0753759cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &3346037639798274388
 GameObject:
   m_ObjectHideFlags: 0

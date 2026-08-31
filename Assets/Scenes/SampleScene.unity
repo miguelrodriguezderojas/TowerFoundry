@@ -6345,7 +6345,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 188912010}
-  - component: {fileID: 188912011}
   m_Layer: 0
   m_Name: ProjectilePools
   m_TagString: Untagged
@@ -6368,19 +6367,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1254175654}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &188912011
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 188912009}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ac93b59ffd6dbb442adc529ab1525e05, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  projectilesPoolsParent: {fileID: 188912009}
 --- !u!1001 &190656546
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -40389,6 +40375,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1254175654}
+  - component: {fileID: 1254175655}
   m_Layer: 0
   m_Name: POOLS
   m_TagString: Untagged
@@ -40410,8 +40397,23 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 188912010}
+  - {fileID: 1912714598}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1254175655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1254175653}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac93b59ffd6dbb442adc529ab1525e05, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  projectilesPoolsParent: {fileID: 188912009}
+  muzzleFlashVFXPoolsParent: {fileID: 1912714597}
 --- !u!4 &1257589442 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 469248, guid: 3845c7234a0ed4843ba4e38e2404f54d, type: 3}
@@ -58430,6 +58432,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8bbd278c0d5c4284fbb2bfe8c07b6d4f, type: 3}
+--- !u!1 &1912714597
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1912714598}
+  m_Layer: 0
+  m_Name: MuzzleFlashPools
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1912714598
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1912714597}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1254175654}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1914707558 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 456548, guid: 5b3cc55650f95e34797ed0af9c57110a, type: 3}

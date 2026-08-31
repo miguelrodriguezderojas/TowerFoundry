@@ -16,7 +16,10 @@ public class MachineGunBuiltModule : WeaponBuiltModule
             InitializeBullet(muzzle.position, muzzle.forward);
 
             if(muzzleFlashVFX != null)
-                Instantiate(muzzleFlashVFX, muzzle.position, muzzle.rotation);
+            {
+                PooledMuzzleFlash instanceMuzzleFlash = muzzleFlashPool.GetMuzzleFlashVFX();
+                instanceMuzzleFlash.transform.SetPositionAndRotation(muzzle.position, muzzle.rotation);
+            }
         }
 
         return true;

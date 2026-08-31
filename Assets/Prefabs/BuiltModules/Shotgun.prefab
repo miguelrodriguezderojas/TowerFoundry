@@ -277,6 +277,7 @@ GameObject:
   - component: {fileID: 2147074763842493870}
   - component: {fileID: 1922139996245501702}
   - component: {fileID: 5100886820902464531}
+  - component: {fileID: 1850020486423467757}
   m_Layer: 0
   m_Name: Shotgun
   m_TagString: Untagged
@@ -326,8 +327,7 @@ MonoBehaviour:
   shotsPerMinute: 100
   projectilesPerShot: 10
   aimFloor: 0
-  projectilePool: {fileID: 5100886820902464531}
-  muzzleFlashVFX: {fileID: 9008846054157958930, guid: 497a0476bc94bdf4c95afd3a120124a8, type: 3}
+  muzzleFlashVFX: {fileID: -3206122817748600957, guid: 497a0476bc94bdf4c95afd3a120124a8, type: 3}
   angleSpread: 45
 --- !u!114 &5100886820902464531
 MonoBehaviour:
@@ -341,7 +341,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5264aa9a1cab6464ebd73ad5389e3228, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  projectilesParent: {fileID: 0}
+--- !u!114 &1850020486423467757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3278990391256897129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a421c9b395135404097ce1d0753759cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &3637426193899895680
 GameObject:
   m_ObjectHideFlags: 0
