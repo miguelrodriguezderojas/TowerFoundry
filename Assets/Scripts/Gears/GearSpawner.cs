@@ -1,9 +1,9 @@
 using UnityEngine;
 
-public class ScrewSpawner : MonoBehaviour
+public class GearSpawner : MonoBehaviour
 {
     [SerializeField] 
-    private Screw screwPrefab;
+    private Gear gearPrefab;
 
     [SerializeField]
     private float minForce;
@@ -25,9 +25,14 @@ public class ScrewSpawner : MonoBehaviour
 
     private void SpawnSingle(Vector3 position)
     {
-        Screw screw = Instantiate(screwPrefab, position, Random.rotation);
+        Gear gear = GearsPool.instance.GetGear();
 
-        Rigidbody rb = screw.GetComponent<Rigidbody>();
+        if (gear == null)
+            return;
+
+        gear.transform.SetPositionAndRotation(position, Random.rotation);
+
+        Rigidbody rb = gear.GetComponent<Rigidbody>();
 
         // Dirección horizontal aleatoria
         Vector2 horizontal = Random.insideUnitCircle.normalized;

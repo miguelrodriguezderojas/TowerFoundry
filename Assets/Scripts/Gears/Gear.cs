@@ -1,6 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-public class Screw : MonoBehaviour
+public class Gear : MonoBehaviour
 {
     [SerializeField] private Rigidbody rb;
 
@@ -13,6 +14,9 @@ public class Screw : MonoBehaviour
     private Transform target;
 
     private bool attracted;
+
+    [HideInInspector]
+    public LinkedListNode<Gear> activeNode;
 
     private void FixedUpdate()
     {

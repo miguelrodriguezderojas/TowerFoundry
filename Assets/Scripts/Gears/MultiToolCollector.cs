@@ -3,11 +3,11 @@ using UnityEngine;
 
 public class MultiToolCollector : MonoBehaviour
 {
-    public event Action<Screw> OnScrewCollected;
+    public event Action<Gear> OnScrewCollected;
 
     private void OnTriggerEnter(Collider other)
     {
-        Screw screw = other.GetComponentInParent<Screw>();
+        Gear screw = other.GetComponentInParent<Gear>();
 
         if (screw == null)
             return;

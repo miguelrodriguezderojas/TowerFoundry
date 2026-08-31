@@ -57,12 +57,12 @@ public class MultiTool : Holdable, IInteractable
 
     private void OnEnable()
     {
-        collector.OnScrewCollected += HandleScrewCollected;
+        collector.OnScrewCollected += HandleGearCollected;
     }
 
     private void OnDisable()
     {
-        collector.OnScrewCollected -= HandleScrewCollected;
+        collector.OnScrewCollected -= HandleGearCollected;
     }
 
     protected override void Awake()
@@ -134,13 +134,13 @@ public class MultiTool : Holdable, IInteractable
         transferParticles.Stop();
     }
 
-    private void HandleScrewCollected(Screw screw)
+    private void HandleGearCollected(Gear gear)
     {
-        attractor.TryRemoveAttractedScrew(screw);
+        attractor.TryRemoveAttractedGear(gear);
 
         storage.Add(1);
 
-        Destroy(screw.gameObject);
+        GearsPool.instance.ReturnGear(gear);
     }
 
     private void UpdateTransferDirection()

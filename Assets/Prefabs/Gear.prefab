@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 2065233530637209251}
   - component: {fileID: 4316834493736446802}
-  - component: {fileID: 4786918219285865984}
+  - component: {fileID: 2565326940660056864}
   m_Layer: 0
-  m_Name: Screw
+  m_Name: Gear
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64,7 +64,7 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 112
   m_CollisionDetection: 0
---- !u!114 &4786918219285865984
+--- !u!114 &2565326940660056864
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -73,13 +73,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 2915245960254389274}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a6043c470954fa84ea13fd6e4f34bf9b, type: 3}
+  m_Script: {fileID: 11500000, guid: 996e9384a4fc0cd4596476fe523c5567, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   rb: {fileID: 4316834493736446802}
   acceleration: 35
   maxSpeed: 12
-  stopDistance: 0.1
+  stopDistance: 0.5
 --- !u!1 &4878267012253187952
 GameObject:
   m_ObjectHideFlags: 0
@@ -96,7 +96,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1246486193053975466
 Transform:
   m_ObjectHideFlags: 0
@@ -230,7 +230,7 @@ GameObject:
   - component: {fileID: 1759481361920923034}
   - component: {fileID: 3443472611015108223}
   m_Layer: 10
-  m_Name: ScrewCollider
+  m_Name: GearCollider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

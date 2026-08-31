@@ -15,5 +15,5 @@ public class EnemyDefinition : ScriptableObject
     public float moveSpeed = 3;
 
     [Header("Rewards")]
-    public int screwsReward = 10;
+    public int gearsReward = 10;
 }

@@ -11,9 +11,9 @@ public class MultiToolAttractor
 
     private float searchInterval = 0.1f;
 
-    private LayerMask screwLayer;
+    private LayerMask gearLayer;
 
-    private readonly List<Screw> attracted = new();
+    private readonly List<Gear> attracted = new();
 
     private bool active;
 
@@ -25,7 +25,7 @@ public class MultiToolAttractor
         this.radius = radius;
         this.angle = angle;
         this.searchInterval = searchInterval;
-        this.screwLayer = screwLayer;
+        this.gearLayer = screwLayer;
     }
 
     public void Tick()
@@ -61,11 +61,11 @@ public class MultiToolAttractor
         Collider[] hits = Physics.OverlapSphere(
             Camera.main.transform.position,
             radius,
-            screwLayer);
+            gearLayer);
 
         foreach (Collider hit in hits)
         {
-            Screw screw = hit.GetComponentInParent<Screw>();
+            Gear screw = hit.GetComponentInParent<Gear>();
 
             if (screw == null)
                 continue;
@@ -87,10 +87,10 @@ public class MultiToolAttractor
         }
     }
 
-    public void TryRemoveAttractedScrew(Screw screw)
+    public void TryRemoveAttractedGear(Gear gear)
     {
-        if (attracted.Contains(screw))
-            attracted.Remove(screw);
+        if (attracted.Contains(gear))
+            attracted.Remove(gear);
     }
 
     public bool IsActive()
