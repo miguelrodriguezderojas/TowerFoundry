@@ -1,43 +1,71 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class TurretStat
 {
-    public int flatValue;
+    public TurretStatType statType;
 
-    public float valueModifier;
+    private List<StatContribution> contributions = new();
 
-    public int previewFlatValue;
+    private List<StatContribution> previewContributions = new();
 
-    public float previewValueModifier;
+    public TurretStat(TurretStatType statType)
+    {
+        this.statType = statType;
+    }
+
+    public void AddContribution(StatContribution statContribution)
+    {
+        contributions.Add(statContribution);
+    }
+
+    public void AddPreviewContribution(StatContribution statContribution)
+    {
+        previewContributions.Add(statContribution);
+    }
 
     public int GetCurrentValue()
     {
+        float flatValue = 0;
+        float valueModifier = 0;
+
+        foreach (StatContribution contribution in contributions)
+        {
+            flatValue += contribution.GetCurrentFlatValue();
+            valueModifier += contribution.GetCurrentValueModifier();
+        }
+
         float result = flatValue;
         result *= 1f + valueModifier;
 
         return Mathf.RoundToInt(result);
     }
 
-    public int GetPreviewValue()
+    public int GetCurrentPreviewValue()
     {
-        float result = flatValue + previewFlatValue;
+        float flatValue = 0;
+        float valueModifier = 0;
 
-        float modifier = valueModifier + previewValueModifier;
+        foreach (StatContribution contribution in contributions)
+        {
+            flatValue += contribution.GetCurrentFlatValue();
+            valueModifier += contribution.GetCurrentValueModifier();
+        }
 
-        result *= 1f + modifier;
+        foreach (StatContribution contribution in previewContributions)
+        {
+            flatValue += contribution.GetCurrentFlatValue();
+            valueModifier += contribution.GetCurrentValueModifier();
+        }
+
+        float result = flatValue;
+        result *= 1f + valueModifier;
 
         return Mathf.RoundToInt(result);
     }
 
-    public void ResetStat()
+    public void ClearPreviewContributions()
     {
-        flatValue = 0;
-        valueModifier = 0;
-    }
-
-    public void ResetPreview()
-    {
-        previewFlatValue = 0;
-        previewValueModifier = 0;
+        previewContributions.Clear();
     }
 }

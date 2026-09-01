@@ -705,6 +705,7 @@ GameObject:
   - component: {fileID: 302882012160529499}
   - component: {fileID: 5244688768706969756}
   - component: {fileID: 7799782261324036276}
+  - component: {fileID: 364955843826226786}
   m_Layer: 0
   m_Name: LiquidNitrogen
   m_TagString: Untagged
@@ -746,6 +747,7 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: bf298fa7236f25b40ab66e5bbd7c3c27, type: 2}
   meshParent: {fileID: 1099114865840068449}
   spawnParticles: {fileID: 4776015947118398812}
+  moduleWear: 100
   muzzleOrigins:
   - {fileID: 8663290487045593441}
   aimOrigin: {fileID: 8663290487045593441}
@@ -753,8 +755,7 @@ MonoBehaviour:
   shotsPerMinute: 800
   projectilesPerShot: 1
   aimFloor: 0
-  projectilePool: {fileID: 7799782261324036276}
-  muzzleParticles: []
+  muzzleFlashVFX: {fileID: 0}
   flameParticles:
   - {fileID: 5999152182796858717}
 --- !u!114 &7799782261324036276
@@ -769,7 +770,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5264aa9a1cab6464ebd73ad5389e3228, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  projectilesParent: {fileID: 0}
+--- !u!114 &364955843826226786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8974687372966128595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a421c9b395135404097ce1d0753759cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &5919283090534248091
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -14,7 +14,7 @@ public class ModuleDefinition : ScriptableObject
 
     public BuiltModule builtPrefab;
 
-    public ModuleEffect[] effects;
+    public List<StatContribution> statsContributions;
 
     public List<ModuleSlot> requiredModules;
 

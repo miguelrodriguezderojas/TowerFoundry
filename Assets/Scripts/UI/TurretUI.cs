@@ -102,11 +102,11 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     private void LoadWeightData()
     {
-        int currentWeight = currentTurret.turretStats.CurrentWeight.GetCurrentValue();
-        int previewWeight = currentTurret.turretStats.CurrentWeight.GetPreviewValue();
+        int currentWeight = currentTurret.turretStats.GetStatOfType(TurretStatType.Weight).GetCurrentValue();
+        int previewWeight = currentTurret.turretStats.GetStatOfType(TurretStatType.Weight).GetCurrentPreviewValue();
 
-        int maxWeight = currentTurret.turretStats.MaxWeight.GetCurrentValue();
-        int previewMaxWeight = currentTurret.turretStats.MaxWeight.GetPreviewValue();
+        int maxWeight = currentTurret.turretStats.GetStatOfType(TurretStatType.MaxWeight).GetCurrentValue();
+        int previewMaxWeight = currentTurret.turretStats.GetStatOfType(TurretStatType.MaxWeight).GetCurrentPreviewValue();
 
         int weightDifference = previewWeight - currentWeight;
         int maxWeightDifference = previewMaxWeight - maxWeight;
@@ -142,11 +142,11 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     private void LoadPowerData()
     {
-        int currentPower = currentTurret.turretStats.PowerConsumption.GetCurrentValue();
-        int previewPower = currentTurret.turretStats.PowerConsumption.GetPreviewValue();
+        int currentPower = currentTurret.turretStats.GetStatOfType(TurretStatType.PowerConsumption).GetCurrentValue();
+        int previewPower = currentTurret.turretStats.GetStatOfType(TurretStatType.PowerConsumption).GetCurrentPreviewValue();
 
-        int maxPower = currentTurret.turretStats.PowerGeneration.GetCurrentValue();
-        int previewMaxPower = currentTurret.turretStats.PowerGeneration.GetPreviewValue();
+        int maxPower = currentTurret.turretStats.GetStatOfType(TurretStatType.PowerGeneration).GetCurrentValue();
+        int previewMaxPower = currentTurret.turretStats.GetStatOfType(TurretStatType.PowerGeneration).GetCurrentPreviewValue();
 
         int powerDifference = previewPower - currentPower;
         int maxPowerDifference = previewMaxPower - maxPower;
@@ -182,8 +182,8 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     private void LoadRangeData()
     {
-        int currentRange = currentTurret.turretStats.Range.GetCurrentValue();
-        int previewCurrentRange = currentTurret.turretStats.Range.GetPreviewValue();
+        int currentRange = currentTurret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentValue();
+        int previewCurrentRange = currentTurret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentPreviewValue();
 
         int rangeDifference = previewCurrentRange - currentRange;
 

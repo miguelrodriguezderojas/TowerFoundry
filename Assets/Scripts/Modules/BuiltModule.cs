@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public abstract class BuiltModule : MonoBehaviour
 {
@@ -15,6 +16,13 @@ public abstract class BuiltModule : MonoBehaviour
 
     [SerializeField]
     private ParticleSystem spawnParticles;
+
+    private float moduleWear = 100f;
+
+    private void Awake()
+    {
+        moduleWear = 100f;
+    }
 
     public ModuleSlot GetModuleType()
     {
@@ -49,11 +57,10 @@ public abstract class BuiltModule : MonoBehaviour
     {
         int weight = 0;
 
-        WeightEffect weightEffect = (WeightEffect)definition.effects.Where(x => x is WeightEffect).FirstOrDefault();
+        StatContribution weightStat = definition.statsContributions.FirstOrDefault(x => x.statType == TurretStatType.Weight);
 
-        if (weightEffect != null)
-            weight = weightEffect.GetWeight();
-
+        if (weightStat != null)
+            weightStat.GetCurrentFlatValue();
 
         return weight;
     }
@@ -62,10 +69,10 @@ public abstract class BuiltModule : MonoBehaviour
     {
         int powerConsumption = 0;
 
-        PowerConsumption powerConsumptionEffect = (PowerConsumption)definition.effects.FirstOrDefault(x => x is PowerConsumption);
+        StatContribution powerStat = definition.statsContributions.FirstOrDefault(x => x.statType == TurretStatType.PowerConsumption);
 
-        if (powerConsumptionEffect != null)
-            powerConsumption = powerConsumptionEffect.GetPowerConsumption();
+        if (powerStat != null)
+            powerStat.GetCurrentFlatValue();
 
         return powerConsumption;
     }
@@ -73,5 +80,15 @@ public abstract class BuiltModule : MonoBehaviour
     public void PlaySpawnParticles()
     {
         spawnParticles.Play();
+    }
+
+    public float GetModuleWear()
+    {
+        return moduleWear;
+    }
+
+    public void SetModuleWear(float wear)
+    {
+        moduleWear = wear;
     }
 }

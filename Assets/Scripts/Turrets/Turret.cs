@@ -17,6 +17,8 @@ public class Turret : MonoBehaviour
 
     private TurretBuilder turretBuilder;
 
+    private TurretWear turretWear;
+
     public event Action OnTurretUpdated;
 
     private void Awake()
@@ -24,6 +26,7 @@ public class Turret : MonoBehaviour
         turretCombat = new TurretCombat(this);
         turretBuilder = new TurretBuilder(this);
         turretStats = new TurretStats();
+        turretWear = new TurretWear(this);
     }
 
     private void Update()
@@ -31,24 +34,29 @@ public class Turret : MonoBehaviour
         turretCombat.Tick();
     }
 
-    private void ApplyModuleEffects(BuiltModule builtModule)
+    private void ApplyModuleStats(BuiltModule module)
     {
-        foreach (ModuleEffect effect in builtModule.GetModuleDefinition().effects)
+        foreach(StatContribution statContribution in module.GetModuleDefinition().statsContributions)
         {
-            effect.Apply(this);
+            turretStats.AddContribution(statContribution, module);
         }
     }
 
-    public void PreviewApplyModuleEffects(BuiltModule builtModule)
+    public void PreviewApplyModuleStats(BuiltModule module)
     {
-        foreach (ModuleEffect effect in builtModule.GetModuleDefinition().effects)
+        ModuleDefinition definition = module.GetModuleDefinition();
+
+        List<StatContribution> stats = module.GetModuleDefinition().statsContributions;
+
+        foreach (StatContribution statContribution in module.GetModuleDefinition().statsContributions)
         {
-            effect.PreviewApply(this);
+            turretStats.AddPreviewContribution(statContribution, module);
         }
+
         OnTurretUpdated?.Invoke();
     }
 
-    public void ClearPreviewModuleEffects()
+    public void ClearPreviewModuleStats()
     {
         turretStats.ResetPreviews();
 
@@ -68,7 +76,11 @@ public class Turret : MonoBehaviour
 
     private bool HasEnoughPower()
     {
-        return turretStats.PowerConsumption.GetCurrentValue() <= turretStats.PowerGeneration.GetCurrentValue();
+        int powerConsumption = turretStats.GetStatOfType(TurretStatType.PowerConsumption).GetCurrentValue();
+
+        int powerGeneration = turretStats.GetStatOfType(TurretStatType.PowerGeneration).GetCurrentValue();
+
+        return powerConsumption <= powerGeneration;
     }
 
     public bool IsTowerActive()
@@ -91,8 +103,8 @@ public class Turret : MonoBehaviour
 
             builtModule.InitializeTurret(this);
 
-            ApplyModuleEffects(builtModule);
-            ClearPreviewModuleEffects();
+            ApplyModuleStats(builtModule);
+            ClearPreviewModuleStats();
 
             if (!turretCombat.combatActive)
                 turretCombat.combatActive = IsTurretCompleted();
@@ -118,6 +130,8 @@ public class Turret : MonoBehaviour
     public void SetWeaponModule(WeaponBuiltModule weaponBuiltModule)
     {
         turretCombat.SetWeaponBuiltModule(weaponBuiltModule);
+
+        weaponBuiltModule.OnWeaponFire += turretWear.ProcessWeaponShot;
     }
 
     public void SetFireBattery(FireBattery fireBattery)
@@ -129,5 +143,15 @@ public class Turret : MonoBehaviour
     {
         if(turretCombat != null)
             turretCombat.OnDrawGizmos();
+    }
+
+    public List<BuiltModule> GetBuiltModules()
+    {
+        return turretBuilder.GetBuiltModules();
+    }
+
+    public bool AcceptsModuleSlot(ModuleSlot moduleSlot)
+    {
+        return turretBuilder.AcceptsModuleSlot(moduleSlot);
     }
 }

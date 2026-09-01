@@ -43,6 +43,7 @@ GameObject:
   - component: {fileID: 39424093230040030}
   - component: {fileID: 8380823177747320935}
   - component: {fileID: 3607768275516302542}
+  - component: {fileID: 2997381783698642782}
   m_Layer: 0
   m_Name: ValiryumFlamethrower
   m_TagString: Untagged
@@ -84,6 +85,7 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: af9f9890669de09439f5435fcc03d4b6, type: 2}
   meshParent: {fileID: 4580603514397287752}
   spawnParticles: {fileID: 4889771774864857610}
+  moduleWear: 100
   muzzleOrigins:
   - {fileID: 8219311305679334855}
   - {fileID: 3715878364924547151}
@@ -92,8 +94,7 @@ MonoBehaviour:
   shotsPerMinute: 1000
   projectilesPerShot: 1
   aimFloor: 0
-  projectilePool: {fileID: 3607768275516302542}
-  muzzleParticles: []
+  muzzleFlashVFX: {fileID: 0}
   flameParticles:
   - {fileID: 7881193311730731089}
   - {fileID: 2327786176138450165}
@@ -109,7 +110,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5264aa9a1cab6464ebd73ad5389e3228, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  projectilesParent: {fileID: 0}
+--- !u!114 &2997381783698642782
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1026612396163840473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a421c9b395135404097ce1d0753759cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1233726889799099526
 GameObject:
   m_ObjectHideFlags: 0

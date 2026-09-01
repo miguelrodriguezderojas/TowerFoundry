@@ -38,7 +38,7 @@ public class TurretCombat
         if (!combatActive)
             return;
 
-        Enemy target = targetFinder.AcquireNewTarget(turret.turretStats.Range.GetCurrentValue(), turret.turretStats.RotationAngle.GetCurrentValue());
+        Enemy target = targetFinder.AcquireNewTarget(turret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentValue(), turret.turretStats.GetStatOfType(TurretStatType.RotationAngle).GetCurrentValue());
 
         bool targetAcquired = false;
 
@@ -46,7 +46,7 @@ public class TurretCombat
         {
             Vector3 aimPoint = target.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.projectileDefinition.speed, weaponBuiltModule.aimFloor);
 
-            turretAimer.SetAimPoint(aimPoint, turret.turretStats.RotationSpeed.GetCurrentValue());
+            turretAimer.SetAimPoint(aimPoint, turret.turretStats.GetStatOfType(TurretStatType.RotationSpeed).GetCurrentValue());
             turretAimer.Tick();
 
             targetAcquired = turretAimer.TargetLocked;
@@ -56,7 +56,7 @@ public class TurretCombat
             turretAimer.ClearAimPoint();
         }
 
-        fireBattery.Tick(targetAcquired, turret.turretStats.Precision.GetCurrentValue(), turret.turretStats.MaxDeviationAngle.GetCurrentValue());
+        fireBattery.Tick(targetAcquired, turret.turretStats.GetStatOfType(TurretStatType.Precision).GetCurrentValue(), turret.turretStats.GetStatOfType(TurretStatType.MaxDeviationAngle).GetCurrentValue());
     }
 
     public void SetTurretRotators(List<TurretRotator> rotators)
@@ -92,23 +92,23 @@ public class TurretCombat
 
         // Alcance
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(turret.transform.position, turret.turretStats.Range.GetCurrentValue());
+        Gizmos.DrawWireSphere(turret.transform.position, turret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentValue());
 
-        float halfAngle = turret.turretStats.RotationAngle.GetCurrentValue() * 0.5f;
+        float halfAngle = turret.turretStats.GetStatOfType(TurretStatType.RotationAngle).GetCurrentValue() * 0.5f;
 
         Vector3 origin = turret.transform.position;
         Vector3 forward = turret.transform.forward;
 
         // Forward de referencia
         Gizmos.color = Color.green;
-        Gizmos.DrawLine(origin, origin + forward * turret.turretStats.Range.GetCurrentValue());
+        Gizmos.DrawLine(origin, origin + forward * turret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentValue());
 
         // Límites izquierdo y derecho
         Vector3 leftLimit = Quaternion.AngleAxis(-halfAngle, Vector3.up) * forward;
         Vector3 rightLimit = Quaternion.AngleAxis(halfAngle, Vector3.up) * forward;
 
         Gizmos.color = Color.red;
-        Gizmos.DrawLine(origin, origin + leftLimit * turret.turretStats.Range.GetCurrentValue());
-        Gizmos.DrawLine(origin, origin + rightLimit * turret.turretStats.Range.GetCurrentValue());
+        Gizmos.DrawLine(origin, origin + leftLimit * turret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentValue());
+        Gizmos.DrawLine(origin, origin + rightLimit * turret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentValue());
     }
 }

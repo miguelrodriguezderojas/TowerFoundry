@@ -443,6 +443,7 @@ GameObject:
   - component: {fileID: 7234777500570505318}
   - component: {fileID: 5932367884449426672}
   - component: {fileID: 3534920985824658639}
+  - component: {fileID: 5042518188648376961}
   m_Layer: 0
   m_Name: Flamethrower
   m_TagString: Untagged
@@ -484,6 +485,7 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: 55e7d7497e368f04f9b185a7a47671e4, type: 2}
   meshParent: {fileID: 7378300208993049997}
   spawnParticles: {fileID: 4235253577472146513}
+  moduleWear: 100
   muzzleOrigins:
   - {fileID: 8443192270601757894}
   aimOrigin: {fileID: 8443192270601757894}
@@ -491,8 +493,7 @@ MonoBehaviour:
   shotsPerMinute: 1000
   projectilesPerShot: 1
   aimFloor: 0
-  projectilePool: {fileID: 3534920985824658639}
-  muzzleParticles: []
+  muzzleFlashVFX: {fileID: 0}
   flameParticles:
   - {fileID: 6860482912430521871}
 --- !u!114 &3534920985824658639
@@ -507,7 +508,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5264aa9a1cab6464ebd73ad5389e3228, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  projectilesParent: {fileID: 0}
+--- !u!114 &5042518188648376961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7386566988314636245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a421c9b395135404097ce1d0753759cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &9162395421692756089
 GameObject:
   m_ObjectHideFlags: 0

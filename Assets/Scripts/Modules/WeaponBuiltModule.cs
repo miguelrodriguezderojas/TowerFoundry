@@ -30,6 +30,8 @@ public abstract class WeaponBuiltModule : BuiltModule
     [SerializeField]
     public PooledMuzzleFlash muzzleFlashVFX;
 
+    public event Action OnWeaponFire;
+
     public float CurrentShotInterval
     {
         get
@@ -66,6 +68,8 @@ public abstract class WeaponBuiltModule : BuiltModule
         if (IsBusy)
             return false;
 
+        OnWeaponFire?.Invoke();
+
         return Shoot(precision, maxDeviationAngle);
     }
 
@@ -97,8 +101,6 @@ public abstract class WeaponBuiltModule : BuiltModule
         projectile.transform.SetPositionAndRotation(position, Quaternion.LookRotation(finalDirection));
 
         Projectile projectileComponent = projectile.GetComponent<Projectile>();
-
-        Debug.Log($"Precision: {precision} | Original Direction: {direction} | Final Direction: {finalDirection}");
 
         if (projectileComponent != null)
             projectileComponent.Initialize(finalDirection);

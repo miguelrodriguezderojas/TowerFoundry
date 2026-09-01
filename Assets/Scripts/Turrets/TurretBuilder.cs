@@ -29,14 +29,14 @@ public class TurretBuilder
         return true;
     }
 
-    private bool AcceptsModuleSlot(ModuleSlot moduleSlot)
+    public bool AcceptsModuleSlot(ModuleSlot moduleSlot)
     {
         return turretAnchorages.Where(x => x.fittingModule == moduleSlot && !x.occupied).Any();
     }
 
     public bool AcceptsModuleWeight(int weight)
     {
-        return turret.turretStats.CurrentWeight.GetCurrentValue() + weight <= turret.turretStats.MaxWeight.GetCurrentValue();
+        return turret.turretStats.GetStatOfType(TurretStatType.Weight).GetCurrentValue() + weight <= turret.turretStats.GetStatOfType(TurretStatType.MaxWeight).GetCurrentValue();
     }
 
     public BuiltModule GetModule(ModuleSlot slot)
@@ -83,5 +83,10 @@ public class TurretBuilder
     public bool HasAllRequiredModules()
     {
         return turret.turretDefinition.requiredSlots.All(slot => GetModule(slot) != null);
+    }
+
+    public List<BuiltModule> GetBuiltModules()
+    {
+        return builtModules;
     }
 }

@@ -31,8 +31,6 @@ public class WorldModule : Holdable, IInteractable
     {
         if (!isHeld)
             return;
-
-        TryPlacePreview();
     }
 
     public void Interact(Player player)
@@ -54,12 +52,21 @@ public class WorldModule : Holdable, IInteractable
     private void HandleCurrentTurret(Turret turret)
     {
         if (turret == null)
-            currentPointedTurret.ClearPreviewModuleEffects();
+        {
+            currentPointedTurret.ClearPreviewModuleStats();
+            TryDisablePreview();
+        }
 
         currentPointedTurret = turret;
 
         if (currentPointedTurret != null)
-            currentPointedTurret.PreviewApplyModuleEffects(definition.builtPrefab);
+        {
+            if (turret.AcceptsModuleSlot(definition.slot))
+            {
+                currentPointedTurret.PreviewApplyModuleStats(definition.builtPrefab);
+            } 
+            TryPlacePreview();
+        }
     }
 
     public override void UseItem(Player player)
@@ -98,12 +105,6 @@ public class WorldModule : Holdable, IInteractable
 
     private void TryPlacePreview()
     {
-        if (currentPointedTurret == null)
-        {
-            TryDisablePreview();
-            return;
-        }
-
         PreviewData previewData = currentPointedTurret.GetPreviewData(definition);
 
         if (previewData.Anchorage == null)

@@ -533,6 +533,7 @@ GameObject:
   - component: {fileID: 2933250137686881035}
   - component: {fileID: 2658591430700899501}
   - component: {fileID: 761957387857676039}
+  - component: {fileID: 4247253294877558069}
   m_Layer: 0
   m_Name: Acid
   m_TagString: Untagged
@@ -574,6 +575,7 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: c08da2688b84ee2478e7023b6b96890e, type: 2}
   meshParent: {fileID: 1146302590301931300}
   spawnParticles: {fileID: 7627545990346316243}
+  moduleWear: 100
   muzzleOrigins:
   - {fileID: 5691209566099733602}
   aimOrigin: {fileID: 5691209566099733602}
@@ -581,8 +583,7 @@ MonoBehaviour:
   shotsPerMinute: 30
   projectilesPerShot: 1
   aimFloor: 0
-  projectilePool: {fileID: 761957387857676039}
-  muzzleParticles: []
+  muzzleFlashVFX: {fileID: 0}
   flameParticles:
   - {fileID: 1594645548399998033}
 --- !u!114 &761957387857676039
@@ -597,7 +598,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5264aa9a1cab6464ebd73ad5389e3228, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  projectilesParent: {fileID: 0}
+--- !u!114 &4247253294877558069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4930810978806393306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a421c9b395135404097ce1d0753759cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &5695223211663128067
 GameObject:
   m_ObjectHideFlags: 0
