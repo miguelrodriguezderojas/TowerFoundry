@@ -7,12 +7,12 @@ public class WeightEffect : ModuleEffect
 
     public override void Apply(Turret turret)
     {
-        turret.stats.CurrentWeight.flatValue += amount;
+        turret.turretStats.CurrentWeight.flatValue += amount;
     }
 
     public override void PreviewApply(Turret turret)
     {
-        turret.stats.CurrentWeight.previewFlatValue += amount;
+        turret.turretStats.CurrentWeight.previewFlatValue += amount;
     }
 
     public int GetWeight()

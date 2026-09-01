@@ -7,12 +7,12 @@ public class PowerConsumption : ModuleEffect
 
     public override void Apply(Turret turret)
     {
-        turret.stats.PowerConsumption.flatValue += amount;
+        turret.turretStats.PowerConsumption.flatValue += amount;
     }
 
     public override void PreviewApply(Turret turret)
     {
-        turret.stats.PowerConsumption.previewFlatValue += amount;
+        turret.turretStats.PowerConsumption.previewFlatValue += amount;
     }
 
     public int GetPowerConsumption()

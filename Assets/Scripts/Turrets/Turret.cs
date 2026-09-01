@@ -6,106 +6,29 @@ using UnityEngine;
 public class Turret : MonoBehaviour
 {
     [SerializeField]
-    private Anchorage foundationAnchorage;
+    public Anchorage foundationAnchorage;
 
     [SerializeField]
-    private TurretDefinition turretDefinition;
+    public TurretDefinition turretDefinition;
 
-    private List<BuiltModule> builtModules = new List<BuiltModule>();
+    public TurretStats turretStats;
 
-    private List<Anchorage> turretAnchorages = new List<Anchorage>();
+    private TurretCombat turretCombat;
 
-    public TurretStats stats = new TurretStats();
+    private TurretBuilder turretBuilder;
 
     public event Action OnTurretUpdated;
 
-    [SerializeField]
-    private TurretCombat turretCombat;
-
     private void Awake()
     {
-        turretAnchorages.Add(foundationAnchorage);
+        turretCombat = new TurretCombat(this);
+        turretBuilder = new TurretBuilder(this);
+        turretStats = new TurretStats();
     }
 
-    public bool AcceptsModule(BuiltModule builtModule)
+    private void Update()
     {
-        if (!AcceptsModuleSlot(builtModule.GetModuleDefinition().slot))
-            return false;
-
-        if (!AcceptsModuleWeight(builtModule.GetModuleWeight()))
-            return false;
-
-        return true;
-    }
-
-    private bool AcceptsModuleSlot(ModuleSlot moduleSlot)
-    {
-        return turretAnchorages.Where(x => x.fittingModule == moduleSlot && !x.occupied).Any();
-    }
-
-    public bool AcceptsModuleWeight(int weight)
-    {
-        return stats.CurrentWeight.GetCurrentValue() + weight <= stats.MaxWeight.GetCurrentValue();
-    }
-
-    public void PlaceModule(BuiltModule builtModule)
-    {
-        Anchorage anchorage = GetAnchorageForModuleSlot(builtModule.GetModuleType());
-        
-        if (anchorage == null)
-            return;
-
-        builtModule = Instantiate(builtModule);
-        builtModule.gameObject.SetActive(true);
-        builtModule.transform.parent = anchorage.transform;
-        builtModule.ResetTransform();
-        builtModule.PlaySpawnParticles();
-
-        builtModules.Add(builtModule);
-
-        turretAnchorages.AddRange(builtModule.GetAnchorages());
-
-        ApplyModuleEffects(builtModule);
-        ClearPreviewModuleEffects();
-
-        anchorage.occupied = true;
-
-        if(builtModule.GetModuleType() == ModuleSlot.Base)
-        {
-            BaseBuiltModule baseBuilt = builtModule as BaseBuiltModule;
-
-            if(baseBuilt != null)
-                turretCombat.SetTurretRotators(baseBuilt.rotators);
-        }
-
-        if(builtModule.GetModuleType() == ModuleSlot.Weapon)
-        {
-            WeaponBuiltModule weaponBuilt = builtModule as WeaponBuiltModule;
-
-            if (weaponBuilt != null)
-            {
-                turretCombat.SetMuzzleOrigin(weaponBuilt.GetAimOrigin());
-                turretCombat.SetWeaponBuiltModule(weaponBuilt);
-            }   
-        }
-
-        if (builtModule.GetModuleType() == ModuleSlot.Battery)
-        {
-            FireBattery fireBattery = builtModule as FireBattery;
-
-            if (fireBattery != null)
-                turretCombat.SetFireBattery(fireBattery);
-        }
-
-        if (!turretCombat.combatActive)
-            turretCombat.combatActive = IsTurretCompleted();
-
-        OnTurretUpdated?.Invoke();
-    }
-
-    public Anchorage GetAnchorageForModuleSlot(ModuleSlot slot)
-    {
-        return turretAnchorages.Where(x => x.fittingModule == slot && !x.occupied).FirstOrDefault();
+        turretCombat.Tick();
     }
 
     private void ApplyModuleEffects(BuiltModule builtModule)
@@ -127,14 +50,9 @@ public class Turret : MonoBehaviour
 
     public void ClearPreviewModuleEffects()
     {
-        stats.ResetPreviews();
+        turretStats.ResetPreviews();
 
         OnTurretUpdated?.Invoke();
-    }
-
-    public BuiltModule GetModule(ModuleSlot slot)
-    {
-        return builtModules.FirstOrDefault(m => m.GetModuleDefinition().slot == slot);
     }
 
     private bool IsTurretCompleted()
@@ -142,7 +60,7 @@ public class Turret : MonoBehaviour
         if (!HasEnoughPower())
             return false;
 
-        if (!HasAllRequiredModules())
+        if (!turretBuilder.HasAllRequiredModules())
             return false;
 
         return true;
@@ -150,17 +68,7 @@ public class Turret : MonoBehaviour
 
     private bool HasEnoughPower()
     {
-        return stats.PowerConsumption.GetCurrentValue() <= stats.PowerGeneration.GetCurrentValue();
-    }
-
-    private bool HasAllRequiredModules()
-    {
-        return turretDefinition.requiredSlots.All(slot => GetModule(slot) != null);
-    }
-
-    public TurretDefinition GetTurretDefinition()
-    {
-        return turretDefinition;
+        return turretStats.PowerConsumption.GetCurrentValue() <= turretStats.PowerGeneration.GetCurrentValue();
     }
 
     public bool IsTowerActive()
@@ -171,5 +79,59 @@ public class Turret : MonoBehaviour
     public void RotateTurretAngle(int angle)
     {
         transform.Rotate(0f, angle, 0f, Space.Self);
+    }
+
+    public bool TryBuildModule(ModuleDefinition module)
+    {
+        if (turretBuilder.AcceptsModule(module.builtPrefab))
+        {
+            BuiltModule builtModule = Instantiate(module.builtPrefab);
+
+            turretBuilder.PlaceModule(builtModule);
+
+            builtModule.InitializeTurret(this);
+
+            ApplyModuleEffects(builtModule);
+            ClearPreviewModuleEffects();
+
+            if (!turretCombat.combatActive)
+                turretCombat.combatActive = IsTurretCompleted();
+
+            OnTurretUpdated?.Invoke();
+
+            return true;
+        }
+
+        return false;
+    }
+
+    public PreviewData GetPreviewData(ModuleDefinition moduleDefinition)
+    {
+        PreviewData previewData = new PreviewData
+        {
+            Anchorage = null,
+            ValidWeight = false
+        };
+
+        previewData.Anchorage = turretBuilder.GetAnchorageForModuleSlot(moduleDefinition.slot);
+
+        previewData.ValidWeight = turretBuilder.AcceptsModuleWeight(moduleDefinition.builtPrefab.GetModuleWeight());
+
+        return previewData;
+    }
+
+    public void SetTurretRotators(List<TurretRotator> rotators)
+    {
+        turretCombat.SetTurretRotators(rotators);
+    }
+
+    public void SetWeaponModule(WeaponBuiltModule weaponBuiltModule)
+    {
+        turretCombat.SetWeaponBuiltModule(weaponBuiltModule);
+    }
+
+    public void SetFireBattery(FireBattery fireBattery)
+    {
+        turretCombat.SetFireBattery(fireBattery);
     }
 }

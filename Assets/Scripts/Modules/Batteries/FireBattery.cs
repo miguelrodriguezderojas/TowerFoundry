@@ -10,4 +10,9 @@ public abstract class FireBattery : BuiltModule
     }
 
     public abstract void Tick(bool targetAcquired);
+
+    public override void InitializeTurret(Turret turret)
+    {
+        turret.SetFireBattery(this);
+    }
 }

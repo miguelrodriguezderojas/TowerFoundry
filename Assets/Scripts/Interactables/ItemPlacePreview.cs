@@ -69,3 +69,9 @@ public class ItemPlacePreview : MonoBehaviour
         meshParent.transform.localPosition = position;
     }
 }
+
+public struct PreviewData
+{
+    public Anchorage Anchorage;
+    public bool ValidWeight;
+}

@@ -7,11 +7,11 @@ public class RotationSpeedEffect : ModuleEffect
 
     public override void Apply(Turret turret)
     {
-        turret.stats.RotationSpeed.flatValue += amount;
+        turret.turretStats.RotationSpeed.flatValue += amount;
     }
 
     public override void PreviewApply(Turret turret)
     {
-        turret.stats.RotationSpeed.previewFlatValue += amount;
+        turret.turretStats.RotationSpeed.previewFlatValue += amount;
     }
 }

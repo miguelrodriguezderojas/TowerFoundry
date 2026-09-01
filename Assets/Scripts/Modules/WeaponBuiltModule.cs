@@ -108,4 +108,9 @@ public abstract class WeaponBuiltModule : BuiltModule
     {
         return muzzleOrigins.Count;
     }
+
+    public override void InitializeTurret(Turret turret)
+    {
+        turret.SetWeaponModule(this);
+    }
 }

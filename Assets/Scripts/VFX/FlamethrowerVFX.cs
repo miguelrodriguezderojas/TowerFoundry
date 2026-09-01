@@ -13,7 +13,7 @@ public class FlamethrowerVFX : MonoBehaviour
 
     public void Initialize(Turret turret, ProjectileDefinition projectileDefinition)
     {
-        float lifeTime = turret.stats.Range.GetCurrentValue() / projectileDefinition.speed;
+        float lifeTime = turret.turretStats.Range.GetCurrentValue() / projectileDefinition.speed;
 
         SetMainParticles(lifeTime, projectileDefinition.speed);
 

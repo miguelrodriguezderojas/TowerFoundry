@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class BuiltModule : MonoBehaviour
+public abstract class BuiltModule : MonoBehaviour
 {
     [SerializeField]
     private List<Anchorage> anchorages = new List<Anchorage>();
@@ -27,6 +27,8 @@ public class BuiltModule : MonoBehaviour
         transform.localRotation = Quaternion.identity;
         transform.localScale = Vector3.one;
     }
+
+    public abstract void InitializeTurret(Turret turret);
 
     public List<Anchorage> GetAnchorages()
     {

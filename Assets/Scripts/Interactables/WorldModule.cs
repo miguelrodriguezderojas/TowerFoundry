@@ -78,9 +78,10 @@ public class WorldModule : Holdable, IInteractable
         if (currentPointedTurret == null)
             return false;
 
-        if (currentPointedTurret.AcceptsModule(definition.builtPrefab))
+        bool built = currentPointedTurret.TryBuildModule(definition);
+
+        if (built)
         {
-            currentPointedTurret.PlaceModule(definition.builtPrefab);
             TryDisablePreview();
             return true;
         }
@@ -103,18 +104,18 @@ public class WorldModule : Holdable, IInteractable
             return;
         }
 
-        Anchorage anchorage = currentPointedTurret.GetAnchorageForModuleSlot(definition.slot);
+        PreviewData previewData = currentPointedTurret.GetPreviewData(definition);
 
-        if (anchorage == null)
+        if (previewData.Anchorage == null)
             return;
 
-        if (currentPointedTurret.AcceptsModuleWeight(definition.builtPrefab.GetModuleWeight()))
+        if (previewData.ValidWeight)
         {
-            preview.PlaceValidPreview(anchorage.transform);
+            preview.PlaceValidPreview(previewData.Anchorage.transform);
         }
         else
         {
-            preview.PlaceWrongPreview(anchorage.transform);
+            preview.PlaceWrongPreview(previewData.Anchorage.transform);
         }
     }
 
