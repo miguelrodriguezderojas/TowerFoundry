@@ -107,17 +107,7 @@ public class Turret : MonoBehaviour
 
     public PreviewData GetPreviewData(ModuleDefinition moduleDefinition)
     {
-        PreviewData previewData = new PreviewData
-        {
-            Anchorage = null,
-            ValidWeight = false
-        };
-
-        previewData.Anchorage = turretBuilder.GetAnchorageForModuleSlot(moduleDefinition.slot);
-
-        previewData.ValidWeight = turretBuilder.AcceptsModuleWeight(moduleDefinition.builtPrefab.GetModuleWeight());
-
-        return previewData;
+        return turretBuilder.GetPreviewData(moduleDefinition);
     }
 
     public void SetTurretRotators(List<TurretRotator> rotators)

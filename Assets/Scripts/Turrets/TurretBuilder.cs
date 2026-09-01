@@ -65,9 +65,19 @@ public class TurretBuilder
         anchorage.occupied = true;
     }
 
-    public void PlacePreview(BuiltModule builtModule)
+    public PreviewData GetPreviewData(ModuleDefinition moduleDefinition)
     {
+        PreviewData previewData = new PreviewData
+        {
+            Anchorage = null,
+            ValidWeight = false
+        };
 
+        previewData.Anchorage = GetAnchorageForModuleSlot(moduleDefinition.slot);
+
+        previewData.ValidWeight = AcceptsModuleWeight(moduleDefinition.builtPrefab.GetModuleWeight());
+
+        return previewData;
     }
 
     public bool HasAllRequiredModules()
