@@ -61,12 +61,12 @@ public abstract class WeaponBuiltModule : BuiltModule
 
     public abstract void Initialize(Turret turret);
 
-    public bool Fire()
+    public bool Fire(float precision, float maxDeviationAngle)
     {
         if (IsBusy)
             return false;
 
-        return Shoot();
+        return Shoot(precision, maxDeviationAngle);
     }
 
     public virtual void SetAttackingTarget(bool attackingTarget)
@@ -74,7 +74,7 @@ public abstract class WeaponBuiltModule : BuiltModule
         this.attackingTarget = attackingTarget;
     }
 
-    protected abstract bool Shoot();
+    protected abstract bool Shoot(float precision, float maxDeviationAngle);
 
     public List<Transform> GetMuzzleOrigin()
     {
@@ -86,17 +86,22 @@ public abstract class WeaponBuiltModule : BuiltModule
         return aimOrigin;
     }
 
-    protected void InitializeBullet(Vector3 position, Vector3 direction)
+    protected void InitializeBullet(Vector3 position, Vector3 direction, float precision, float maxDeviationAngle)
     {
+        Quaternion offset = CalculatePrecisionOffset(precision, maxDeviationAngle);
+
+        Vector3 finalDirection = offset * direction;
+
         Projectile projectile = projectilePool.GetProjectile();
 
-        projectile.transform.position = position;
-        projectile.transform.forward = direction;
+        projectile.transform.SetPositionAndRotation(position, Quaternion.LookRotation(finalDirection));
 
         Projectile projectileComponent = projectile.GetComponent<Projectile>();
 
+        Debug.Log($"Precision: {precision} | Original Direction: {direction} | Final Direction: {finalDirection}");
+
         if (projectileComponent != null)
-            projectileComponent.Initialize(direction);
+            projectileComponent.Initialize(finalDirection);
     }
 
     public ParticleSystem GetMuzzleFlashVFX()
@@ -112,5 +117,23 @@ public abstract class WeaponBuiltModule : BuiltModule
     public override void InitializeTurret(Turret turret)
     {
         turret.SetWeaponModule(this);
+    }
+
+    private Quaternion CalculatePrecisionOffset(float precision, float maxDeviationAngle)
+    {
+        precision = Mathf.Clamp(precision, 0f, 100f);
+
+        float deviationAngle = maxDeviationAngle * (1f - precision / 100f);
+
+        if (deviationAngle <= 0f)
+            return Quaternion.identity;
+
+        Vector2 randomPoint = UnityEngine.Random.insideUnitCircle;
+
+        float angle = randomPoint.magnitude * deviationAngle;
+
+        return Quaternion.AngleAxis(
+            angle,
+            new Vector3(-randomPoint.y, randomPoint.x, 0f).normalized);
     }
 }

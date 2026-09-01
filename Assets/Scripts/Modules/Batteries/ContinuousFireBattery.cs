@@ -4,7 +4,7 @@ public class ContinuousFireBattery : FireBattery
 {
     private float nextShotTime;
 
-    public override void Tick(bool targetAcquired)
+    public override void Tick(bool targetAcquired, float precision, float maxDeviationAngle)
     {
         if (!targetAcquired)
         {
@@ -19,7 +19,7 @@ public class ContinuousFireBattery : FireBattery
             return;
         }
             
-        if (!weapon.Fire())
+        if (!weapon.Fire(precision, maxDeviationAngle))
             return;
 
         nextShotTime = Time.time + weapon.CurrentShotInterval;

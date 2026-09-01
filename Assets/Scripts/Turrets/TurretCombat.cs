@@ -5,6 +5,8 @@ using UnityEngine;
 
 public class TurretCombat
 {
+    private Turret turret;
+
     private TurretTargetFinder targetFinder;
 
     public TurretTargetFinder TargetFinder => targetFinder;
@@ -22,8 +24,6 @@ public class TurretCombat
     public FireBattery FireBattery => fireBattery;
 
     public bool combatActive = false;
-
-    private Turret turret;
 
     public TurretCombat(Turret turret)
     {
@@ -56,7 +56,7 @@ public class TurretCombat
             turretAimer.ClearAimPoint();
         }
 
-        fireBattery.Tick(targetAcquired);
+        fireBattery.Tick(targetAcquired, turret.turretStats.Precision.GetCurrentValue(), turret.turretStats.MaxDeviationAngle.GetCurrentValue());
     }
 
     public void SetTurretRotators(List<TurretRotator> rotators)

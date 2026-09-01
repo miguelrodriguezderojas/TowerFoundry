@@ -11,7 +11,7 @@ public class ShotgunBuiltModule : WeaponBuiltModule
         return;
     }
 
-    protected override bool Shoot()
+    protected override bool Shoot(float precision, float maxDeviationAngle)
     {
         int muzzleCount = muzzleOrigins.Count;
 
@@ -26,7 +26,7 @@ public class ShotgunBuiltModule : WeaponBuiltModule
 
             int muzzleIndex = Mathf.FloorToInt(shell * muzzleCount / (float)projectilesPerShot);
 
-            InitializeBullet(muzzleOrigins[muzzleIndex].position, direction);
+            InitializeBullet(muzzleOrigins[muzzleIndex].position, direction, precision, maxDeviationAngle);
         }
 
         if (muzzleFlashVFX != null)

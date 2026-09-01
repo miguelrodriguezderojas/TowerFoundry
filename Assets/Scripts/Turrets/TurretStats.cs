@@ -16,6 +16,10 @@ public class TurretStats
 
     public TurretStat RotationSpeed = new TurretStat();
 
+    public TurretStat Precision = new TurretStat();
+
+    public TurretStat MaxDeviationAngle = new TurretStat();
+
     public void ResetStats()
     {
         CurrentWeight.ResetStat();

@@ -22,7 +22,7 @@ public class BurstFireBattery : FireBattery
     private float nextShotTime;
     private float stateEndTime;
 
-    public override void Tick(bool targetAcquired)
+    public override void Tick(bool targetAcquired, float precision, float maxDeviationAngle)
     {
         switch (state)
         {
@@ -39,7 +39,7 @@ public class BurstFireBattery : FireBattery
                 if (Time.time < nextShotTime)
                     return;
 
-                if (!weapon.Fire())
+                if (!weapon.Fire(precision, maxDeviationAngle))
                     return;
 
                 shotsRemaining--;

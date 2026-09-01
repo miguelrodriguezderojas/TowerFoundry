@@ -124,4 +124,10 @@ public class Turret : MonoBehaviour
     {
         turretCombat.SetFireBattery(fireBattery);
     }
+
+    private void OnDrawGizmos()
+    {
+        if(turretCombat != null)
+            turretCombat.OnDrawGizmos();
+    }
 }

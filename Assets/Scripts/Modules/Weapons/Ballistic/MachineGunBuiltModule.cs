@@ -9,11 +9,11 @@ public class MachineGunBuiltModule : WeaponBuiltModule
         return;
     }
 
-    protected override bool Shoot()
+    protected override bool Shoot(float precision, float maxDeviationAngle)
     {
         foreach(Transform muzzle in muzzleOrigins)
         {
-            InitializeBullet(muzzle.position, muzzle.forward);
+            InitializeBullet(muzzle.position, muzzle.forward, precision, maxDeviationAngle);
 
             if(muzzleFlashVFX != null)
             {

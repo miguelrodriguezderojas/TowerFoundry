@@ -26,23 +26,23 @@ public class RocketLauncherBuiltModule : WeaponBuiltModule
         base.Start();
     }
 
-    protected override bool Shoot()
+    protected override bool Shoot(float precision, float maxDeviationAngle)
     {
         if (firingRoutine != null)
             return false;
 
-        firingRoutine = StartCoroutine(FireSequence());
+        firingRoutine = StartCoroutine(FireSequence(precision, maxDeviationAngle));
 
         return true;
     }
 
-    private IEnumerator FireSequence()
+    private IEnumerator FireSequence(float precision, float maxDeviationAngle)
     {
         float delay = RocketDelay;
 
         for (int i = 0; i < muzzleOrigins.Count; i++)
         {
-            InitializeBullet(muzzleOrigins[i].position, muzzleOrigins[i].forward);
+            InitializeBullet(muzzleOrigins[i].position, muzzleOrigins[i].forward, precision, maxDeviationAngle);
 
             if (muzzleFlashVFX != null)
             {

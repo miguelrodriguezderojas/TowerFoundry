@@ -9,7 +9,7 @@ public abstract class FireBattery : BuiltModule
         this.weapon = weapon;
     }
 
-    public abstract void Tick(bool targetAcquired);
+    public abstract void Tick(bool targetAcquired, float precision, float maxDeviationAngle);
 
     public override void InitializeTurret(Turret turret)
     {
