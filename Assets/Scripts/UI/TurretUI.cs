@@ -41,6 +41,9 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
     [SerializeField]
     private List<ModuleStatus> moduleStatus;
 
+    [SerializeField]
+    private TextMeshProUGUI repairCost;
+
     private Turret currentTurret;
 
     public Task InitializeWorld()
@@ -104,6 +107,8 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
         {
             statusText.text = "Disabled";
         }
+
+        repairCost.text = currentTurret.GetTotalRepairCost().ToString();
     }
 
     private void LoadWeightData()

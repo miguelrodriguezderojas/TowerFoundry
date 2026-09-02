@@ -91,4 +91,18 @@ public abstract class BuiltModule : MonoBehaviour
     {
         moduleWear = wear;
     }
+
+    public float GetModuleRepairCost()
+    {
+        float repairedWear = 100f - moduleWear;
+
+        float repairCost = repairedWear * definition.wearRepairCostPerUnit;
+
+        return repairCost;
+    }
+
+    public void RepairModule()
+    {
+        moduleWear = 100f;
+    }
 }

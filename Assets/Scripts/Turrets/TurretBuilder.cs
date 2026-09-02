@@ -94,4 +94,24 @@ public class TurretBuilder
     {
         return builtModules.FirstOrDefault(x => x.GetModuleDefinition().slot == slot);
     }
+
+    public int GetTotalRepairCost()
+    {
+        float repairCost = 0;
+
+        foreach(BuiltModule module in builtModules)
+        {
+            repairCost += module.GetModuleRepairCost();
+        }
+
+        return Mathf.RoundToInt(repairCost);
+    }
+
+    public void RepairBuiltModules()
+    {
+        foreach (BuiltModule module in builtModules)
+        {
+            module.RepairModule();
+        }
+    }
 }

@@ -19,6 +19,8 @@ public class Turret : MonoBehaviour
 
     private TurretWear turretWear;
 
+    private ScrewStorage turretStorage;
+
     public event Action OnTurretUpdated;
 
     private void Awake()
@@ -27,6 +29,8 @@ public class Turret : MonoBehaviour
         turretBuilder = new TurretBuilder(this);
         turretStats = new TurretStats();
         turretWear = new TurretWear(this);
+
+        turretStorage = GetComponent<ScrewStorage>();
     }
 
     private void Update()
@@ -163,5 +167,22 @@ public class Turret : MonoBehaviour
     public BuiltModule GetBuiltModuleOfSlot(ModuleSlot slot)
     {
         return turretBuilder.GetBuiltModuleOfSlot(slot);
+    }
+
+    public void TryRepairTurret()
+    {
+        int repairCost = turretBuilder.GetTotalRepairCost();
+
+        if (!turretStorage.CanAfford(repairCost))
+            return;
+
+        turretStorage.Remove(repairCost);
+
+        turretBuilder.RepairBuiltModules();
+    }
+
+    public int GetTotalRepairCost()
+    {
+        return turretBuilder.GetTotalRepairCost();
     }
 }

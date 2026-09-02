@@ -21,4 +21,6 @@ public class ModuleDefinition : ScriptableObject
     public List<ModuleSlot> parentModule;
 
     public int price;
+
+    public float wearRepairCostPerUnit;
 }
