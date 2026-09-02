@@ -59,6 +59,8 @@ public class GearsPool : MonoBehaviour
 
         // Activamos la tuerca.
         gear.gameObject.SetActive(true);
+        gear.StopAttraction();
+        gear.ResetRigidbody();
 
         // La añadimos al final de las tuercas activas.
         gear.activeNode = activeGears.AddLast(gear);
@@ -72,6 +74,7 @@ public class GearsPool : MonoBehaviour
         RemoveActiveGear(gear);
 
         gear.gameObject.SetActive(false);
+        gear.StopAttraction();
 
         // Vuelve a estar disponible para reutilizarse.
         availableGears.Enqueue(gear);

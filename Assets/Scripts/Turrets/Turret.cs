@@ -179,6 +179,8 @@ public class Turret : MonoBehaviour
         turretStorage.Remove(repairCost);
 
         turretBuilder.RepairBuiltModules();
+
+        OnTurretUpdated?.Invoke();
     }
 
     public int GetTotalRepairCost()

@@ -55,4 +55,10 @@ public class Gear : MonoBehaviour
 
         rb.useGravity = true;
     }
+
+    public void ResetRigidbody()
+    {
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+    }
 }
