@@ -22,6 +22,8 @@ public class TurretWear
 
             module.SetModuleWear(wear);
         }
+
+        turret.InvokeTurretUpdatedEvent();
     }
 
     public float GetCurrentTurretWear()

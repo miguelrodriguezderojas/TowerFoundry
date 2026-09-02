@@ -154,4 +154,9 @@ public class Turret : MonoBehaviour
     {
         return turretBuilder.AcceptsModuleSlot(moduleSlot);
     }
+
+    public void InvokeTurretUpdatedEvent()
+    {
+        OnTurretUpdated?.Invoke();
+    }
 }
