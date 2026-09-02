@@ -35,7 +35,7 @@ public class MuzzleFlashPool : MonoBehaviour
 
         int poolSize = Mathf.RoundToInt(duration / shotsInterval);
 
-        return poolSize * 2;
+        return poolSize * 3;
     }
 
     public PooledMuzzleFlash GetMuzzleFlashVFX()

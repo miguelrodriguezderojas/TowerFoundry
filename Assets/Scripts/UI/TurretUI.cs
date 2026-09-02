@@ -1,4 +1,5 @@
 using RainbowArt.CleanFlatUI;
+using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using TMPro;
@@ -36,6 +37,9 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     [SerializeField]
     private Button rotateRightButton;
+
+    [SerializeField]
+    private List<ModuleStatus> moduleStatus;
 
     private Turret currentTurret;
 
@@ -89,6 +93,8 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
         LoadWeightData();
 
         LoadPowerData();
+
+        LoadModuleStatus();
 
         if (currentTurret.IsTowerActive())
         {
@@ -230,5 +236,15 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
     public void TryCloseUI()
     {
 
+    }
+
+    private void LoadModuleStatus()
+    {
+        foreach(ModuleStatus status in moduleStatus)
+        {
+            BuiltModule module = currentTurret.GetBuiltModuleOfSlot(status.GetModuleSlot());
+
+            status.LoadStatus(module);
+        }
     }
 }

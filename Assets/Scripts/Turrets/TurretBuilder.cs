@@ -89,4 +89,9 @@ public class TurretBuilder
     {
         return builtModules;
     }
+
+    public BuiltModule GetBuiltModuleOfSlot(ModuleSlot slot)
+    {
+        return builtModules.FirstOrDefault(x => x.GetModuleDefinition().slot == slot);
+    }
 }

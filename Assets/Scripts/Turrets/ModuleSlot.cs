@@ -1,7 +1,7 @@
 public enum ModuleSlot
 {
     Foundation,
-    Base,
+    Structure,
     Weapon,
     Battery
 }
