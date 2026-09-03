@@ -9,11 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44628d2ce606d004b91f517225a34465, type: 3}
-  m_Name: SpawnAction_Test_1 1
+  m_Script: {fileID: 11500000, guid: 2e1dfc6c2c99c7541b6d8da93138f07a, type: 3}
+  m_Name: TestHorde
   m_EditorClassIdentifier: 
-  enemyDefinition: {fileID: 11400000, guid: 2690b9919e4a1b547b5cd78f2fa100ae, type: 2}
-  amountPerInterval: 5
-  interval: 5
-  iterations: 1
-  direction: 0
+  actions:
+  - {fileID: 11400000, guid: c65122afec476de4a82d2d40bed50c16, type: 2}
+  - {fileID: 11400000, guid: 56eb94a3b3ddd894f8b883582eb24acf, type: 2}
