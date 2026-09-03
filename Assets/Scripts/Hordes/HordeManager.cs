@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -7,6 +8,8 @@ using UnityEngine.AI;
 using UnityEngine.InputSystem;
 public class HordeManager : MonoBehaviour, IGameSystem
 {
+    public static HordeManager Instance;
+
     [Header("SPAWNS")]
 
     [SerializeField]
@@ -21,6 +24,13 @@ public class HordeManager : MonoBehaviour, IGameSystem
 
     [SerializeField]
     private Transform EnemiesParent;
+
+    public event Action<HordeDefinition> OnNewHorde;
+
+    private void Awake()
+    {
+        Instance = this;
+    }
 
     public void TryStartHorde(InputAction.CallbackContext ctx)
     {
@@ -89,6 +99,8 @@ public class HordeManager : MonoBehaviour, IGameSystem
 
     public Task StartGame()
     {
+        OnNewHorde?.Invoke(hordes[currentHordeIndex]);
+
         return Task.CompletedTask;
     }
 }

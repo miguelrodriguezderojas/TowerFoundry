@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Tower Foundry/Hordes/Horde Definition", fileName = "Horde_")]
@@ -7,4 +10,76 @@ public class HordeDefinition : ScriptableObject
     private HordeAction[] actions;
 
     public HordeAction[] Actions => actions;
+
+    [HideInInspector]
+    public List<EntryData> entryDatas = new List<EntryData>();
+
+    public List<EntryData> GetEntryDatas()
+    {
+        Initialize();
+
+        LoadEnemies();
+
+        return entryDatas;
+    }
+
+    public void Initialize()
+    {
+        foreach (SpawnDirection direction in Enum.GetValues(typeof(SpawnDirection)))
+        {
+            EntryData entryData = new EntryData();
+            entryData.direction = direction;
+            entryDatas.Add(entryData);
+        }
+    }
+
+    private void LoadEnemies()
+    {
+        foreach(HordeAction action in actions)
+        {
+            if(action is SpawnAction)
+            {
+                SpawnAction spawnAction = (SpawnAction)action;
+
+                SpawnDirection direction = spawnAction.GetSpawnDirection();
+                EnemyDefinition definition = spawnAction.GetEnemyDefinition();
+                int amount = spawnAction.GetEnemiesAmount();
+
+                RegisterEnemies(direction, definition, amount);
+            }
+        }
+    }
+
+    private void RegisterEnemies(SpawnDirection spawnDirection, EnemyDefinition enemyDefinition, int amount)
+    {
+        EntryData entryData = entryDatas.FirstOrDefault(x => x.direction == spawnDirection);
+
+        if (entryData == null)
+            return;
+
+        entryData.RegisterEnemies(enemyDefinition, amount);
+    }
+}
+
+
+public class EntryData
+{
+    public SpawnDirection direction;
+
+    public Dictionary<EnemyDefinition, int> EnemiesDictionary = new Dictionary<EnemyDefinition, int>();
+
+    public void RegisterEnemies(EnemyDefinition enemyDefinition, int amount)
+    {
+        if (EnemiesDictionary.ContainsKey(enemyDefinition))
+        {
+            int previousAmount = 0;
+            EnemiesDictionary.TryGetValue(enemyDefinition, out previousAmount);
+
+            EnemiesDictionary[enemyDefinition] = previousAmount + amount;
+        }
+        else
+        {
+            EnemiesDictionary.Add(enemyDefinition, amount);
+        }
+    }
 }

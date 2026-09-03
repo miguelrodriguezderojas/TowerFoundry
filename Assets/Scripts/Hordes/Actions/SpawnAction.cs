@@ -35,4 +35,19 @@ public class SpawnAction : HordeAction
                 yield return new WaitForSeconds(interval);
         }
     }
+
+    public EnemyDefinition GetEnemyDefinition()
+    {
+        return enemyDefinition;
+    }
+
+    public int GetEnemiesAmount()
+    {
+        return amountPerInterval * iterations;
+    }
+
+    public SpawnDirection GetSpawnDirection()
+    {
+        return direction;
+    }
 }
