@@ -13,6 +13,8 @@ public class EntryDataUI : MonoBehaviour
 
     public void LoadEntryData(EntryData entryData)
     {
+        ClearEnemyData();
+
         foreach(EnemyDefinition enemyDefinition in entryData.EnemiesDictionary.Keys)
         {
             int amount = 0;
@@ -32,5 +34,15 @@ public class EntryDataUI : MonoBehaviour
     public SpawnDirection GetSpawnDirection()
     {
         return direction;
+    }
+
+    private void ClearEnemyData()
+    {
+        int childCount = enemiesLayout.childCount;
+
+        for (int i = 0; i < childCount; i++)
+        {
+            Destroy(enemiesLayout.transform.GetChild(i).gameObject);
+        }
     }
 }

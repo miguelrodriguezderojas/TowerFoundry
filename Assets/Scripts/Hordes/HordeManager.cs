@@ -20,34 +20,47 @@ public class HordeManager : MonoBehaviour, IGameSystem
 
     private int currentHordeIndex = 0;
 
-    private Coroutine currentHorde;
+    private Coroutine currentHordeCoroutine;
 
     [SerializeField]
     private Transform EnemiesParent;
 
-    public event Action<HordeDefinition> OnNewHorde;
+    public event Action<HordeDefinition, int> OnNewHorde;
+
+    private int currentHordeKills = 0;
+
+    public event Action OnHordeEnd;
+
+    public event Action OnHordeStart;
 
     private void Awake()
     {
         Instance = this;
     }
 
-    public void TryStartHorde(InputAction.CallbackContext ctx)
+    public bool TryStartHorde()
     {
-        if (currentHordeIndex + 1 > hordes.Count)
-            return;
+        if (currentHordeIndex >= hordes.Count)
+            return false;
 
         StartHorde(hordes[currentHordeIndex]);
+        
+        return true;
+    }
 
-        currentHordeIndex++;
+    public void TryStartHordeInput(InputAction.CallbackContext ctx)
+    {
+        TryStartHorde();
     }
 
     public void StartHorde(HordeDefinition horde)
     {
-        if (currentHorde != null)
-            StopCoroutine(currentHorde);
+        if (currentHordeCoroutine != null)
+            StopCoroutine(currentHordeCoroutine);
 
-        currentHorde = StartCoroutine(ExecuteHorde(horde));
+        currentHordeCoroutine = StartCoroutine(ExecuteHorde(horde));
+
+        OnHordeStart?.Invoke();
     }
 
     private IEnumerator ExecuteHorde(HordeDefinition horde)
@@ -60,7 +73,7 @@ public class HordeManager : MonoBehaviour, IGameSystem
             yield return action.Execute(this);
         }
 
-        currentHorde = null;
+        currentHordeCoroutine = null;
     }
 
     public void Spawn(EnemyDefinition enemyDefinition, SpawnDirection direction)
@@ -87,7 +100,8 @@ public class HordeManager : MonoBehaviour, IGameSystem
 
     public Task Initialize()
     {
-        InputManager.Instance.Actions.Player.StartWave.performed += TryStartHorde;
+        InputManager.Instance.Actions.Player.StartWave.performed += TryStartHordeInput;
+        EnemyManager.Instance.OnEnemyUnregistered += HandleEnemyKill;
 
         return Task.CompletedTask;
     }
@@ -99,8 +113,29 @@ public class HordeManager : MonoBehaviour, IGameSystem
 
     public Task StartGame()
     {
-        OnNewHorde?.Invoke(hordes[currentHordeIndex]);
+        OnNewHorde?.Invoke(hordes[currentHordeIndex], currentHordeIndex);
 
         return Task.CompletedTask;
+    }
+
+    private void HandleEnemyKill(Enemy enemy)
+    {
+        currentHordeKills++;
+
+        if(currentHordeKills >= hordes[currentHordeIndex].GetHordeEnemiesCount())
+        {
+            EndHorde();
+        }
+    }
+
+    private void EndHorde()
+    {
+        currentHordeKills = 0;
+
+        OnHordeEnd?.Invoke();
+
+        currentHordeIndex++;
+
+        OnNewHorde?.Invoke(hordes[currentHordeIndex], currentHordeIndex);
     }
 }

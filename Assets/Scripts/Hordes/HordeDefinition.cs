@@ -59,6 +59,18 @@ public class HordeDefinition : ScriptableObject
 
         entryData.RegisterEnemies(enemyDefinition, amount);
     }
+
+    public int GetHordeEnemiesCount()
+    {
+        int amount = 0;
+
+        foreach(EntryData entryData in entryDatas)
+        {
+            amount += entryData.GetEnemiesAmount();
+        }
+
+        return amount;
+    }
 }
 
 
@@ -81,5 +93,17 @@ public class EntryData
         {
             EnemiesDictionary.Add(enemyDefinition, amount);
         }
+    }
+
+    public int GetEnemiesAmount()
+    {
+        int amount = 0;
+
+        foreach (EnemyDefinition enemyDefinition in EnemiesDictionary.Keys)
+        {
+            amount += EnemiesDictionary[enemyDefinition];
+        }
+
+        return amount;
     }
 }

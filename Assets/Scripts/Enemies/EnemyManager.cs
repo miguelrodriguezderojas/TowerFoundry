@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
-public class EnemyManager : MonoBehaviour
+public class EnemyManager : MonoBehaviour, IGameSystem
 {
     public static EnemyManager Instance;
 
@@ -58,5 +59,20 @@ public class EnemyManager : MonoBehaviour
         }
 
         return count;
+    }
+
+    public Task Initialize()
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task InitializeWorld()
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task StartGame()
+    {
+        return Task.CompletedTask;
     }
 }
