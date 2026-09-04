@@ -25,7 +25,6 @@ public class PlayerHeldController
 
     private void BindInputs()
     {
-        InputManager.Instance.Actions.Player.Drop.performed += DropRequest;
         InputManager.Instance.Actions.Player.PrimaryUse.performed += UseItemRequest;
         InputManager.Instance.Actions.Player.SecondaryUse.performed += AlternativeUseItemRequest;
 
@@ -63,25 +62,17 @@ public class PlayerHeldController
         currentHeldItem.CancelAlternativeUseItem(player);
     }
 
-    private void DropRequest(InputAction.CallbackContext ctx)
-    {
-        if (!canInteract)
-            return;
-
-        UnequipItem(true);
-    }
-
     public void PickUpItem(Holdable holdable)
     {
-        if (!canInteract)
-            return;
+        //if (!canInteract)
+        //    return;
 
-        if (currentHeldItem != null)
-        {
-            UnequipItem(true);
-        }
+        //if (currentHeldItem != null)
+        //{
+        //    UnequipItem(true);
+        //}
 
-        currentHeldItem = holdable;
+        //currentHeldItem = holdable;
 
         holdable.transform.SetParent(holdParent);
 
@@ -89,10 +80,10 @@ public class PlayerHeldController
         holdParent.localRotation = holdable.holdOffset.localRotation;
         holdParent.localScale = holdable.holdOffset.localScale;
 
-        holdable.isHeld = true;
+        //holdable.isHeld = true;
     }
 
-    public void UnequipItem(bool drop)
+    public void DropItem(bool drop)
     {
         if (currentHeldItem == null)
             return;
@@ -104,6 +95,23 @@ public class PlayerHeldController
         }
         currentHeldItem.isHeld = false;
         currentHeldItem = null;
+    }
+
+    public void EquipItem(Holdable holdable)
+    {
+        if(currentHeldItem != null)
+        {
+            holdable.isHeld = false;    
+            holdable.gameObject.SetActive(false);
+        }
+
+        currentHeldItem = holdable;
+
+        if(currentHeldItem != null)
+        {
+            holdable.isHeld = true;
+            holdable.gameObject.SetActive(true);
+        }
     }
 
     public void LockInteraction(bool locked)

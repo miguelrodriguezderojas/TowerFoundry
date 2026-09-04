@@ -1,0 +1,200 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class PlayerInventory : MonoBehaviour, IGameSystem
+{
+    public static PlayerInventory Instance;
+
+    private int inventorySize = 9;
+
+    private List<InventorySlot> inventorySlots = new List<InventorySlot>();
+
+    private int currentSlotIndex = 0;
+
+    public event Action<Holdable, int> OnPickedUpItem;
+
+    public event Action<int> OnDroppedItem;
+
+    private void Awake()
+    {
+        Instance = this;
+    }
+
+    private void Initialize()
+    {
+        for(int i = 0; i< inventorySize; i++)
+        {
+            InventorySlot slot = new InventorySlot(i);
+            inventorySlots.Add(slot);
+        }
+
+        BindInputs();
+    }
+
+    public bool TryPickUpItem(Holdable item)
+    {
+        if (IsInventoryFull())
+            return false;
+
+        int index = currentSlotIndex;
+
+        if (!IsSlotEmpty(index))
+        {
+            index = GetLowerEmptySlot();
+        }
+
+        PickUpItem(item, index);
+
+        OnPickedUpItem?.Invoke(item, index);
+
+        return true;
+    }
+
+    public void PickUpItem(Holdable item, int index)
+    {
+        inventorySlots[index].SetSlotItem(item);
+
+        currentSlotIndex = index;
+
+        Player.Instance.PickUpItem(item);
+
+        EquipCurrentSlot();
+    }
+
+    public void DropItem(int index)
+    {
+        inventorySlots[index].DropItem();
+
+        OnDroppedItem?.Invoke(index);
+
+        Player.Instance.UnequipItem(true);
+    }
+
+    private bool IsSlotEmpty(int index)
+    {
+        return inventorySlots[index].IsEmpty();
+    }
+
+    private bool IsInventoryFull()
+    {        
+        for(int i = 0; i < inventorySize; i++)
+        {
+            if(inventorySlots[i].IsEmpty())
+                return false;
+        }
+
+        return true;
+    }
+
+    private int GetLowerEmptySlot()
+    {
+        for(int i =0; i< inventorySize; i++)
+        {
+            if (inventorySlots[i].IsEmpty())
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private void EquipCurrentSlot()
+    {
+        Player.Instance.EquipItem(GetItemAtSlot(currentSlotIndex));
+    }
+
+    private Holdable GetItemAtSlot(int index)
+    {
+        return inventorySlots[index].GetSlotItem();
+    }
+
+    #region Inputs
+
+    private void BindInputs()
+    {
+        InputManager.Instance.Actions.Player.Drop.performed += DropRequest;
+
+        InputManager.Instance.Actions.Player.InventorySlot1.performed += HandleSelectSlot1;
+        InputManager.Instance.Actions.Player.InventorySlot2.performed += HandleSelectSlot2;
+        InputManager.Instance.Actions.Player.InventorySlot3.performed += HandleSelectSlot3;
+        InputManager.Instance.Actions.Player.InventorySlot4.performed += HandleSelectSlot4;
+        InputManager.Instance.Actions.Player.InventorySlot5.performed += HandleSelectSlot5;
+        InputManager.Instance.Actions.Player.InventorySlot6.performed += HandleSelectSlot6;
+        InputManager.Instance.Actions.Player.InventorySlot7.performed += HandleSelectSlot7;
+        InputManager.Instance.Actions.Player.InventorySlot8.performed += HandleSelectSlot8;
+        InputManager.Instance.Actions.Player.InventorySlot9.performed += HandleSelectSlot9;
+    }
+
+    private void DropRequest(InputAction.CallbackContext ctx)
+    {
+        DropItem(currentSlotIndex);
+    }
+
+    private void SelectSlot(int index)
+    {
+        currentSlotIndex = index;
+
+        EquipCurrentSlot();
+    }
+
+    private void HandleSelectSlot1(InputAction.CallbackContext ctx)
+    {
+        SelectSlot(0);
+    }
+
+    private void HandleSelectSlot2(InputAction.CallbackContext ctx)
+    {
+        SelectSlot(1);
+    }
+    private void HandleSelectSlot3(InputAction.CallbackContext ctx)
+    {
+        SelectSlot(2);
+    }
+    private void HandleSelectSlot4(InputAction.CallbackContext ctx)
+    {
+        SelectSlot(3);
+    }
+    private void HandleSelectSlot5(InputAction.CallbackContext ctx)
+    {
+        SelectSlot(4);
+    }
+    private void HandleSelectSlot6(InputAction.CallbackContext ctx)
+    {
+        SelectSlot(5);
+    }
+    private void HandleSelectSlot7(InputAction.CallbackContext ctx)
+    {
+        SelectSlot(6);
+    }
+    private void HandleSelectSlot8(InputAction.CallbackContext ctx)
+    {
+        SelectSlot(7);
+    }
+    private void HandleSelectSlot9(InputAction.CallbackContext ctx)
+    {
+        SelectSlot(8);
+    }
+
+    Task IGameSystem.Initialize()
+    {
+        Initialize();
+
+        return Task.CompletedTask;
+    }
+
+    public Task InitializeWorld()
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task StartGame()
+    {
+        return Task.CompletedTask;
+    }
+
+    #endregion
+}

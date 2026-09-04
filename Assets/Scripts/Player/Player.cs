@@ -104,4 +104,19 @@ public class Player : MonoBehaviour, IWorldInitializable
         playerInteraction?.LockInteraction(locked);
         heldController?.LockInteraction(locked);
     }
+
+    public void PickUpItem(Holdable holdable)
+    {
+        heldController.PickUpItem(holdable);
+    }
+
+    public void EquipItem(Holdable holdable)
+    {
+        heldController.EquipItem(holdable);
+    }
+
+    public void UnequipItem(bool drop)
+    {
+        heldController.DropItem(drop);
+    }
 }

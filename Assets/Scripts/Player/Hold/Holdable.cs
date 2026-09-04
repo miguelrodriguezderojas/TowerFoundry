@@ -6,6 +6,9 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Rigidbody))]
 public abstract class Holdable : MonoBehaviour
 {
+    [SerializeField]
+    private Sprite itemIcon;
+
     protected Rigidbody rb;
 
     public Transform holdOffset;
@@ -34,9 +37,13 @@ public abstract class Holdable : MonoBehaviour
 
     public virtual void PickUpItem(Player player)
     {
+        bool picked = PlayerInventory.Instance.TryPickUpItem(this);
+        if (!picked)
+            return;
+
         rb.isKinematic = true;
         rb.useGravity = false;
-        player.HeldController.PickUpItem(this);
+        //player.HeldController.PickUpItem(this);
         ResetTransform();
 
         SetMeshLayer(holdableMask);
@@ -103,5 +110,10 @@ public abstract class Holdable : MonoBehaviour
         {
             go.layer = layerIndex;
         }
+    }
+
+    public Sprite GetItemSprite()
+    {
+        return itemIcon;
     }
 }

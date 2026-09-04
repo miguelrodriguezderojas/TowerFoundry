@@ -98,7 +98,7 @@ public class WorldModule : Holdable, IInteractable
 
     private void Unequip(Player player)
     {
-        player.HeldController.UnequipItem(false);
+        player.HeldController.DropItem(false);
         gameObject.SetActive(false);
         UnbindEvents();
     }
