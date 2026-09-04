@@ -43,7 +43,6 @@ public abstract class Holdable : MonoBehaviour
 
         rb.isKinematic = true;
         rb.useGravity = false;
-        //player.HeldController.PickUpItem(this);
         ResetTransform();
 
         SetMeshLayer(holdableMask);

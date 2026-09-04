@@ -76,9 +76,9 @@ public class PlayerHeldController
 
         holdable.transform.SetParent(holdParent);
 
-        holdParent.localPosition = holdable.holdOffset.localPosition;
-        holdParent.localRotation = holdable.holdOffset.localRotation;
-        holdParent.localScale = holdable.holdOffset.localScale;
+        //holdParent.localPosition = holdable.holdOffset.localPosition;
+        //holdParent.localRotation = holdable.holdOffset.localRotation;
+        //holdParent.localScale = holdable.holdOffset.localScale;
 
         //holdable.isHeld = true;
     }
@@ -101,16 +101,20 @@ public class PlayerHeldController
     {
         if(currentHeldItem != null)
         {
-            holdable.isHeld = false;    
-            holdable.gameObject.SetActive(false);
+            currentHeldItem.isHeld = false;
+            currentHeldItem.gameObject.SetActive(false);
         }
 
         currentHeldItem = holdable;
 
         if(currentHeldItem != null)
         {
-            holdable.isHeld = true;
-            holdable.gameObject.SetActive(true);
+            currentHeldItem.isHeld = true;
+            currentHeldItem.gameObject.SetActive(true);
+
+            holdParent.localPosition = currentHeldItem.holdOffset.localPosition;
+            holdParent.localRotation = currentHeldItem.holdOffset.localRotation;
+            holdParent.localScale = currentHeldItem.holdOffset.localScale;
         }
     }
 

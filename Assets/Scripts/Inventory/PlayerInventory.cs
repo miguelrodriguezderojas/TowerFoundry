@@ -18,6 +18,8 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
 
     public event Action<int> OnDroppedItem;
 
+    public event Action<int> OnSlotSelected;
+
     private void Awake()
     {
         Instance = this;
@@ -61,7 +63,7 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
 
         Player.Instance.PickUpItem(item);
 
-        EquipCurrentSlot();
+        SelectSlot(index);
     }
 
     public void DropItem(int index)
@@ -139,6 +141,8 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
         currentSlotIndex = index;
 
         EquipCurrentSlot();
+
+        OnSlotSelected?.Invoke(currentSlotIndex);
     }
 
     private void HandleSelectSlot1(InputAction.CallbackContext ctx)
@@ -193,6 +197,8 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
 
     public Task StartGame()
     {
+        SelectSlot(0);
+
         return Task.CompletedTask;
     }
 
