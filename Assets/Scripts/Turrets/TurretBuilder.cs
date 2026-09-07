@@ -31,7 +31,7 @@ public class TurretBuilder
 
     public bool AcceptsModuleSlot(ModuleSlot moduleSlot)
     {
-        return turretAnchorages.Where(x => x.fittingModule == moduleSlot && !x.occupied).Any();
+        return turretAnchorages.Where(x => x.fittingModule == moduleSlot && !x.Occupied).Any();
     }
 
     public bool AcceptsModuleWeight(int weight)
@@ -46,23 +46,43 @@ public class TurretBuilder
 
     public Anchorage GetAnchorageForModuleSlot(ModuleSlot slot)
     {
-        return turretAnchorages.Where(x => x.fittingModule == slot && !x.occupied).FirstOrDefault();
+        return turretAnchorages.Where(x => x.fittingModule == slot && !x.Occupied).FirstOrDefault();
     }
 
     public void PlaceModule(BuiltModule builtModule)
     {
         Anchorage anchorage = GetAnchorageForModuleSlot(builtModule.GetModuleType());
 
+        if (anchorage == null)
+            return;
+
+        BuiltModule parentModule = GetParentModule(anchorage);
+
         builtModule.gameObject.SetActive(true);
         builtModule.transform.parent = anchorage.transform;
         builtModule.ResetTransform();
         builtModule.PlaySpawnParticles();
 
+        builtModule.SetParentModule(parentModule);
+
+        if (parentModule != null)
+        {
+            parentModule.AddChildModule(builtModule);
+        }
+
         builtModules.Add(builtModule);
 
         turretAnchorages.AddRange(builtModule.GetAnchorages());
 
-        anchorage.occupied = true;
+        anchorage.installedModule = builtModule;
+    }
+
+    private BuiltModule GetParentModule(Anchorage anchorage)
+    {
+        if (anchorage.transform == turret.foundationAnchorage.transform)
+            return null;
+
+        return anchorage.GetComponentInParent<BuiltModule>();
     }
 
     public PreviewData GetPreviewData(ModuleDefinition moduleDefinition)
@@ -113,5 +133,58 @@ public class TurretBuilder
         {
             module.RepairModule();
         }
+    }
+
+    public void RemoveModule(BuiltModule module)
+    {
+        List<BuiltModule> modulesToRemove = new List<BuiltModule>();
+
+        AddModuleAndChildren(module, modulesToRemove);
+
+        modulesToRemove.Reverse();
+
+        foreach (BuiltModule moduleToRemove in modulesToRemove)
+        {
+            RemoveSingleModule(moduleToRemove);
+        }
+    }
+
+    private void AddModuleAndChildren(BuiltModule module, List<BuiltModule> result)
+    {
+        result.Add(module);
+
+        foreach (BuiltModule child in module.GetChildModules())
+        {
+            AddModuleAndChildren(child, result);
+        }
+    }
+
+    private void RemoveSingleModule(BuiltModule module)
+    {
+        BuiltModule parent = module.GetParentModule();
+
+        if (parent != null)
+        {
+            parent.RemoveChildModule(module);
+        }
+
+        builtModules.Remove(module);
+
+        foreach (Anchorage anchorage in module.GetAnchorages())
+        {
+            turretAnchorages.Remove(anchorage);
+        }
+
+        Anchorage parentAnchorage = module.transform.parent?.GetComponent<Anchorage>();
+
+        if (parentAnchorage != null)
+        {
+            parentAnchorage.installedModule = null;
+        }
+
+        module.SetParentModule(null);
+
+        //Destroy(module.gameObject);
+        //WIP
     }
 }

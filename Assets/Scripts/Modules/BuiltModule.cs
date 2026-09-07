@@ -5,6 +5,10 @@ using UnityEngine.Rendering;
 
 public abstract class BuiltModule : MonoBehaviour
 {
+    private BuiltModule parentModule;
+
+    private List<BuiltModule> childModules = new List<BuiltModule>();
+
     [SerializeField]
     private List<Anchorage> anchorages = new List<Anchorage>();
 
@@ -22,6 +26,31 @@ public abstract class BuiltModule : MonoBehaviour
     private void Awake()
     {
         moduleWear = 100f;
+    }
+
+    public BuiltModule GetParentModule()
+    {
+        return parentModule;
+    }
+
+    public void SetParentModule(BuiltModule parentModule)
+    {
+        this.parentModule = parentModule;
+    }
+
+    public List<BuiltModule> GetChildModules()
+    {
+        return childModules;
+    }
+
+    public void AddChildModule(BuiltModule module)
+    {
+        childModules.Add(module);
+    }
+
+    public void RemoveChildModule(BuiltModule module)
+    {
+        childModules.Remove(module);
     }
 
     public ModuleSlot GetModuleType()
