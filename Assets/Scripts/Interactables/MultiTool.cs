@@ -55,12 +55,12 @@ public class MultiTool : Holdable, IInteractable
     [SerializeField]
     private LayerMask aimLayer;
 
-    private void OnEnable()
+    public override void BindEvents()
     {
         collector.OnScrewCollected += HandleGearCollected;
     }
 
-    private void OnDisable()
+    public override void UnbindEvents()
     {
         collector.OnScrewCollected -= HandleGearCollected;
     }
@@ -89,13 +89,6 @@ public class MultiTool : Holdable, IInteractable
             return;
 
         PickUpItem(player);
-        transfer.BindEvents();
-    }
-
-    public override void DropItem(Player player, Transform dropOrigin)
-    {
-        base.DropItem(player, dropOrigin);
-        transfer.UnbindEvents();
     }
 
     public override void UseItem(Player player)
@@ -155,12 +148,7 @@ public class MultiTool : Holdable, IInteractable
 
         Vector3 targetPoint;
 
-        if (Physics.Raycast(
-            rayOrigin,
-            rayDirection,
-            out RaycastHit hit,
-            aimDistance,
-            aimLayer))
+        if (Physics.Raycast(rayOrigin, rayDirection, out RaycastHit hit, aimDistance, aimLayer))
         {
             targetPoint = hit.point;
         }

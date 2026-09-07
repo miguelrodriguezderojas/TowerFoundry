@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -75,6 +76,17 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
         Player.Instance.UnequipItem(true);
     }
 
+    public void DropItem(Holdable item)
+    {
+        if (item == null)
+            return;
+
+        if (!ContainsItem(item))
+            return;
+
+        DropItem(GetIndexOfItem(item));
+    }
+
     private bool IsSlotEmpty(int index)
     {
         return inventorySlots[index].IsEmpty();
@@ -112,6 +124,16 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
     private Holdable GetItemAtSlot(int index)
     {
         return inventorySlots[index].GetSlotItem();
+    }
+
+    private int GetIndexOfItem(Holdable item)
+    {
+        return inventorySlots.FirstOrDefault(x => x.ContainsItem(item)).GetSlotIndex();
+    }
+
+    private bool ContainsItem(Holdable item)
+    {
+        return inventorySlots.Any(x => x.ContainsItem(item));
     }
 
     #region Inputs

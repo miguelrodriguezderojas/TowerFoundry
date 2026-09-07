@@ -111,8 +111,34 @@ public abstract class Holdable : MonoBehaviour
         }
     }
 
-    public Sprite GetItemSprite()
+    public virtual Sprite GetItemSprite()
     {
         return itemIcon;
+    }
+
+    public virtual void UnequipItem()
+    {
+        isHeld = false;
+        gameObject.SetActive(false);
+
+        UnbindEvents();
+    }
+
+    public virtual void EquipItem()
+    {
+        isHeld = true;
+        gameObject.SetActive(true);
+
+        BindEvents();
+    }
+
+    public virtual void BindEvents()
+    {
+
+    }
+
+    public virtual void UnbindEvents()
+    {
+
     }
 }

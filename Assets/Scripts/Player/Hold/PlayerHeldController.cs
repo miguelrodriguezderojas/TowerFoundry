@@ -64,23 +64,7 @@ public class PlayerHeldController
 
     public void PickUpItem(Holdable holdable)
     {
-        //if (!canInteract)
-        //    return;
-
-        //if (currentHeldItem != null)
-        //{
-        //    UnequipItem(true);
-        //}
-
-        //currentHeldItem = holdable;
-
         holdable.transform.SetParent(holdParent);
-
-        //holdParent.localPosition = holdable.holdOffset.localPosition;
-        //holdParent.localRotation = holdable.holdOffset.localRotation;
-        //holdParent.localScale = holdable.holdOffset.localScale;
-
-        //holdable.isHeld = true;
     }
 
     public void DropItem(bool drop)
@@ -93,6 +77,8 @@ public class PlayerHeldController
         {
             currentHeldItem.DropItem(player, dropOrigin);
         }
+
+        currentHeldItem.UnbindEvents();
         currentHeldItem.isHeld = false;
         currentHeldItem = null;
     }
@@ -101,25 +87,28 @@ public class PlayerHeldController
     {
         if(currentHeldItem != null)
         {
-            currentHeldItem.isHeld = false;
-            currentHeldItem.gameObject.SetActive(false);
+            currentHeldItem.UnequipItem();
         }
 
         currentHeldItem = holdable;
 
         if(currentHeldItem != null)
         {
-            currentHeldItem.isHeld = true;
-            currentHeldItem.gameObject.SetActive(true);
+            currentHeldItem.EquipItem();
 
-            holdParent.localPosition = currentHeldItem.holdOffset.localPosition;
-            holdParent.localRotation = currentHeldItem.holdOffset.localRotation;
-            holdParent.localScale = currentHeldItem.holdOffset.localScale;
+            AdjustHoldParent(currentHeldItem);
         }
     }
 
     public void LockInteraction(bool locked)
     {
         canInteract = !locked;
+    }
+
+    private void AdjustHoldParent(Holdable holdable)
+    {
+        holdParent.localPosition = holdable.holdOffset.localPosition;
+        holdParent.localRotation = holdable.holdOffset.localRotation;
+        holdParent.localScale = holdable.holdOffset.localScale;
     }
 }

@@ -30,4 +30,14 @@ public class InventorySlot
     {
         return slotItem == null;
     }
+
+    public bool ContainsItem(Holdable item)
+    {
+        return item == slotItem;
+    }
+
+    public int GetSlotIndex()
+    {
+        return slotIndex;
+    }
 }

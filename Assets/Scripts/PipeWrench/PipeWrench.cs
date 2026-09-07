@@ -12,7 +12,6 @@ public class PipeWrench : Holdable, IInteractable
             return;
 
         PickUpItem(player);
-        BindEvents();
     }
 
     public override void UseItem(Player player)
@@ -23,18 +22,12 @@ public class PipeWrench : Holdable, IInteractable
         currentTurret.TryRepairTurret();
     }
 
-    public override void DropItem(Player player, Transform dropOrigin)
-    {
-        base.DropItem(player, dropOrigin);
-        UnbindEvents();
-    }
-
-    private void BindEvents()
+    public override void BindEvents()
     {
         TurretFinder.Instance.OnCurrentTurretChanged += HandleCurrentTurret;
     }
 
-    private void UnbindEvents()
+    public override void UnbindEvents()
     {
         TurretFinder.Instance.OnCurrentTurretChanged -= HandleCurrentTurret;
     }

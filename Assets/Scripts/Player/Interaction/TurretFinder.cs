@@ -62,4 +62,9 @@ public class TurretFinder : MonoBehaviour, IWorldInitializable
 
         OnTurretSelected?.Invoke(currentTurret);
     } 
+
+    public Turret GetPointedTurret()
+    {
+        return currentTurret;
+    }
 }
