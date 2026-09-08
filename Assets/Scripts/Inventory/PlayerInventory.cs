@@ -67,6 +67,25 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
         SelectSlot(index);
     }
 
+    // Store recovered items without changing the player's selected item.
+    public bool TryStoreItem(Holdable item)
+    {
+        if (item == null || Player.Instance == null || ContainsItem(item))
+            return false;
+
+        int index = inventorySlots.FindIndex(slot => slot.IsEmpty());
+        if (index < 0)
+            return false;
+
+        inventorySlots[index].SetSlotItem(item);
+        item.StoreInInventory(Player.Instance);
+        OnPickedUpItem?.Invoke(item, index);
+        // An empty selected slot must stay in sync with the held-item controller.
+        if (index == currentSlotIndex)
+            SelectSlot(index);
+        return true;
+    }
+
     public void DropItem(int index)
     {
         inventorySlots[index].DropItem();
@@ -87,13 +106,23 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
         DropItem(GetIndexOfItem(item));
     }
 
+    public bool RemoveForMount(WorldModule item)
+    {
+        if (item == null || !ContainsItem(item) || !item.isHeld) return false;
+        int index = GetIndexOfItem(item);
+        Player.Instance.UnequipItem(false);
+        inventorySlots[index].DropItem();
+        OnDroppedItem?.Invoke(index);
+        return true;
+    }
+
     private bool IsSlotEmpty(int index)
     {
         return inventorySlots[index].IsEmpty();
     }
 
     private bool IsInventoryFull()
-    {        
+    {
         for(int i = 0; i < inventorySize; i++)
         {
             if(inventorySlots[i].IsEmpty())

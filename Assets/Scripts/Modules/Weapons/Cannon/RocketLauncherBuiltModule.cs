@@ -57,6 +57,12 @@ public class RocketLauncherBuiltModule : WeaponBuiltModule
         firingRoutine = null;
     }
 
+    public override void DetachFromTurret()
+    {
+        base.DetachFromTurret();
+        firingRoutine = null;
+    }
+
     public override void Initialize(Turret turret)
     {
         return;

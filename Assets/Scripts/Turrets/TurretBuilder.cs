@@ -85,7 +85,7 @@ public class TurretBuilder
         return anchorage.GetComponentInParent<BuiltModule>();
     }
 
-    public PreviewData GetPreviewData(ModuleDefinition moduleDefinition)
+    public PreviewData GetPreviewData(BuiltModule module)
     {
         PreviewData previewData = new PreviewData
         {
@@ -93,9 +93,9 @@ public class TurretBuilder
             ValidWeight = false
         };
 
-        previewData.Anchorage = GetAnchorageForModuleSlot(moduleDefinition.slot);
+        previewData.Anchorage = GetAnchorageForModuleSlot(module.GetModuleType());
 
-        previewData.ValidWeight = AcceptsModuleWeight(moduleDefinition.builtPrefab.GetModuleWeight());
+        previewData.ValidWeight = AcceptsModuleWeight(module.GetModuleWeight());
 
         return previewData;
     }
@@ -184,7 +184,13 @@ public class TurretBuilder
 
         module.SetParentModule(null);
 
-        //Destroy(module.gameObject);
-        //WIP
+        turret.turretStats.RemoveModule(module);
+        module.DetachFromTurret();
+        module.transform.SetParent(null, true);
+        module.Instance.SetState(ModuleState.World);
+        module.gameObject.SetActive(true);
+
+        if (PlayerInventory.Instance != null)
+            PlayerInventory.Instance.TryStoreItem(module.GetComponent<WorldModule>());
     }
 }

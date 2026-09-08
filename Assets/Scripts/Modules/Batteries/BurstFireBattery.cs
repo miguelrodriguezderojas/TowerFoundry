@@ -22,6 +22,14 @@ public class BurstFireBattery : FireBattery
     private float nextShotTime;
     private float stateEndTime;
 
+    public override void Initialize(WeaponBuiltModule weapon)
+    {
+        base.Initialize(weapon);
+        state = State.Cooldown;
+        shotsRemaining = 0;
+        nextShotTime = stateEndTime = 0f;
+    }
+
     public override void Tick(bool targetAcquired, float precision, float maxDeviationAngle)
     {
         switch (state)
@@ -55,8 +63,8 @@ public class BurstFireBattery : FireBattery
 
             case State.WaitingLastInterval:
 
-                // Esperamos un intervalo completo después
-                // de la última orden enviada.
+                // Esperamos un intervalo completo despuÃ©s
+                // de la Ãºltima orden enviada.
                 if (Time.time < nextShotTime)
                     return;
 

@@ -10,9 +10,7 @@ public class ModuleDefinition : ScriptableObject
 
     public ModuleSlot slot;
 
-    public WorldModule worldPrefab;
-
-    public BuiltModule builtPrefab;
+    public WorldModule modulePrefab;
 
     public List<StatContribution> statsContributions;
 

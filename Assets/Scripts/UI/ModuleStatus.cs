@@ -16,8 +16,25 @@ public class ModuleStatus : MonoBehaviour
     [SerializeField]
     private ProgressBar wearBar;
 
+    private BuiltModule currentModule;
+
+    [SerializeField]
+    private Button dismantleButton;
+
+    private void Awake()
+    {
+        dismantleButton.onClick.AddListener(RemoveModule);
+    }
+
+    public void RemoveModule()
+    {
+        if (currentModule != null && currentModule.Instance.MountedTurret != null)
+            currentModule.Instance.MountedTurret.RemoveModule(currentModule);
+    }
+
     public void LoadStatus(BuiltModule builtModule)
     {
+        currentModule = builtModule;
         SetIconFromBuiltModule(builtModule);
         SetCurrentWear(builtModule);
     }

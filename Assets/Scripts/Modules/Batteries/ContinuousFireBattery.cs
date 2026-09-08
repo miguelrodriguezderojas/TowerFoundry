@@ -4,6 +4,12 @@ public class ContinuousFireBattery : FireBattery
 {
     private float nextShotTime;
 
+    public override void Initialize(WeaponBuiltModule weapon)
+    {
+        base.Initialize(weapon);
+        nextShotTime = 0f;
+    }
+
     public override void Tick(bool targetAcquired, float precision, float maxDeviationAngle)
     {
         if (!targetAcquired)
@@ -18,7 +24,7 @@ public class ContinuousFireBattery : FireBattery
         {
             return;
         }
-            
+
         if (!weapon.Fire(precision, maxDeviationAngle))
             return;
 

@@ -76,7 +76,7 @@ public class WorkBench : MonoBehaviour, IInteractable
     {
         storage.Remove(module.price);
 
-        WorldModule worldModule = Instantiate(module.worldPrefab, null);
+        WorldModule worldModule = Instantiate(module.modulePrefab, null);
         worldModule.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
 
         Player.Instance.CloseUI();

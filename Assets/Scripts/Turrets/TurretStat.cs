@@ -5,21 +5,21 @@ public class TurretStat
 {
     public TurretStatType statType;
 
-    private List<StatContribution> contributions = new();
+    private List<ModuleStatContribution> contributions = new();
 
-    private List<StatContribution> previewContributions = new();
+    private List<ModuleStatContribution> previewContributions = new();
 
     public TurretStat(TurretStatType statType)
     {
         this.statType = statType;
     }
 
-    public void AddContribution(StatContribution statContribution)
+    public void AddContribution(ModuleStatContribution statContribution)
     {
         contributions.Add(statContribution);
     }
 
-    public void AddPreviewContribution(StatContribution statContribution)
+    public void AddPreviewContribution(ModuleStatContribution statContribution)
     {
         previewContributions.Add(statContribution);
     }
@@ -29,7 +29,7 @@ public class TurretStat
         float flatValue = 0;
         float valueModifier = 0;
 
-        foreach (StatContribution contribution in contributions)
+        foreach (ModuleStatContribution contribution in contributions)
         {
             flatValue += contribution.GetCurrentFlatValue();
             valueModifier += contribution.GetCurrentValueModifier();
@@ -46,13 +46,13 @@ public class TurretStat
         float flatValue = 0;
         float valueModifier = 0;
 
-        foreach (StatContribution contribution in contributions)
+        foreach (ModuleStatContribution contribution in contributions)
         {
             flatValue += contribution.GetCurrentFlatValue();
             valueModifier += contribution.GetCurrentValueModifier();
         }
 
-        foreach (StatContribution contribution in previewContributions)
+        foreach (ModuleStatContribution contribution in previewContributions)
         {
             flatValue += contribution.GetCurrentFlatValue();
             valueModifier += contribution.GetCurrentValueModifier();
@@ -62,6 +62,12 @@ public class TurretStat
         result *= 1f + valueModifier;
 
         return Mathf.RoundToInt(result);
+    }
+
+    public void RemoveContributions(BuiltModule module)
+    {
+        contributions.RemoveAll(c => c.Source == module);
+        previewContributions.RemoveAll(c => c.Source == module);
     }
 
     public void ClearPreviewContributions()

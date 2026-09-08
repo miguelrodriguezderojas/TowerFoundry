@@ -2,12 +2,14 @@ using UnityEngine;
 
 public class WorldModule : Holdable, IInteractable
 {
-    public bool CanInteract => true;
+    public ModuleInstance Instance => GetComponent<ModuleInstance>();
+    public BuiltModule Built => GetComponent<BuiltModule>();
+    public bool CanInteract => Instance.State == ModuleState.World;
 
     private Turret currentPointedTurret;
 
-    [SerializeField]
-    private ModuleDefinition definition;
+    private ModuleDefinition definition => Instance.Definition;
+    private bool eventsBound;
 
     [SerializeField]
     private ItemPlacePreview preview;
@@ -20,25 +22,33 @@ public class WorldModule : Holdable, IInteractable
 
     public override void BindEvents()
     {
+        if (eventsBound) return;
+        // Recover a preview hidden by an external deactivation, now that activation has finished.
+        preview.DisablePreview();
+        eventsBound = true;
         TurretFinder.Instance.OnCurrentTurretChanged += HandleCurrentTurret;
         TryPlacePreview();
     }
 
     public override void UnbindEvents()
     {
-        TurretFinder.Instance.OnCurrentTurretChanged -= HandleCurrentTurret;
+        UnsubscribeEvents();
         TryDisablePreview();
     }
 
-    private void Update()
+    private void UnsubscribeEvents()
     {
-        if (!isHeld)
-            return;
+        if (!eventsBound) return;
+        eventsBound = false;
+        if (currentPointedTurret != null) currentPointedTurret.ClearPreviewModuleStats();
+        currentPointedTurret = null;
+        if (TurretFinder.Instance != null)
+            TurretFinder.Instance.OnCurrentTurretChanged -= HandleCurrentTurret;
     }
 
     public void Interact(Player player)
     {
-        if (isHeld)
+        if (!CanInteract)
             return;
 
         PickUpItem(player);
@@ -46,23 +56,16 @@ public class WorldModule : Holdable, IInteractable
 
     private void HandleCurrentTurret(Turret turret)
     {
-        if (turret == null)
-        {
-            if(currentPointedTurret != null)
-            {
-                currentPointedTurret.ClearPreviewModuleStats();
-                TryDisablePreview();
-            }    
-        }
-
+        if (currentPointedTurret != null) currentPointedTurret.ClearPreviewModuleStats();
+        TryDisablePreview();
         currentPointedTurret = turret;
 
         if (currentPointedTurret != null)
         {
             if (turret.AcceptsModuleSlot(definition.slot))
             {
-                currentPointedTurret.PreviewApplyModuleStats(definition.builtPrefab);
-            } 
+                currentPointedTurret.PreviewApplyModuleStats(Built);
+            }
             TryPlacePreview();
         }
     }
@@ -72,10 +75,7 @@ public class WorldModule : Holdable, IInteractable
         if (currentPointedTurret == null)
             return;
 
-        bool built = TryBuildComponent();
-
-        if (built)
-            UnequipItem();
+        TryBuildComponent();
     }
 
     private bool TryBuildComponent()
@@ -83,12 +83,11 @@ public class WorldModule : Holdable, IInteractable
         if (currentPointedTurret == null)
             return false;
 
-        bool built = currentPointedTurret.TryBuildModule(definition);
+        bool built = currentPointedTurret.TryBuildModule(this);
 
         if (built)
         {
             TryDisablePreview();
-            PlayerInventory.Instance.DropItem(this);
             return true;
         }
 
@@ -100,7 +99,7 @@ public class WorldModule : Holdable, IInteractable
         if (currentPointedTurret == null)
             return;
 
-        PreviewData previewData = currentPointedTurret.GetPreviewData(definition);
+        PreviewData previewData = currentPointedTurret.GetPreviewData(Built);
 
         if (previewData.Anchorage == null)
             return;
@@ -117,13 +116,13 @@ public class WorldModule : Holdable, IInteractable
 
     private void TryDisablePreview()
     {
-        if (preview.placed)
+        if (preview != null && preview.placed)
             preview.DisablePreview();
     }
 
     private void AdjustPreviewMesh()
     {
-        Transform builtMeshPosition = definition.builtPrefab.GetMeshParentTransform();
+        Transform builtMeshPosition = Built.GetMeshParentTransform();
 
         preview.SetMeshParentPosition(builtMeshPosition.localPosition);
     }
@@ -133,8 +132,36 @@ public class WorldModule : Holdable, IInteractable
         return definition.moduleIcon;
     }
 
+    public override void UnequipItem()
+    {
+        // Return the preview before changing visibility or deactivating the owner.
+        UnbindEvents();
+        Instance.SetState(ModuleState.Inventory);
+        base.UnequipItem();
+    }
+
+    public override void DropItem(Player player, Transform dropOrigin)
+    {
+        Instance.SetState(ModuleState.World);
+        base.DropItem(player, dropOrigin);
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribeEvents();
+        if (preview != null) preview.HidePreview();
+    }
+
+    private void OnDestroy()
+    {
+        // A preview detached when the owner was disabled must not outlive its module.
+        if (preview != null && !preview.transform.IsChildOf(transform))
+            Destroy(preview.gameObject);
+    }
+
     public override void EquipItem()
     {
+        Instance.SetState(ModuleState.Equipped);
         base.EquipItem();
         HandleCurrentTurret(TurretFinder.Instance.GetPointedTurret());
     }

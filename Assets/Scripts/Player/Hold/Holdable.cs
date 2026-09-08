@@ -61,6 +61,17 @@ public abstract class Holdable : MonoBehaviour
         SetMeshLayer(defaultMask);
     }
 
+    public void StoreInInventory(Player player)
+    {
+        player.PickUpItem(this);
+        rb = GetComponent<Rigidbody>();
+        rb.isKinematic = true;
+        rb.useGravity = false;
+        ResetTransform();
+        SetMeshLayer(holdableMask);
+        UnequipItem();
+    }
+
     public virtual void UseItem(Player player)
     {
 

@@ -57,8 +57,14 @@ public class ItemPlacePreview : MonoBehaviour
 
     public void DisablePreview()
     {
-        transform.parent = originalParent;
+        HidePreview();
+        if (transform.parent != originalParent)
+            transform.parent = originalParent;
+    }
 
+    // Safe during the owner's OnDisable: do not change the hierarchy here.
+    public void HidePreview()
+    {
         meshParent.SetActive(false);
 
         placed = false;

@@ -37,7 +37,7 @@ public class TurretWear
             totalWear += module.GetModuleWear();
         }
 
-        return totalWear / builtModules.Count;
+        return builtModules.Count == 0 ? 0f : totalWear / builtModules.Count;
     }
 
     public int GetFormattedCurrentWear()

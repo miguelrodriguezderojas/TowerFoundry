@@ -23,20 +23,16 @@ public class TurretStats
 
     public void AddContribution(StatContribution statContribution, BuiltModule module)
     {
-        statContribution.source = module;
-
         TurretStat turretStat = GetStatOfType(statContribution.statType);
 
-        turretStat.AddContribution(statContribution);
+        turretStat.AddContribution(new ModuleStatContribution(statContribution, module));
     }
 
     public void AddPreviewContribution(StatContribution statContribution, BuiltModule module)
     {
-        statContribution.source = module;
-
         TurretStat turretStat = GetStatOfType(statContribution.statType);
 
-        turretStat.AddPreviewContribution(statContribution);
+        turretStat.AddPreviewContribution(new ModuleStatContribution(statContribution, module));
     }
 
     public TurretStat GetStatOfType(TurretStatType statType)
@@ -44,6 +40,11 @@ public class TurretStats
         TurretStat turretStat = turretStats.FirstOrDefault(x => x.statType == statType);
 
         return turretStat;
+    }
+
+    public void RemoveModule(BuiltModule module)
+    {
+        foreach (var stat in turretStats) stat.RemoveContributions(module);
     }
 
     public void ResetPreviews()

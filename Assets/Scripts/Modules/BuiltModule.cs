@@ -13,20 +13,14 @@ public abstract class BuiltModule : MonoBehaviour
     private List<Anchorage> anchorages = new List<Anchorage>();
 
     [SerializeField]
-    private ModuleDefinition definition;
-
-    [SerializeField]
     private Transform meshParent;
 
     [SerializeField]
     private ParticleSystem spawnParticles;
 
-    private float moduleWear = 100f;
+    public ModuleInstance Instance => GetComponent<ModuleInstance>();
 
-    private void Awake()
-    {
-        moduleWear = 100f;
-    }
+    public virtual void DetachFromTurret() { }
 
     public BuiltModule GetParentModule()
     {
@@ -55,7 +49,7 @@ public abstract class BuiltModule : MonoBehaviour
 
     public ModuleSlot GetModuleType()
     {
-        return definition.slot;
+        return GetModuleDefinition().slot;
     }
 
     public void ResetTransform()
@@ -79,17 +73,17 @@ public abstract class BuiltModule : MonoBehaviour
 
     public ModuleDefinition GetModuleDefinition()
     {
-        return definition;
+        return Instance.Definition;
     }
 
     public int GetModuleWeight()
     {
         int weight = 0;
 
-        StatContribution weightStat = definition.statsContributions.FirstOrDefault(x => x.statType == TurretStatType.Weight);
+        StatContribution weightStat = GetModuleDefinition().statsContributions.FirstOrDefault(x => x.statType == TurretStatType.Weight);
 
         if (weightStat != null)
-            weightStat.GetCurrentFlatValue();
+            weight = weightStat.GetCurrentFlatValue(this);
 
         return weight;
     }
@@ -98,40 +92,40 @@ public abstract class BuiltModule : MonoBehaviour
     {
         int powerConsumption = 0;
 
-        StatContribution powerStat = definition.statsContributions.FirstOrDefault(x => x.statType == TurretStatType.PowerConsumption);
+        StatContribution powerStat = GetModuleDefinition().statsContributions.FirstOrDefault(x => x.statType == TurretStatType.PowerConsumption);
 
         if (powerStat != null)
-            powerStat.GetCurrentFlatValue();
+            powerConsumption = powerStat.GetCurrentFlatValue(this);
 
         return powerConsumption;
     }
 
     public void PlaySpawnParticles()
     {
-        spawnParticles.Play();
+        if (spawnParticles != null) spawnParticles.Play();
     }
 
     public float GetModuleWear()
     {
-        return moduleWear;
+        return Instance.CurrentWear;
     }
 
     public void SetModuleWear(float wear)
     {
-        moduleWear = wear;
+        Instance.SetWear(wear);
     }
 
     public float GetModuleRepairCost()
     {
-        float repairedWear = 100f - moduleWear;
+        float repairedWear = 100f - GetModuleWear();
 
-        float repairCost = repairedWear * definition.wearRepairCostPerUnit;
+        float repairCost = repairedWear * GetModuleDefinition().wearRepairCostPerUnit;
 
         return repairCost;
     }
 
     public void RepairModule()
     {
-        moduleWear = 100f;
+        Instance.SetWear(100f);
     }
 }

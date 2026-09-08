@@ -35,7 +35,7 @@ public class TurretCombat
 
     public void Tick()
     {
-        if (!combatActive)
+        if (!combatActive || weaponBuiltModule == null || fireBattery == null)
             return;
 
         Enemy target = targetFinder.AcquireNewTarget(turret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentValue(), turret.turretStats.GetStatOfType(TurretStatType.RotationAngle).GetCurrentValue());
@@ -85,6 +85,22 @@ public class TurretCombat
 
     }
 
+    public void ResetModules()
+    {
+        combatActive = false;
+        if (weaponBuiltModule != null)
+        {
+            turret.UnregisterWeapon(weaponBuiltModule);
+            weaponBuiltModule.DetachFromTurret();
+        }
+        if (fireBattery != null) fireBattery.Initialize(null);
+        weaponBuiltModule = null;
+        fireBattery = null;
+        turretAimer.ClearAimPoint();
+        turretAimer.SetAimOrigin(null);
+        turretAimer.SetRotators(new List<TurretRotator>());
+    }
+
     public void OnDrawGizmos()
     {
         if (turret == null)
@@ -103,7 +119,7 @@ public class TurretCombat
         Gizmos.color = Color.green;
         Gizmos.DrawLine(origin, origin + forward * turret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentValue());
 
-        // Límites izquierdo y derecho
+        // LÃ­mites izquierdo y derecho
         Vector3 leftLimit = Quaternion.AngleAxis(-halfAngle, Vector3.up) * forward;
         Vector3 rightLimit = Quaternion.AngleAxis(halfAngle, Vector3.up) * forward;
 

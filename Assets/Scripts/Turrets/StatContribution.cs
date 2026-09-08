@@ -12,10 +12,7 @@ public class StatContribution : ScriptableObject
 
     public WearEffect wearEffect;
 
-    [HideInInspector]
-    public BuiltModule source;
-
-    public float GetWearMultiplier()
+    public float GetWearMultiplier(BuiltModule source)
     {
         if (wearEffect == WearEffect.None)
             return 1f;
@@ -23,14 +20,14 @@ public class StatContribution : ScriptableObject
         return source.GetModuleWear() / 100f;
     }
 
-    public int GetCurrentFlatValue()
+    public int GetCurrentFlatValue(BuiltModule source)
     {
-        return Mathf.RoundToInt(flatValue * GetWearMultiplier());
+        return Mathf.RoundToInt(flatValue * GetWearMultiplier(source));
     }
 
-    public float GetCurrentValueModifier()
+    public float GetCurrentValueModifier(BuiltModule source)
     {
-        return valueMultiplier * GetWearMultiplier();
+        return valueMultiplier * GetWearMultiplier(source);
     }
 }
 

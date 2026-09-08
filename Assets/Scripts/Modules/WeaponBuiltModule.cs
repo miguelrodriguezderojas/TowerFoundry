@@ -49,6 +49,11 @@ public abstract class WeaponBuiltModule : BuiltModule
 
     protected virtual void Start()
     {
+    }
+
+    private void EnsurePools()
+    {
+        if (projectilePool != null) return;
         projectilePool = GetComponent<ProjectilePool>();
 
         projectilePool.CreatePool(this);
@@ -61,13 +66,21 @@ public abstract class WeaponBuiltModule : BuiltModule
         }
     }
 
+    public override void DetachFromTurret()
+    {
+        SetAttackingTarget(false);
+        StopAllCoroutines();
+        SetCadenceMultiplier(1f);
+    }
+
     public abstract void Initialize(Turret turret);
 
     public bool Fire(float precision, float maxDeviationAngle)
     {
-        if (IsBusy)
+        if (Instance.State != ModuleState.Mounted || IsBusy)
             return false;
 
+        EnsurePools();
         OnWeaponFire?.Invoke();
 
         return Shoot(precision, maxDeviationAngle);
