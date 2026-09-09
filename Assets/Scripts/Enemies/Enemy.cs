@@ -23,7 +23,7 @@ public class Enemy : MonoBehaviour
     }
 
     [SerializeField]
-    private GearSpawner screwsSpawner;
+    private GearSpawner gearSpawner;
 
     [HideInInspector]
     public EnemyDefinition definition;
@@ -122,7 +122,7 @@ public class Enemy : MonoBehaviour
     private void Die()
     {
         EnemyManager.Instance.Unregister(this);
-        screwsSpawner.Spawn(transform.position, definition.gearsReward);
+        gearSpawner.Spawn(transform.position, definition.gearsReward);
         GameObject deathParticles = Instantiate(deathParticlesPrefab, deathParticlesOrigin.position, deathParticlesOrigin.rotation);
         deathParticles.transform.localScale = deathParticlesOrigin.localScale;
         gameObject.SetActive(false);
