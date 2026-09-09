@@ -302,6 +302,7 @@ MonoBehaviour:
     m_Bits: 1
   meshParent: {fileID: 8666997722151403716}
   isHeld: 0
+  interactionCollider: {fileID: 7735543526493224225}
   preview: {fileID: 3771508292568508518}
 --- !u!114 &4996354904515920183
 MonoBehaviour:
@@ -352,11 +353,11 @@ MonoBehaviour:
   - {fileID: 5362031058345795570}
   aimOrigin: {fileID: 5362031058345795570}
   projectileDefinition: {fileID: 11400000, guid: 5415bff7a4ad81b47b7935ba3db0ad3d, type: 2}
+  projectilesPerShot: 1
+  aimFloor: 0
   targetLayers:
     serializedVersion: 2
     m_Bits: 256
-  projectilesPerShot: 1
-  aimFloor: 0
   muzzleFlashVFX: {fileID: 3761891778676702329, guid: cbf4cfa126557d14987fe44ab2df0b68, type: 3}
 --- !u!114 &900000000000000001
 MonoBehaviour:

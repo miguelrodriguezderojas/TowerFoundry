@@ -27,6 +27,9 @@ public abstract class Holdable : MonoBehaviour
     [HideInInspector]
     public bool isHeld = false;
 
+    [SerializeField]
+    private Collider interactionCollider;
+
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -46,6 +49,11 @@ public abstract class Holdable : MonoBehaviour
         ResetTransform();
 
         SetMeshLayer(holdableMask);
+
+        if(interactionCollider != null)
+        {
+            interactionCollider.enabled = false;
+        }
     }
 
     public virtual void DropItem(Player player, Transform dropOrigin)
@@ -59,6 +67,11 @@ public abstract class Holdable : MonoBehaviour
         rb.AddForce(dropOrigin.forward * 3f, ForceMode.Impulse);
 
         SetMeshLayer(defaultMask);
+
+        if (interactionCollider != null)
+        {
+            interactionCollider.enabled = true;
+        }
     }
 
     public void StoreInInventory(Player player)

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PistolHandWeapon : HandWeapon
+public class BallisticHandWeapon : HandWeapon
 {
     protected override bool Shoot(Player player) => FireProjectile(muzzle.position, muzzle.forward);
 }
