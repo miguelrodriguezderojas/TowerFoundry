@@ -98,6 +98,13 @@ public class Turret : MonoBehaviour
         transform.Rotate(0f, angle, 0f, Space.Self);
     }
 
+    public TurretAttackCoverage GetAttackCoverage()
+    {
+        return new TurretAttackCoverage(transform,
+            turretStats.GetStatOfType(TurretStatType.Range).GetCurrentValue(),
+            turretStats.GetStatOfType(TurretStatType.RotationAngle).GetCurrentValue());
+    }
+
     public bool TryBuildModule(WorldModule module)
     {
         if (module == null || module.Instance.State != ModuleState.Equipped) return false;
