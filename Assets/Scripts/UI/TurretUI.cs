@@ -46,8 +46,13 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     private Turret currentTurret;
 
+    private TurretRangeVisualizer rangeVisualizer;
+    private bool interactionOpen;
+
     public Task InitializeWorld()
     {
+        rangeVisualizer = GetComponent<TurretRangeVisualizer>();
+        if (rangeVisualizer == null) rangeVisualizer = gameObject.AddComponent<TurretRangeVisualizer>();
         TurretFinder.Instance.OnCurrentTurretChanged += HandleCurrentTurret;
         TurretFinder.Instance.OnTurretSelected += SelectTurret;
 
@@ -61,13 +66,12 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     private void HandleCurrentTurret(Turret turret)
     {
-        if (turret == null && currentTurret != null)
-        {
-            DisableUI();
-            currentTurret.OnTurretUpdated -= LoadUIData;
-        }
+        if (interactionOpen) return;
+        if (currentTurret != null) currentTurret.OnTurretUpdated -= LoadUIData;
             
         currentTurret = turret;
+        rangeVisualizer.Show(turret);
+        if (currentTurret == null) DisableUI();
 
         if (currentTurret != null)
         {
@@ -227,11 +231,15 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     private void SelectTurret(Turret turret)
     {
+        if (interactionOpen) return;
+        HandleCurrentTurret(turret);
         Player.Instance.OpenUI(this);
     }
 
     public bool TryOpenUI()
     {
+        if (currentTurret == null) return false;
+        interactionOpen = true;
         EnableUI();
         LoadUIData();
 
@@ -240,7 +248,19 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     public void TryCloseUI()
     {
+        interactionOpen = false;
+        HandleCurrentTurret(TurretFinder.Instance != null ? TurretFinder.Instance.GetPointedTurret() : null);
+    }
 
+    private void OnDestroy()
+    {
+        if (TurretFinder.Instance != null)
+        {
+            TurretFinder.Instance.OnCurrentTurretChanged -= HandleCurrentTurret;
+            TurretFinder.Instance.OnTurretSelected -= SelectTurret;
+        }
+        if (currentTurret != null) currentTurret.OnTurretUpdated -= LoadUIData;
+        if (rangeVisualizer != null) rangeVisualizer.Show(null);
     }
 
     private void LoadModuleStatus()
