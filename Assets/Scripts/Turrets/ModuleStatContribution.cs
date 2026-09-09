@@ -10,6 +10,6 @@ public sealed class ModuleStatContribution
         Source = source;
     }
 
-    public int GetCurrentFlatValue() => definition.GetCurrentFlatValue(Source);
+    public float GetCurrentFlatValue() => definition.GetCurrentFlatAmount(Source);
     public float GetCurrentValueModifier() => definition.GetCurrentValueModifier(Source);
 }

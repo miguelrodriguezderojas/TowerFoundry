@@ -1,13 +1,18 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Tower Foundry/Hand Weapon Definition")]
 public class HandWeaponDefinition : ScriptableObject
 {
     public FireMode fireMode;
-
-    public float shotsPerMinute = 600f;
-
     public int magazineSize = 30;
-
     public HandWeapon prefab;
+    public ProjectileDefinition projectileDefinition;
+    public WeaponFireStats fireStats = new WeaponFireStats
+    {
+        shotsPerMinute = 600f, range = 100f, projectileSpeed = 50f, directDamage = 10f
+    };
+    public List<HitType> hitTypes = new();
+    public List<HitEffect> hitEffects = new();
+    public LayerMask targetLayers = 1 << 8;
 }

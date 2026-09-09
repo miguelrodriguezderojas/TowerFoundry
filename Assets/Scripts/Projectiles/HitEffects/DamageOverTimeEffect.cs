@@ -1,30 +1,22 @@
 using UnityEngine;
 
-[CreateAssetMenu(menuName = "Tower Foundry/Hit Effects/Damage Overt Time", fileName = "DoT")]
-public class DamageOverTimeEffect : HitEffect
+[CreateAssetMenu(menuName = "Tower Foundry/Hit Effects/Damage Over Time")]
+public sealed class DamageOverTimeEffect : HitEffect
 {
-    public float TotalDamage;
-
-    public float TotalTime;
-
-    public override void Apply(Enemy enemy, Vector3 position)
+    public override HitEffectType Type => HitEffectType.DoT;
+    public override void Apply(Enemy enemy, Vector3 position, WeaponFireStats stats)
     {
-        if(enemy == null) 
-            return;
-
-        DamageOverTime dot = new DamageOverTime
+        if (enemy == null || stats.dotDamage <= 0f || stats.dotDuration <= 0f) return;
+        enemy.TakeDamageOverTime(new DamageOverTime
         {
-            DamagePerSecond = TotalDamage / TotalTime,
-            RemainingTime = TotalTime
-        };
-
-        enemy.TakeDamageOverTime(dot);
+            DamagePerSecond = stats.dotDamage / stats.dotDuration,
+            RemainingTime = stats.dotDuration
+        });
     }
 }
 
 public struct DamageOverTime
 {
     public float DamagePerSecond;
-
     public float RemainingTime;
 }

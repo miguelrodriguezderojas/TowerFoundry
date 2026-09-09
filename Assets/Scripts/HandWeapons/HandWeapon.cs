@@ -15,9 +15,15 @@ public abstract class HandWeapon : Holdable, IInteractable
     protected bool triggerHeld;
     protected float nextShotTime;
 
-    protected ProjectilePool projectilePool;
+    private readonly ProjectileShooter shooter = new();
 
-    protected float ShotInterval => 60f / definition.shotsPerMinute;
+    protected bool FireProjectile(Vector3 position, Vector3 direction) =>
+        shooter.Fire(definition.projectileDefinition, definition.fireStats, definition.hitTypes,
+            definition.hitEffects, position, direction, definition.targetLayers, transform.root);
+
+    protected virtual void OnDestroy() => shooter.Dispose();
+
+    protected float ShotInterval => 60f / definition.fireStats.shotsPerMinute;
 
     protected override void Awake()
     {
@@ -70,19 +76,20 @@ public abstract class HandWeapon : Holdable, IInteractable
         if (Time.time < nextShotTime)
             return false;
 
-        if (currentAmmo <= 0)
+        if (currentAmmo <= 0 || !definition.fireStats.CanFire)
             return false;
+
+        if (!Shoot(player)) return false;
 
         nextShotTime = Time.time + ShotInterval;
 
         currentAmmo--;
 
-        Shoot(player);
 
         return true;
     }
 
-    protected abstract void Shoot(Player player);
+    protected abstract bool Shoot(Player player);
 
     private void StartBurst(Player player)
     {

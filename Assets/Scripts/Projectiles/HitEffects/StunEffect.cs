@@ -1,15 +1,11 @@
 using UnityEngine;
 
-[CreateAssetMenu(menuName = "Tower Foundry/Hit Effects/Stun", fileName = "Stun")]
-public class StunEffect : HitEffect
+[CreateAssetMenu(menuName = "Tower Foundry/Hit Effects/Stun")]
+public sealed class StunEffect : HitEffect
 {
-    public float duration;
-
-    public override void Apply(Enemy enemy, Vector3 position)
+    public override HitEffectType Type => HitEffectType.Stun;
+    public override void Apply(Enemy enemy, Vector3 position, WeaponFireStats stats)
     {
-        if (enemy == null)
-            return;
-
-        enemy.StopMovement(duration);
+        if (enemy != null) enemy.StopMovement(stats.stunDuration);
     }
 }

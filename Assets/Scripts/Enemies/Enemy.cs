@@ -12,6 +12,15 @@ public class Enemy : MonoBehaviour
     private float currentHealth = 100;
 
     public float CurrentHealth => currentHealth;
+    public bool IsAlive => currentHealth > 0f && gameObject.activeInHierarchy;
+    private readonly List<MovementSlow> slows = new();
+    private float stunnedUntil;
+
+    private struct MovementSlow
+    {
+        public float Amount;
+        public float ExpiresAt;
+    }
 
     [SerializeField]
     private GearSpawner screwsSpawner;
@@ -37,6 +46,9 @@ public class Enemy : MonoBehaviour
     {
         this.definition = definition;        
 
+        damageOverTimeEffects.Clear();
+        slows.Clear();
+        stunnedUntil = 0f;
         currentHealth = definition.maxHealth;
 
         this.spawnDirection = spawnDirection;
@@ -54,10 +66,12 @@ public class Enemy : MonoBehaviour
     private void Update()
     {
         UpdateDamageOverTime();
+        if (IsAlive) UpdateMovementEffects();
     }
 
     public void TakeDamage(float amount)
     {
+        if (!IsAlive || amount <= 0f) return;
         currentHealth -= amount;
 
         OnHpModified?.Invoke();
@@ -68,17 +82,41 @@ public class Enemy : MonoBehaviour
 
     public void StopMovement(float time)
     {
-
+        if (!IsAlive || time <= 0f) return;
+        stunnedUntil = Mathf.Max(stunnedUntil, Time.time + time);
+        UpdateMovementEffects();
     }
 
     public void SlowMovement(float amount, float time)
     {
+        if (!IsAlive || amount <= 0f || time <= 0f) return;
+        slows.Add(new MovementSlow { Amount = Mathf.Clamp01(amount), ExpiresAt = Time.time + time });
+        UpdateMovementEffects();
+    }
 
+    private void UpdateMovementEffects()
+    {
+        if (agent == null || definition == null) return;
+        float strongest = 0f;
+        for (int i = slows.Count - 1; i >= 0; i--)
+        {
+            if (slows[i].ExpiresAt <= Time.time) slows.RemoveAt(i);
+            else strongest = Mathf.Max(strongest, slows[i].Amount);
+        }
+        agent.speed = Time.time < stunnedUntil ? 0f : definition.moveSpeed * (1f - strongest);
+    }
+
+    private void OnDisable()
+    {
+        damageOverTimeEffects.Clear();
+        slows.Clear();
+        stunnedUntil = 0f;
     }
 
     public void TakeDamageOverTime(DamageOverTime dot)
     {
-        damageOverTimeEffects.Add(dot);
+        if (IsAlive && dot.DamagePerSecond > 0f && dot.RemainingTime > 0f)
+            damageOverTimeEffects.Add(dot);
     }
 
     private void Die()
@@ -109,13 +147,13 @@ public class Enemy : MonoBehaviour
 
         float time;
 
-        // El enemigo está parado
+        // El enemigo estï¿½ parado
         if (targetVelocity.sqrMagnitude < 0.001f)
         {
             return targetPosition;
         }
 
-        // Caso prácticamente lineal
+        // Caso prï¿½cticamente lineal
         if (Mathf.Abs(a) < 0.001f)
         {
             if (Mathf.Abs(b) < 0.001f)
@@ -168,12 +206,15 @@ public class Enemy : MonoBehaviour
         {
             DamageOverTime effect = damageOverTimeEffects[i];
 
-            TakeDamage(effect.DamagePerSecond * dt);
+            TakeDamage(effect.DamagePerSecond * Mathf.Min(dt, effect.RemainingTime));
+            if (!IsAlive) return;
 
             effect.RemainingTime -= dt;
 
             if (effect.RemainingTime <= 0f)
                 damageOverTimeEffects.RemoveAt(i);
+            else
+                damageOverTimeEffects[i] = effect;
         }
     }
 }

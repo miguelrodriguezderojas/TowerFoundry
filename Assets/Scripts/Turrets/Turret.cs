@@ -12,6 +12,7 @@ public class Turret : MonoBehaviour
     public TurretDefinition turretDefinition;
 
     public TurretStats turretStats;
+    public TurretCombatCapabilities CombatCapabilities { get; } = new();
 
     private TurretCombat turretCombat;
 
@@ -117,6 +118,7 @@ public class Turret : MonoBehaviour
             turretBuilder.PlaceModule(builtModule);
 
             ApplyModuleStats(builtModule);
+            CombatCapabilities.Rebuild(GetBuiltModules());
             builtModule.InitializeTurret(this);
             ClearPreviewModuleStats();
 
@@ -198,6 +200,7 @@ public class Turret : MonoBehaviour
         if (module == null || !GetBuiltModules().Contains(module)) return;
         turretCombat.ResetModules();
         turretBuilder.RemoveModule(module);
+        CombatCapabilities.Rebuild(GetBuiltModules());
         foreach (var remaining in GetBuiltModules()) remaining.InitializeTurret(this);
         ClearPreviewModuleStats();
         turretCombat.combatActive = IsTurretCompleted();

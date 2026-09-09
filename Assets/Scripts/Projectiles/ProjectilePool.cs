@@ -1,57 +1,63 @@
-using ProjectZima.PolygonModularTurretsPack;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ProjectilePool : MonoBehaviour
+public sealed class ProjectilePool : MonoBehaviour
 {
-    private Queue<Projectile> pool = new();
+    private readonly Queue<Projectile> available = new();
+    private readonly HashSet<Projectile> borrowed = new();
+    private bool retired;
+    public Projectile Prefab { get; private set; }
 
-    private GameObject projectilesParent;
-
-    public void CreatePool(WeaponBuiltModule weapon)
+    public static ProjectilePool Create(Projectile prefab, float shotsPerMinute, int projectilesPerShot, float lifetime)
     {
-        int size = CalculatePoolSize(weapon.projectileDefinition, weapon.shotsPerMinute * weapon.projectilesPerShot * weapon.GetMuzzlesCount());
-
-        projectilesParent = new GameObject($"{weapon.GetModuleDefinition().moduleName} Pool");
-        projectilesParent.transform.SetParent(PoolingManager.Instance.GetProjectilesPoolsParent());
-
-        for (int i = 0; i < size; i++)
-        {
-            Projectile instance = Instantiate(weapon.projectileDefinition.projectilePrefab).GetComponent<Projectile>();
-            instance.SetPool(this);
-
-            instance.gameObject.SetActive(false);
-            instance.transform.parent = projectilesParent.transform;
-
-            pool.Enqueue(instance);
-        }
+        var root = new GameObject($"{prefab.name} Pool");
+        if (PoolingManager.Instance != null)
+            root.transform.SetParent(PoolingManager.Instance.GetProjectilesPoolsParent());
+        var pool = root.AddComponent<ProjectilePool>();
+        pool.Prefab = prefab;
+        int size = Mathf.Clamp(Mathf.CeilToInt(shotsPerMinute / 60f * Mathf.Max(1, projectilesPerShot) * lifetime * 2f), 1, 256);
+        for (int i = 0; i < size; i++) pool.available.Enqueue(pool.CreateInstance());
+        return pool;
     }
 
-    private int CalculatePoolSize(ProjectileDefinition projectileDefinition, float shotsPerMinute)
+    private Projectile CreateInstance()
     {
-        float shotsPerSecond = shotsPerMinute / 60f;
-
-        int poolSize = Mathf.CeilToInt(shotsPerSecond * projectileDefinition.lifetime);
-
-        return poolSize * 2;
+        var staging = new GameObject("Projectile staging");
+        staging.SetActive(false);
+        staging.transform.SetParent(transform);
+        var projectile = Instantiate(Prefab, staging.transform);
+        projectile.gameObject.SetActive(false);
+        projectile.transform.SetParent(transform);
+        projectile.SetPool(this);
+        Destroy(staging);
+        return projectile;
     }
 
     public Projectile GetProjectile()
     {
-        if (pool.Count == 0)
-            return null;
-
-        Projectile projectile = pool.Dequeue();
-
-        projectile.gameObject.SetActive(true);
-
+        if (retired) throw new System.InvalidOperationException("Cannot borrow from a retired projectile pool.");
+        var projectile = available.Count > 0 ? available.Dequeue() : CreateInstance();
+        borrowed.Add(projectile);
         return projectile;
     }
 
     public void ReturnProjectile(Projectile projectile)
     {
-        projectile.gameObject.SetActive(false);
+        if (!borrowed.Remove(projectile)) return;
+        projectile.ResetForPool();
+        if (retired)
+        {
+            Destroy(projectile.gameObject);
+            if (borrowed.Count == 0) Destroy(gameObject);
+        }
+        else available.Enqueue(projectile);
+    }
 
-        pool.Enqueue(projectile);
+    // Retiring a source does not invalidate projectiles already in flight.
+    public void Retire()
+    {
+        retired = true;
+        while (available.Count > 0) Destroy(available.Dequeue().gameObject);
+        if (borrowed.Count == 0) Destroy(gameObject);
     }
 }

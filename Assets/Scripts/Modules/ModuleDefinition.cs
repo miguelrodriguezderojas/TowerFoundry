@@ -14,6 +14,10 @@ public class ModuleDefinition : ScriptableObject
 
     public List<StatContribution> statsContributions;
 
+    public List<HitType> hitTypes = new();
+
+    public List<HitEffect> hitEffects = new();
+
     public List<ModuleSlot> requiredModules;
 
     public List<ModuleSlot> parentModule;

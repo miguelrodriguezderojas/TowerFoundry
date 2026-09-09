@@ -12,7 +12,7 @@ public class MiniGunBuiltModule : MachineGunBuiltModule
         if (!attackingTarget)
             return;
 
-        float roundsPerMinute = shotsPerMinute;
+        float roundsPerMinute = ShotsPerMinute;
 
         float shotsPerSecond = roundsPerMinute / 60f;
         float rotationPerShot = 360f / BarrelCount;

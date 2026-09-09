@@ -24,7 +24,9 @@ public class TurretStat
         previewContributions.Add(statContribution);
     }
 
-    public int GetCurrentValue()
+    public int GetCurrentValue() => Mathf.RoundToInt(GetCurrentFloatValue());
+
+    public float GetCurrentFloatValue()
     {
         float flatValue = 0;
         float valueModifier = 0;
@@ -38,10 +40,12 @@ public class TurretStat
         float result = flatValue;
         result *= 1f + valueModifier;
 
-        return Mathf.RoundToInt(result);
+        return result;
     }
 
-    public int GetCurrentPreviewValue()
+    public int GetCurrentPreviewValue() => Mathf.RoundToInt(GetCurrentPreviewFloatValue());
+
+    public float GetCurrentPreviewFloatValue()
     {
         float flatValue = 0;
         float valueModifier = 0;
@@ -61,7 +65,7 @@ public class TurretStat
         float result = flatValue;
         result *= 1f + valueModifier;
 
-        return Mathf.RoundToInt(result);
+        return result;
     }
 
     public void RemoveContributions(BuiltModule module)

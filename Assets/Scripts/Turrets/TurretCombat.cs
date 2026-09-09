@@ -45,7 +45,7 @@ public class TurretCombat
 
         if (target != null)
         {
-            Vector3 aimPoint = target.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.projectileDefinition.speed, weaponBuiltModule.aimFloor);
+            Vector3 aimPoint = target.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.CurrentFireStats.projectileSpeed, weaponBuiltModule.aimFloor);
 
             turretAimer.SetAimPoint(aimPoint, turret.turretStats.GetStatOfType(TurretStatType.RotationSpeed).GetCurrentValue());
             turretAimer.Tick();

@@ -2,15 +2,5 @@ using UnityEngine;
 
 public class PistolHandWeapon : HandWeapon
 {
-    protected override void Shoot(Player player)
-    {
-        Projectile projectile = projectilePool.GetProjectile();
-
-        projectile.transform.SetPositionAndRotation(muzzle.position, Quaternion.LookRotation(muzzle.forward));
-
-        Projectile projectileComponent = projectile.GetComponent<Projectile>();
-
-        if (projectileComponent != null)
-            projectileComponent.Initialize(muzzle.forward);
-    }
+    protected override bool Shoot(Player player) => FireProjectile(muzzle.position, muzzle.forward);
 }

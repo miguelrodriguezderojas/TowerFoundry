@@ -1,69 +1,44 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[RequireComponent (typeof (ProjectilePool))]
 [RequireComponent(typeof(MuzzleFlashPool))]
 public abstract class WeaponBuiltModule : BuiltModule
 {
     [SerializeField] protected List<Transform> muzzleOrigins;
-
     [SerializeField] protected Transform aimOrigin;
-
-    [SerializeField] public ProjectileDefinition projectileDefinition;
-
-    [SerializeField] public float shotsPerMinute = 60f;
-
-    [SerializeField] public int projectilesPerShot = 1;
-
-    [SerializeField] public bool aimFloor = false;
-
-    protected ProjectilePool projectilePool;
-
-    protected MuzzleFlashPool muzzleFlashPool;
-
-    public virtual bool IsBusy => false;
-
-    protected bool attackingTarget = false;
-
-    [SerializeField]
+    public ProjectileDefinition projectileDefinition;
+    public int projectilesPerShot = 1;
+    public bool aimFloor;
+    public LayerMask targetLayers = 1 << 8;
     public PooledMuzzleFlash muzzleFlashVFX;
-
+    protected MuzzleFlashPool muzzleFlashPool;
+    private readonly ProjectileShooter shooter = new();
+    protected bool attackingTarget;
+    public virtual bool IsBusy => false;
     public event Action OnWeaponFire;
-
-    public float CurrentShotInterval
+    public float CadenceMultiplier { get; private set; } = 1f;
+    public float ShotsPerMinute => CurrentFireStats.shotsPerMinute;
+    public WeaponFireStats CurrentFireStats
     {
         get
         {
-            return (60f / shotsPerMinute) / CadenceMultiplier;
+            var turret = Instance.MountedTurret;
+            if (turret == null) return default;
+            var stats = TurretWeaponStats.Capture(turret.turretStats);
+            stats.shotsPerMinute *= CadenceMultiplier;
+            return stats;
         }
     }
-
-    public float CadenceMultiplier { get; private set; } = 1f;
-
-    public void SetCadenceMultiplier(float multiplier)
-    {
-        CadenceMultiplier = Mathf.Max(0.01f, multiplier);
-    }
-
-    protected virtual void Start()
-    {
-    }
+    public float CurrentShotInterval => ShotsPerMinute > 0f ? 60f / ShotsPerMinute : float.PositiveInfinity;
+    public void SetCadenceMultiplier(float multiplier) => CadenceMultiplier = Mathf.Max(0.01f, multiplier);
+    protected virtual void Start() { }
 
     private void EnsurePools()
     {
-        if (projectilePool != null) return;
-        projectilePool = GetComponent<ProjectilePool>();
-
-        projectilePool.CreatePool(this);
-
-        if(muzzleFlashVFX != null)
-        {
-            muzzleFlashPool = GetComponent<MuzzleFlashPool>();
-
-            muzzleFlashPool.CreatePool(this);
-        }
+        if (muzzleFlashPool != null || muzzleFlashVFX == null) return;
+        muzzleFlashPool = GetComponent<MuzzleFlashPool>();
+        muzzleFlashPool.CreatePool(this);
     }
 
     public override void DetachFromTurret()
@@ -71,84 +46,46 @@ public abstract class WeaponBuiltModule : BuiltModule
         SetAttackingTarget(false);
         StopAllCoroutines();
         SetCadenceMultiplier(1f);
+        shooter.Dispose();
     }
 
+    protected virtual void OnDestroy() => shooter.Dispose();
     public abstract void Initialize(Turret turret);
 
     public bool Fire(float precision, float maxDeviationAngle)
     {
-        if (Instance.State != ModuleState.Mounted || IsBusy)
-            return false;
-
+        if (Instance.State != ModuleState.Mounted || IsBusy || !CurrentFireStats.CanFire ||
+            projectileDefinition == null || projectileDefinition.projectilePrefab == null) return false;
         EnsurePools();
-        OnWeaponFire?.Invoke();
-
-        return Shoot(precision, maxDeviationAngle);
+        bool fired = Shoot(precision, maxDeviationAngle);
+        if (fired) OnWeaponFire?.Invoke();
+        return fired;
     }
 
-    public virtual void SetAttackingTarget(bool attackingTarget)
-    {
-        this.attackingTarget = attackingTarget;
-    }
-
+    public virtual void SetAttackingTarget(bool value) => attackingTarget = value;
     protected abstract bool Shoot(float precision, float maxDeviationAngle);
+    public List<Transform> GetMuzzleOrigin() => muzzleOrigins;
+    public Transform GetAimOrigin() => aimOrigin;
 
-    public List<Transform> GetMuzzleOrigin()
+    protected bool InitializeBullet(Vector3 position, Vector3 direction, float precision, float maxDeviationAngle)
     {
-        return muzzleOrigins;
+        var turret = Instance.MountedTurret;
+        if (turret == null) return false;
+        var finalDirection = CalculatePrecisionOffset(precision, maxDeviationAngle) * direction;
+        return shooter.Fire(projectileDefinition, CurrentFireStats,
+            turret.CombatCapabilities.HitTypes, turret.CombatCapabilities.HitEffects,
+            position, finalDirection, targetLayers, turret.transform, Mathf.Max(projectilesPerShot, muzzleOrigins.Count));
     }
 
-    public Transform GetAimOrigin()
-    {
-        return aimOrigin;
-    }
-
-    protected void InitializeBullet(Vector3 position, Vector3 direction, float precision, float maxDeviationAngle)
-    {
-        Quaternion offset = CalculatePrecisionOffset(precision, maxDeviationAngle);
-
-        Vector3 finalDirection = offset * direction;
-
-        Projectile projectile = projectilePool.GetProjectile();
-
-        projectile.transform.SetPositionAndRotation(position, Quaternion.LookRotation(finalDirection));
-
-        Projectile projectileComponent = projectile.GetComponent<Projectile>();
-
-        if (projectileComponent != null)
-            projectileComponent.Initialize(finalDirection);
-    }
-
-    public ParticleSystem GetMuzzleFlashVFX()
-    {
-        return muzzleFlashVFX.gameObject.GetComponent<ParticleSystem>();
-    }
-
-    public int GetMuzzlesCount()
-    {
-        return muzzleOrigins.Count;
-    }
-
-    public override void InitializeTurret(Turret turret)
-    {
-        turret.SetWeaponModule(this);
-    }
+    public ParticleSystem GetMuzzleFlashVFX() => muzzleFlashVFX.GetComponent<ParticleSystem>();
+    public int GetMuzzlesCount() => muzzleOrigins.Count;
+    public override void InitializeTurret(Turret turret) => turret.SetWeaponModule(this);
 
     private Quaternion CalculatePrecisionOffset(float precision, float maxDeviationAngle)
     {
-        precision = Mathf.Clamp(precision, 0f, 100f);
-
-        float deviationAngle = maxDeviationAngle * (1f - precision / 100f);
-
-        if (deviationAngle <= 0f)
-            return Quaternion.identity;
-
-        Vector2 randomPoint = UnityEngine.Random.insideUnitCircle;
-
-        float angle = randomPoint.magnitude * deviationAngle;
-
-        return Quaternion.AngleAxis(
-            angle,
-            new Vector3(-randomPoint.y, randomPoint.x, 0f).normalized);
+        float deviationAngle = maxDeviationAngle * (1f - Mathf.Clamp(precision, 0f, 100f) / 100f);
+        if (deviationAngle <= 0f) return Quaternion.identity;
+        Vector2 point = UnityEngine.Random.insideUnitCircle;
+        return Quaternion.AngleAxis(point.magnitude * deviationAngle, new Vector3(-point.y, point.x, 0f).normalized);
     }
 }

@@ -6,7 +6,7 @@ public class StatContribution : ScriptableObject
 {
     public TurretStatType statType;
 
-    public int flatValue;
+    public float flatValue;
 
     public float valueMultiplier;
 
@@ -22,8 +22,10 @@ public class StatContribution : ScriptableObject
 
     public int GetCurrentFlatValue(BuiltModule source)
     {
-        return Mathf.RoundToInt(flatValue * GetWearMultiplier(source));
+        return Mathf.RoundToInt(GetCurrentFlatAmount(source));
     }
+
+    public float GetCurrentFlatAmount(BuiltModule source) => flatValue * GetWearMultiplier(source);
 
     public float GetCurrentValueModifier(BuiltModule source)
     {
@@ -47,5 +49,16 @@ public enum TurretStatType
     RotationAngle,
     RotationSpeed,
     Precision,
-    MaxDeviationAngle
+    MaxDeviationAngle = 8,
+    ShotsPerMinute = 9,
+    ProjectileSpeed = 10,
+    ProjectilePiercings = 11,
+    DirectDamage = 12,
+    ExplosionDamage = 13,
+    ExplosionRadius = 14,
+    DoTDamage = 15,
+    DoTDuration = 16,
+    SlowAmount = 17,
+    SlowDuration = 18,
+    StunDuration = 19
 }

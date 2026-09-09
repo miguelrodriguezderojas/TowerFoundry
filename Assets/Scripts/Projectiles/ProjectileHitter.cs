@@ -22,7 +22,8 @@ public class ProjectileHitter : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other == projectileCollider)
+        if (!projectile.IsFlying || other == projectileCollider ||
+            (projectile.IgnoredRoot != null && other.transform.IsChildOf(projectile.IgnoredRoot)))
             return;
 
         if (ignoredColliders.Contains(other))
@@ -43,9 +44,11 @@ public class ProjectileHitter : MonoBehaviour
 
         Enemy enemy = other.GetComponentInParent<Enemy>();
 
+        if (!projectile.CanHit(enemy, other.gameObject.layer)) return;
+
         projectile.OnHit(enemy, hit.point);
 
-        if (projectile.remainingPiercings >= 0)
+        if (projectile.IsFlying)
         {
             Physics.IgnoreCollision(
                 projectileCollider,

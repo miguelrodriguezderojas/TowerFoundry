@@ -187,7 +187,6 @@ GameObject:
   - component: {fileID: 7024498491012271829}
   - component: {fileID: 7108239091173205269}
   - component: {fileID: 2658591430700899501}
-  - component: {fileID: 761957387857676039}
   - component: {fileID: 4247253294877558069}
   - component: {fileID: 900000000000000001}
   m_Layer: 0
@@ -1636,24 +1635,14 @@ MonoBehaviour:
   - {fileID: 5691209566099733602}
   aimOrigin: {fileID: 5691209566099733602}
   projectileDefinition: {fileID: 11400000, guid: daa988e3e6102af46b6a57f09ef2afed, type: 2}
-  shotsPerMinute: 30
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 256
   projectilesPerShot: 1
   aimFloor: 0
   muzzleFlashVFX: {fileID: 0}
   flameParticles:
   - {fileID: 1594645548399998033}
---- !u!114 &761957387857676039
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1138352144265199879}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5264aa9a1cab6464ebd73ad5389e3228, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
 --- !u!114 &4247253294877558069
 MonoBehaviour:
   m_ObjectHideFlags: 0

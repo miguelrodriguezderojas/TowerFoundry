@@ -10,7 +10,7 @@ public class FlamethrowerBuiltModule : MachineGunBuiltModule
     {
         foreach(FlamethrowerVFX vFX in flameParticles)
         {
-            vFX.Initialize(turret, projectileDefinition);
+            vFX.Initialize(CurrentFireStats);
         }
     }
 
@@ -28,6 +28,7 @@ public class FlamethrowerBuiltModule : MachineGunBuiltModule
     {
         foreach(FlamethrowerVFX vFX in flameParticles)
         {
+            vFX.Initialize(CurrentFireStats);
             vFX.PlayParticles();
         }
     }

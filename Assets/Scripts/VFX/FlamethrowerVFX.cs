@@ -11,15 +11,15 @@ public class FlamethrowerVFX : MonoBehaviour
     [SerializeField]
     private ParticleSystem smokeParticles;
 
-    public void Initialize(Turret turret, ProjectileDefinition projectileDefinition)
+    public void Initialize(WeaponFireStats stats)
     {
-        float lifeTime = turret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentValue() / projectileDefinition.speed;
+        float lifeTime = stats.ProjectileLifetime;
 
-        SetMainParticles(lifeTime, projectileDefinition.speed);
+        SetMainParticles(lifeTime, stats.projectileSpeed);
 
-        SetSparksParticles(lifeTime, projectileDefinition.speed);
+        SetSparksParticles(lifeTime, stats.projectileSpeed);
 
-        SetSmokeParticles(lifeTime, projectileDefinition.speed);
+        SetSmokeParticles(lifeTime, stats.projectileSpeed);
     }
 
     public void PlayParticles()
