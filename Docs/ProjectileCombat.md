@@ -36,3 +36,13 @@ La pistola no tenía configuración de proyectil utilizable: ahora emplea el pre
 ## Compilación
 
 La comprobación se limita a compilar Assembly-CSharp y Assembly-CSharp-Editor con las referencias de Unity instaladas. No se ejecutan escenas ni pruebas de comportamiento. Las copias temporales de los csproj en Temp/CombatCompile incorporan los archivos nuevos sin modificar los proyectos generados por Unity.
+
+## Detección por barrido del recorrido
+
+Projectile controla el desplazamiento de forma exclusiva con un Rigidbody cinemático. ProjectileHitter consulta el volumen del SphereCollider o CapsuleCollider, respetando centro, orientación y escala, antes de completar cada paso. No hay OnTriggerEnter, raycast de confirmación ni parejas de Physics.IgnoreCollision.
+
+Cada paso combina una consulta de solapamiento inicial con un SphereCast/CapsuleCast del tramo permitido por el alcance restante. Los resultados se ordenan por distancia y se filtran de nuevo al aplicarlos. Los enemigos con varios colliders reciben un único impacto directo por proyectil; las perforaciones conservan el procesamiento de objetivos posteriores. Los obstáculos ya atravesados se registran por collider durante ese disparo. Los buffers de consulta se amplían si se llenan.
+
+La matriz de colisiones de la capa del detector limita las consultas. TargetLayers selecciona los enemigos dañables; obstacleLayers selecciona superficies sólidas. Los triggers de utilidad, otros proyectiles y el emisor se excluyen. Un contacto que nace solapado usa ClosestPoint como posición de efecto; si nace completamente dentro del collider, ese punto puede estar en su interior.
+
+El pool limpia los contactos, objetivos y recorrido entre disparos. El barrido consulta las posiciones físicas disponibles de los objetivos: no calcula el movimiento relativo continuo de un enemigo que atraviese completamente la trayectoria entre dos pasos físicos. No se ejecutan pruebas de juego; la validación de este cambio se limita a revisión y compilación.

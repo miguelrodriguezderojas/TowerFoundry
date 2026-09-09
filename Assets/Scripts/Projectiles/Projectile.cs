@@ -8,43 +8,63 @@ public class Projectile : MonoBehaviour
     private ProjectilePool projectilePool;
     private ProjectileRuntimeData data;
     private readonly HashSet<Enemy> hitTargets = new();
-    private float remainingLifetime, travelledDistance;
-    private Vector3 previousPosition;
+    private float remainingDistance;
+    private Vector3 position, flightDirection;
     public int remainingPiercings { get; private set; }
     public bool IsFlying { get; private set; }
     public Transform IgnoredRoot { get; private set; }
+    public LayerMask TargetLayers => data == null ? 0 : data.TargetLayers;
 
     public void SetPool(ProjectilePool pool) => projectilePool = pool;
 
-    public virtual void Initialize(Vector3 position, Vector3 direction, ProjectileRuntimeData runtimeData, Transform ignoredRoot = null)
+    public virtual void Initialize(Vector3 origin, Vector3 direction, ProjectileRuntimeData runtimeData, Transform ignoredRoot = null)
     {
         data = runtimeData;
         IgnoredRoot = ignoredRoot;
         if (rb == null) rb = GetComponent<Rigidbody>();
-        transform.SetPositionAndRotation(position, Quaternion.LookRotation(direction));
-        previousPosition = position;
-        travelledDistance = 0f;
-        remainingLifetime = data.Stats.ProjectileLifetime;
+        // Queries own movement and contact resolution; physics must not move us a second time.
+        rb.isKinematic = true;
+        rb.useGravity = false;
+        rb.detectCollisions = false;
+        rb.interpolation = RigidbodyInterpolation.None;
+        rb.collisionDetectionMode = CollisionDetectionMode.Discrete;
+        flightDirection = direction.normalized;
+        position = origin;
+        transform.SetPositionAndRotation(origin, Quaternion.LookRotation(flightDirection));
+        rb.position = origin;
+        rb.rotation = transform.rotation;
+        remainingDistance = Mathf.Max(0f, data.Stats.range);
         remainingPiercings = Mathf.Max(0, data.Stats.projectilePiercings);
         hitTargets.Clear();
-        hitter.ResetIgnoredColliders();
+        hitter.ResetForShot();
         IsFlying = true;
         gameObject.SetActive(true);
-        rb.linearVelocity = direction * data.Stats.projectileSpeed;
-        rb.angularVelocity = Vector3.zero;
+        // Casts do not cover shapes already overlapping at the muzzle.
+        hitter.Sweep(position, flightDirection, 0f);
     }
 
     private void FixedUpdate()
     {
         if (!IsFlying) return;
-        remainingLifetime -= Time.fixedDeltaTime;
-        travelledDistance += Vector3.Distance(previousPosition, rb.position);
-        previousPosition = rb.position;
-        if (remainingLifetime <= 0f || travelledDistance >= data.Stats.range) ReturnProjectile();
+        float distance = Mathf.Min(remainingDistance, Mathf.Max(0f, data.Stats.projectileSpeed) * Time.fixedDeltaTime);
+        Vector3 start = position;
+        hitter.Sweep(start, flightDirection, distance);
+        if (!IsFlying) return;
+        SetFlightPosition(start + flightDirection * distance);
+        remainingDistance = Mathf.Max(0f, remainingDistance - distance);
+        // Resolve the last segment before expiry, including a hit at its endpoint.
+        if (remainingDistance <= 0f || distance <= 0f) ReturnProjectile();
+    }
+
+    internal void SetFlightPosition(Vector3 value)
+    {
+        position = value;
+        rb.position = value;
+        transform.position = value;
     }
 
     public bool CanHit(Enemy enemy, int layer) => enemy == null ||
-        (enemy.IsAlive && (data.TargetLayers.value & (1 << layer)) != 0 && !hitTargets.Contains(enemy));
+        (enemy.IsAlive && (TargetLayers.value & (1 << layer)) != 0 && !hitTargets.Contains(enemy));
 
     protected virtual void ReturnProjectile()
     {
@@ -56,10 +76,10 @@ public class Projectile : MonoBehaviour
     public void ResetForPool()
     {
         IsFlying = false;
-        hitter.ResetIgnoredColliders();
+        hitter.ResetForShot();
         hitTargets.Clear();
-        rb.linearVelocity = Vector3.zero;
-        rb.angularVelocity = Vector3.zero;
+        remainingDistance = 0f;
+        position = flightDirection = Vector3.zero;
         data = null;
         IgnoredRoot = null;
         gameObject.SetActive(false);
