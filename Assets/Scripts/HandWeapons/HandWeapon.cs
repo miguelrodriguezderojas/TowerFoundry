@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public abstract class HandWeapon : Holdable, IInteractable
@@ -10,12 +11,18 @@ public abstract class HandWeapon : Holdable, IInteractable
 
     [SerializeField] protected Transform muzzle;
 
-    protected int currentAmmo;
+    protected int currentAmmoInMagazine;
+    protected int currentAmmoReserve;
 
     protected bool triggerHeld;
     protected float nextShotTime;
 
+    protected bool isReloading;
+    private Coroutine reloadCoroutine;
+
     private readonly ProjectileShooter shooter = new();
+
+    public event Action<HandWeapon> OnWeaponUpdated;
 
     protected bool FireProjectile(Vector3 position, Vector3 direction) =>
         shooter.Fire(definition.projectileDefinition, definition.fireStats, definition.hitTypes,
@@ -28,7 +35,67 @@ public abstract class HandWeapon : Holdable, IInteractable
     protected override void Awake()
     {
         base.Awake();
-        currentAmmo = definition.magazineSize;
+        currentAmmoInMagazine = definition.magazineSize;
+        currentAmmoReserve = definition.startingAmmo;
+    }
+
+    public override void BindEvents()
+    {
+        InputManager.Instance.Actions.Player.Reload.performed += HandleReloadRequest;
+    }
+
+    public override void UnbindEvents()
+    {
+        InputManager.Instance.Actions.Player.Reload.performed -= HandleReloadRequest;
+    }
+
+    private void HandleReloadRequest(UnityEngine.InputSystem.InputAction.CallbackContext context)
+    {
+        TryReload();
+    }
+
+    private void TryReload()
+    {
+        if (isReloading)
+            return;
+
+        if (currentAmmoInMagazine >= definition.magazineSize)
+            return;
+
+        if (currentAmmoReserve <= 0)
+            return;
+
+        Reload();
+    }
+
+    private void Reload()
+    {
+        reloadCoroutine = StartCoroutine(ReloadRoutine());
+    }
+
+    private IEnumerator ReloadRoutine()
+    {
+        isReloading = true;
+        triggerHeld = false;
+
+        Debug.Log("Starting reload");
+
+        yield return new WaitForSeconds(definition.reloadTime);
+
+        int missingAmmo = definition.magazineSize - currentAmmoInMagazine;
+
+        int reloadedAmmo = Math.Min(missingAmmo, currentAmmoReserve);
+
+        currentAmmoInMagazine += reloadedAmmo;
+
+        currentAmmoReserve -= reloadedAmmo;
+
+        isReloading = false;
+        reloadCoroutine = null;
+
+        OnWeaponUpdated?.Invoke(this);
+
+        Debug.Log("Ending reload");
     }
 
     public void Interact(Player player)
@@ -73,18 +140,22 @@ public abstract class HandWeapon : Holdable, IInteractable
 
     protected bool TryShoot(Player player)
     {
+        if (isReloading)
+            return false;
+
         if (Time.time < nextShotTime)
             return false;
 
-        if (currentAmmo <= 0 || !definition.fireStats.CanFire)
+        if (currentAmmoInMagazine <= 0 || !definition.fireStats.CanFire)
             return false;
 
         if (!Shoot(player)) return false;
 
         nextShotTime = Time.time + ShotInterval;
 
-        currentAmmo--;
+        currentAmmoInMagazine--;
 
+        OnWeaponUpdated?.Invoke(this);
 
         return true;
     }
@@ -94,6 +165,45 @@ public abstract class HandWeapon : Holdable, IInteractable
     private void StartBurst(Player player)
     {
         throw new NotImplementedException();
+    }
+
+    public override void EquipItem()
+    {
+        base.EquipItem();
+        HandWeaponManager.Instance.SetCurrentHandWeapon(this);
+    }
+
+    public override void UnequipItem()
+    {
+        CancelReload();
+        base.UnequipItem();
+        HandWeaponManager.Instance.SetCurrentHandWeapon(null);
+    }
+
+    public int GetAmmoInMagazine()
+    {
+        return currentAmmoInMagazine;
+    }
+
+    public int GetAmmoInReserve()
+    {
+        return currentAmmoReserve;
+    }
+
+    private void CancelReload()
+    {
+        if (!isReloading)
+            return;
+
+        if (reloadCoroutine != null)
+        {
+            StopCoroutine(reloadCoroutine);
+            reloadCoroutine = null;
+        }
+
+        isReloading = false;
+
+        Debug.Log("Reload cancelled");
     }
 }
 

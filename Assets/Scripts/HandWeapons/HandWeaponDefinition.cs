@@ -6,6 +6,8 @@ public class HandWeaponDefinition : ScriptableObject
 {
     public FireMode fireMode;
     public int magazineSize = 30;
+    public int startingAmmo = 120;
+    public float reloadTime = 1f;
     public HandWeapon prefab;
     public ProjectileDefinition projectileDefinition;
     public WeaponFireStats fireStats = new WeaponFireStats
