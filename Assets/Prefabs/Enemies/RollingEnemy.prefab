@@ -126,39 +126,6 @@ Transform:
   - {fileID: 2012283686745281433}
   m_Father: {fileID: 3121165064760424002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &4176804823393785152
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 77376551843624688}
-  m_Layer: 0
-  m_Name: Mesh
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &77376551843624688
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4176804823393785152}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 452447048198827775}
-  - {fileID: 6506756586774520669}
-  m_Father: {fileID: 8482133278932483957}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4285701278334257266
 GameObject:
   m_ObjectHideFlags: 0
@@ -220,7 +187,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 77376551843624688}
+  m_Father: {fileID: 8482133278932483957}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!137 &4134029516949883000
 SkinnedMeshRenderer:
@@ -578,7 +545,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 77376551843624688}
+  m_Father: {fileID: 8482133278932483957}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!137 &4103714757187080095
 SkinnedMeshRenderer:
@@ -739,7 +706,8 @@ Transform:
   m_Children:
   - {fileID: 5295447241704654215}
   - {fileID: 5281189866891703904}
-  - {fileID: 77376551843624688}
+  - {fileID: 452447048198827775}
+  - {fileID: 6506756586774520669}
   - {fileID: 7004446845480723973}
   - {fileID: 8604562070836711611}
   - {fileID: 8626403754819157731}
