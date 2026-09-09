@@ -75,10 +75,12 @@ public class Player : MonoBehaviour, IWorldInitializable
 
     public void OpenUI(IInterface ui)
     {
-        LockPlayer(true);
+        if (ui == null || !ui.TryOpenUI()) return;
 
-        if (ui.TryOpenUI())
-            currentUI = ui;
+        if (currentUI != null && currentUI != ui)
+            currentUI.TryCloseUI();
+        currentUI = ui;
+        LockPlayer(true);
     }
 
     private void HandleEscape(InputAction.CallbackContext ctx)

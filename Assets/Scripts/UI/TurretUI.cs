@@ -6,10 +6,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
+public class TurretUI : CoordinatedUI, IWorldInitializable
 {
     [SerializeField]
     private GameObject layout;
+
+    protected override GameObject UIRoot => layout;
 
     [SerializeField]
     private TextMeshProUGUI turretName;
@@ -70,7 +72,6 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
         if (currentTurret != null) currentTurret.OnTurretUpdated -= LoadUIData;
             
         currentTurret = turret;
-        rangeVisualizer.Show(turret);
         if (currentTurret == null) DisableUI();
 
         if (currentTurret != null)
@@ -83,12 +84,17 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     private void EnableUI()
     {
-        layout.gameObject.SetActive(true);
+        SetUIVisible(true);
     }
 
     private void DisableUI()
     {
-        layout.gameObject.SetActive(false);
+        SetUIVisible(false);
+    }
+
+    protected override void OnVisibilityChanged(bool visible)
+    {
+        if (rangeVisualizer != null) rangeVisualizer.Show(visible ? currentTurret : null);
     }
 
     private void LoadUIData()
@@ -231,14 +237,15 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
 
     private void SelectTurret(Turret turret)
     {
-        if (interactionOpen) return;
+        if (interactionOpen || IsSuppressed) return;
         HandleCurrentTurret(turret);
         Player.Instance.OpenUI(this);
     }
 
-    public bool TryOpenUI()
+    public override bool TryOpenUI()
     {
         if (currentTurret == null) return false;
+        if (!base.TryOpenUI()) return false;
         interactionOpen = true;
         EnableUI();
         LoadUIData();
@@ -246,14 +253,16 @@ public class TurretUI : MonoBehaviour, IWorldInitializable, IInterface
         return true;
     }
 
-    public void TryCloseUI()
+    public override void TryCloseUI()
     {
+        base.TryCloseUI();
         interactionOpen = false;
         HandleCurrentTurret(TurretFinder.Instance != null ? TurretFinder.Instance.GetPointedTurret() : null);
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
+        base.OnDestroy();
         if (TurretFinder.Instance != null)
         {
             TurretFinder.Instance.OnCurrentTurretChanged -= HandleCurrentTurret;

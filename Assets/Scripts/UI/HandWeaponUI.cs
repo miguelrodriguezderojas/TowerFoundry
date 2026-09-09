@@ -2,8 +2,11 @@ using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 
-public class HandWeaponUI : MonoBehaviour, IWorldInitializable
+public class HandWeaponUI : CoordinatedUI, IWorldInitializable
 {
+    protected override GameObject UIRoot => gameObject;
+    protected override bool IsHUD => true;
+
     [SerializeField]
     private TextMeshProUGUI ammoText;
 

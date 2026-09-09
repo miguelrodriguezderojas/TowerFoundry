@@ -5,10 +5,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class WorkBenchUI : MonoBehaviour, IInterface, IWorldInitializable
+public class WorkBenchUI : CoordinatedUI, IWorldInitializable
 {
     [SerializeField]
     private GameObject layout;
+
+    protected override GameObject UIRoot => layout;
+    protected override bool ClosesOtherInterfaces => true;
 
     [SerializeField]
     public Button closeButton;
@@ -43,18 +46,6 @@ public class WorkBenchUI : MonoBehaviour, IInterface, IWorldInitializable
         initialized = true;
 
         return Task.CompletedTask;
-    }
-
-    public bool TryOpenUI()
-    {
-        layout.SetActive(true);
-
-        return true;
-    }
-
-    public void TryCloseUI()
-    {
-        layout.SetActive(false);
     }
 
     private void HandleCloseButton()
@@ -117,8 +108,9 @@ public class WorkBenchUI : MonoBehaviour, IInterface, IWorldInitializable
             card.SetBalance(balance);
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
+        base.OnDestroy();
         foreach (var card in moduleCards)
             if (card != null) card.OnClickModuleCard -= ForwardModuleClick;
         if (TechTreeManager.Instance != null)

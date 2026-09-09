@@ -5,10 +5,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class BaseConsoleUI : MonoBehaviour, IWorldInitializable, IInterface
+public class BaseConsoleUI : CoordinatedUI, IWorldInitializable
 {
     [SerializeField]
     private GameObject layout;
+
+    protected override GameObject UIRoot => layout;
+    protected override bool ClosesOtherInterfaces => true;
 
     [SerializeField]
     public Button closeButton;
@@ -76,18 +79,6 @@ public class BaseConsoleUI : MonoBehaviour, IWorldInitializable, IInterface
         EnableStartButton();
     }
 
-    public void TryCloseUI()
-    {
-        layout.SetActive(false);
-    }
-
-    public bool TryOpenUI()
-    {
-        layout.SetActive(true);
-
-        return true;
-    }
-
     private void HandleCloseButton()
     {
         Player.Instance.CloseUI();
@@ -105,13 +96,13 @@ public class BaseConsoleUI : MonoBehaviour, IWorldInitializable, IInterface
     {
         startButton.interactable = false;
 
-        startButtonText.text = $"Wave alrady incoming";
+        startButtonText.text = "HORDE IN PROGRESS";
     }
 
     private void EnableStartButton()
     {
         startButton.interactable = true;
 
-        startButtonText.text = $"Call next wave";
+        startButtonText.text = "INITIATE HORDE";
     }
 }
