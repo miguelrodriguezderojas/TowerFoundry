@@ -22,7 +22,7 @@ public static class WorkbenchTechTreeValidation
         var oldManager = TechTreeManager.Instance;
         var scene = EditorSceneManager.NewPreviewScene();
         var singleton = typeof(TechTreeManager).GetProperty("Instance", BindingFlags.Public | BindingFlags.Static);
-        var source = UnityEngine.Object.FindFirstObjectByType<WorkBenchUI>(FindObjectsInactive.Include);
+        var source = UnityEngine.Object.FindAnyObjectByType<WorkBenchUI>(FindObjectsInactive.Include);
         var template = source.moduleCards.First(c => c.moduleTechTreeDefinition.Module.slot == ModuleSlot.Weapon).moduleTechTreeDefinition;
         TechTreeItemDefinition Item(string name, params TechTreeItemDefinition[] prerequisites)
         {

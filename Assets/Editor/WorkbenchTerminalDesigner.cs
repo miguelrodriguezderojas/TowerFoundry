@@ -27,7 +27,7 @@ public static class WorkbenchTerminalDesigner
     public static void Apply()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new System.InvalidOperationException("Exit Play Mode first.");
-        var w = Object.FindFirstObjectByType<WorkBenchUI>(FindObjectsInactive.Include);
+        var w = Object.FindAnyObjectByType<WorkBenchUI>(FindObjectsInactive.Include);
         if (w == null) throw new System.InvalidOperationException("Open SampleScene with WorkbenchUI first.");
         Undo.RegisterFullObjectHierarchyUndo(w.gameObject, "Design workbench terminal");
         font = w.GetComponentsInChildren<TextMeshProUGUI>(true).First().font;

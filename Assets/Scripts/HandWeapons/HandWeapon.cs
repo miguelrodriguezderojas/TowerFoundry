@@ -180,6 +180,13 @@ public abstract class HandWeapon : Holdable, IInteractable
         HandWeaponManager.Instance.SetCurrentHandWeapon(null);
     }
 
+    public override void DropItem(Player player, Transform dropOrigin)
+    {
+        CancelReload();
+        base.DropItem(player, dropOrigin);
+        HandWeaponManager.Instance.SetCurrentHandWeapon(null);
+    }
+
     public int GetAmmoInMagazine()
     {
         return currentAmmoInMagazine;

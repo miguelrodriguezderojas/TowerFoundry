@@ -14,7 +14,7 @@ public static class WorkbenchTechTreeDesigner
     public static void Apply()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new System.InvalidOperationException("Exit Play Mode first.");
-        var w = Object.FindFirstObjectByType<WorkBenchUI>(FindObjectsInactive.Include);
+        var w = Object.FindAnyObjectByType<WorkBenchUI>(FindObjectsInactive.Include);
         Undo.RegisterFullObjectHierarchyUndo(w.gameObject, "Apply horizontal technology tree");
         Configure(w);
         var progress = new TechTreeProgress();
@@ -91,7 +91,7 @@ public static class WorkbenchTechTreeDesigner
         var tree = w.GetComponent<TechTreeUI>() ?? w.gameObject.AddComponent<TechTreeUI>();
         var config = new SerializedObject(tree);
         config.FindProperty("workbench").objectReferenceValue = w;
-        var manager = Object.FindFirstObjectByType<TechTreeManager>(FindObjectsInactive.Include);
+        var manager = Object.FindAnyObjectByType<TechTreeManager>(FindObjectsInactive.Include);
         config.FindProperty("definition").objectReferenceValue = manager.Definition;
         config.FindProperty("cardPrefab").objectReferenceValue = prefab;
         var branches = config.FindProperty("branches"); branches.arraySize = scrolls.Length;

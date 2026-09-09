@@ -21,7 +21,7 @@ public static class WorkbenchTerminalValidation
     public static void Run()
     {
         if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Exit Play Mode first.");
-        var source=UnityEngine.Object.FindFirstObjectByType<WorkBenchUI>(FindObjectsInactive.Include);
+        var source=UnityEngine.Object.FindAnyObjectByType<WorkBenchUI>(FindObjectsInactive.Include);
         Check(source!=null,"Open SampleScene first");
         var scene=EditorSceneManager.NewPreviewScene();
         var originalModules=Resources.FindObjectsOfTypeAll<WorldModule>();
