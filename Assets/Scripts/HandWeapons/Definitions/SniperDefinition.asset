@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d58765e15859dd34aa1cb5e38d1d0be4, type: 3}
+  m_Name: SniperDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::HandWeaponDefinition
+  fireMode: 0
+  magazineSize: 10
+  prefab: {fileID: 2578812986397613079, guid: 85afc9fa6b216a046aa4525ad3a43819, type: 3}
+  projectileDefinition: {fileID: 11400000, guid: 5415bff7a4ad81b47b7935ba3db0ad3d, type: 2}
+  fireStats:
+    shotsPerMinute: 100
+    range: 200
+    projectileSpeed: 100
+    projectilePiercings: 3
+    directDamage: 100
+    explosionDamage: 0
+    explosionRadius: 0
+    dotDamage: 0
+    dotDuration: 0
+    slowAmount: 0
+    slowDuration: 0
+    stunDuration: 0
+  hitTypes:
+  - {fileID: 11400000, guid: b9b173449304c2341b4369ab3c5952d9, type: 2}
+  hitEffects: []
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 256
