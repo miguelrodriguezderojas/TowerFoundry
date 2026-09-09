@@ -10,6 +10,8 @@ public class TechTreeManager : MonoBehaviour, IGameSystem
 
     private TechTreeProgress progress = new TechTreeProgress();
 
+    public TechTreeDefinition Definition => techTreeDefinition;
+
     public event Action<TechTreeItemDefinition> OnItemStateChanged;
 
     private void Awake()
@@ -25,6 +27,11 @@ public class TechTreeManager : MonoBehaviour, IGameSystem
 
     public Task Initialize()
     {
+        if (!TechTreeGraph.TryBuild(techTreeDefinition != null ? techTreeDefinition.Items : null, out _, out var error))
+        {
+            Debug.LogError("Invalid TechTreeDefinition: " + error, this);
+            return Task.CompletedTask;
+        }
         InitializeTechTree();
 
         return Task.CompletedTask;

@@ -20,20 +20,14 @@ public class WorkBench : MonoBehaviour, IInteractable
 
     private void OnEnable()
     {
-        foreach (ModuleCard moduleCard in workBenchUI.moduleCards)
-        {
-            moduleCard.OnClickModuleCard += HandleModuleCardClick;
-        }
+        workBenchUI.OnModuleCardClicked += HandleModuleCardClick;
 
         storage.OnAmountChanged += UpdateCurrentBalance;
     }
 
     private void OnDisable()
     {
-        foreach (ModuleCard moduleCard in workBenchUI.moduleCards)
-        {
-            moduleCard.OnClickModuleCard -= HandleModuleCardClick;
-        }
+        workBenchUI.OnModuleCardClicked -= HandleModuleCardClick;
 
         storage.OnAmountChanged -= UpdateCurrentBalance;
     }

@@ -29,6 +29,17 @@ public class ModuleCard : MonoBehaviour
     [SerializeField]
     private GameObject lockedSection;
 
+    [Header("Terminal presentation (optional)")]
+    [SerializeField] private TextMeshProUGUI statusLabel;
+    [SerializeField] private Image stateIndicator;
+    [SerializeField] private Color unlockedColor = new Color(0.38f, 0.88f, 0.76f);
+    [SerializeField] private Color availableColor = new Color(1f, 0.72f, 0.35f);
+    [SerializeField] private Color lockedColor = new Color(0.56f, 0.65f, 0.70f);
+
+    private TechTreeItemState currentState = TechTreeItemState.Locked;
+    private int currentBalance;
+    private bool hasBalance;
+
     private Button button;
 
     public event Action<TechTreeItemDefinition> OnClickModuleCard;
@@ -46,15 +57,22 @@ public class ModuleCard : MonoBehaviour
 
     private void LoadContent()
     {
+        if (moduleTechTreeDefinition == null || moduleTechTreeDefinition.Module == null) return;
         moduleIcon.sprite = moduleTechTreeDefinition.Module.moduleIcon;
         moduleName.text = moduleTechTreeDefinition.Module.moduleName;
         moduleBuyPrice.text = moduleTechTreeDefinition.Module.price.ToString();
         moduleUnlockPrice.text = moduleTechTreeDefinition.UnlockCost.ToString();
     }
 
+    public void Bind(TechTreeItemDefinition definition)
+    {
+        moduleTechTreeDefinition = definition;
+        LoadContent();
+    }
+
     private void ClickBuyModule()
     {
-        OnClickModuleCard.Invoke(moduleTechTreeDefinition);
+        OnClickModuleCard?.Invoke(moduleTechTreeDefinition);
     }
 
     public void SetUnlockedCard()
@@ -62,6 +80,8 @@ public class ModuleCard : MonoBehaviour
         produceSection.SetActive(true);
         researchSection.SetActive(false);
         lockedSection.SetActive(false);
+        currentState = TechTreeItemState.Unlocked;
+        RefreshPresentation();
     }
 
     public void SetAvailableCard()
@@ -69,6 +89,8 @@ public class ModuleCard : MonoBehaviour
         produceSection.SetActive(false);
         researchSection.SetActive(true);
         lockedSection.SetActive(false);
+        currentState = TechTreeItemState.Available;
+        RefreshPresentation();
     }  
 
     public void SetLockedCard()
@@ -76,5 +98,43 @@ public class ModuleCard : MonoBehaviour
         produceSection.SetActive(false);
         researchSection.SetActive(false);
         lockedSection.SetActive(true);
+        currentState = TechTreeItemState.Locked;
+        RefreshPresentation();
+    }
+
+    public void SetBalance(int balance)
+    {
+        currentBalance = balance;
+        hasBalance = true;
+        RefreshPresentation();
+    }
+
+    private void RefreshPresentation()
+    {
+        if (moduleTechTreeDefinition == null || moduleTechTreeDefinition.Module == null) return;
+        if (button == null) button = GetComponent<Button>();
+        int cost = currentState == TechTreeItemState.Unlocked
+            ? moduleTechTreeDefinition.Module.price : moduleTechTreeDefinition.UnlockCost;
+        bool affordable = hasBalance && currentBalance >= cost;
+        button.interactable = currentState != TechTreeItemState.Locked && affordable;
+        Color color = currentState == TechTreeItemState.Locked ? lockedColor
+            : currentState == TechTreeItemState.Available ? availableColor : unlockedColor;
+        if (stateIndicator != null) stateIndicator.color = color;
+        if (statusLabel == null) return;
+        statusLabel.color = color;
+        if (currentState == TechTreeItemState.Locked)
+        {
+            var required = new System.Collections.Generic.List<string>();
+            foreach (var prerequisite in moduleTechTreeDefinition.Prerequisites)
+                if (prerequisite != null && prerequisite.Module != null &&
+                    (TechTreeManager.Instance == null || TechTreeManager.Instance.GetItemState(prerequisite) != TechTreeItemState.Unlocked))
+                    required.Add(prerequisite.Module.moduleName);
+            statusLabel.text = "LOCKED / Requires: " + string.Join(", ", required);
+        }
+        else
+        {
+            statusLabel.text = currentState == TechTreeItemState.Unlocked ? "UNLOCKED / Ready to fabricate" : "AVAILABLE / Research required";
+            if (hasBalance && !affordable) statusLabel.text += "\nInsufficient funds";
+        }
     }
 }
