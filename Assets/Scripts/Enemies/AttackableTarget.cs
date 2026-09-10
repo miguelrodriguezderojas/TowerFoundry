@@ -1,0 +1,94 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+
+public class AttackableTarget : MonoBehaviour
+{
+    [Header("TARGET")]
+    [SerializeField]
+    private SpawnDirection direction;
+
+    [SerializeField]
+    private int tier;
+
+    [SerializeField]
+    private Transform attackPoint;
+
+    [Header("STATE")]
+    [SerializeField]
+    private bool startsUnlocked = false;
+
+    [SerializeField]
+    private float maxHealth = 1000f;
+
+    [Header("UNLOCKS")]
+    [SerializeField]
+    private List<AttackableTarget> unlockOnDestroyed = new();
+
+    private float currentHealth;
+
+    public SpawnDirection Direction => direction;
+    public int Tier => tier;
+
+    public Transform AttackPoint =>
+        attackPoint != null ? attackPoint : transform;
+
+    public bool IsAlive => currentHealth > 0f;
+
+    public bool IsUnlocked { get; private set; }
+
+    public bool IsAvailable =>
+        IsAlive && IsUnlocked;
+
+    public event Action<AttackableTarget> OnDestroyed;
+
+    private void Awake()
+    {
+        currentHealth = maxHealth;
+        IsUnlocked = startsUnlocked;
+    }
+
+    public void Start()
+    {
+        AttackableTargetManager.Instance?.Register(this);
+    }
+
+    public void Unlock()
+    {
+        if (IsUnlocked)
+            return;
+
+        IsUnlocked = true;
+
+        AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
+    }
+
+    public void TakeDamage(float damage)
+    {
+        if (!IsAlive || damage <= 0f)
+            return;
+
+        currentHealth -= damage;
+
+        if (currentHealth <= 0f)
+            Die();
+    }
+
+    private void Die()
+    {
+        currentHealth = 0f;
+
+        foreach (AttackableTarget target in unlockOnDestroyed)
+        {
+            if (target != null)
+                target.Unlock();
+        }
+
+        OnDestroyed?.Invoke(this);
+
+        AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
+
+        gameObject.SetActive(false);
+    }
+}

@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.AI;
 using UnityEngine.InputSystem;
 public class HordeManager : MonoBehaviour, IGameSystem
 {
@@ -82,20 +81,9 @@ public class HordeManager : MonoBehaviour, IGameSystem
 
         Vector3 spawnPoint = spawn.GetSpawnPoint();
 
-        if (!NavMesh.SamplePosition(spawnPoint, out NavMeshHit hit, 10f, NavMesh.AllAreas))
-        {
-            Debug.LogWarning($"No NavMesh found near {spawnPoint}");
-            return;
-        }
+        Enemy enemy = Instantiate(enemyDefinition.prefab, spawnPoint, Quaternion.identity, EnemiesParent);
 
-        Vector3 directionToTarget = spawn.attackTransform.position - hit.position;
-        directionToTarget.y = 0f;
-
-        Quaternion rotation = Quaternion.LookRotation(directionToTarget);
-
-        Enemy enemy = Instantiate(enemyDefinition.prefab, hit.position, rotation, EnemiesParent);
-
-        enemy.Initialize(enemyDefinition, spawn.attackTransform, direction);
+        enemy.Initialize(enemyDefinition, direction);
     }
 
     public Task Initialize()

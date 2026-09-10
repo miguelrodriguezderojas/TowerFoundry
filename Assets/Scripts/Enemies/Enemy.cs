@@ -42,7 +42,12 @@ public class Enemy : MonoBehaviour
     [SerializeField]
     private Transform deathParticlesOrigin;
 
-    public void Initialize(EnemyDefinition definition, Transform attackTransform, SpawnDirection spawnDirection)
+    [SerializeField]
+    private AttackableTarget currentTarget;
+
+    public AttackableTarget CurrentTarget => currentTarget;
+
+    public void Initialize(EnemyDefinition definition, SpawnDirection spawnDirection)
     {
         this.definition = definition;        
 
@@ -57,10 +62,15 @@ public class Enemy : MonoBehaviour
 
         agent = GetComponent<NavMeshAgent>();
 
-        agent.SetDestination(attackTransform.position);
         agent.speed = definition.moveSpeed;
 
+        AttackableTargetManager.Instance.OnTargetsChanged += HandleTargetsChanged;
+
+        FindTarget();
+
         EnemyManager.Instance.Register(this);
+
+        OnHpModified?.Invoke();
     }
 
     private void Update()
@@ -106,13 +116,6 @@ public class Enemy : MonoBehaviour
         agent.speed = Time.time < stunnedUntil ? 0f : definition.moveSpeed * (1f - strongest);
     }
 
-    private void OnDisable()
-    {
-        damageOverTimeEffects.Clear();
-        slows.Clear();
-        stunnedUntil = 0f;
-    }
-
     public void TakeDamageOverTime(DamageOverTime dot)
     {
         if (IsAlive && dot.DamagePerSecond > 0f && dot.RemainingTime > 0f)
@@ -126,6 +129,16 @@ public class Enemy : MonoBehaviour
         GameObject deathParticles = Instantiate(deathParticlesPrefab, deathParticlesOrigin.position, deathParticlesOrigin.rotation);
         deathParticles.transform.localScale = deathParticlesOrigin.localScale;
         gameObject.SetActive(false);
+
+        damageOverTimeEffects.Clear();
+        slows.Clear();
+        stunnedUntil = 0f;
+
+        if (AttackableTargetManager.Instance != null)
+        {
+            AttackableTargetManager.Instance.OnTargetsChanged
+                -= HandleTargetsChanged;
+        }
     }
 
     public Vector3 GetInterceptPosition(Vector3 shooterPosition, float projectileSpeed, bool aimFloor)
@@ -216,5 +229,37 @@ public class Enemy : MonoBehaviour
             else
                 damageOverTimeEffects[i] = effect;
         }
+    }
+
+    private void FindTarget()
+    {
+        AttackableTarget target = AttackableTargetManager.Instance.GetTarget(spawnDirection);
+
+        SetTarget(target);
+    }
+
+    private void SetTarget(AttackableTarget target)
+    {
+        currentTarget = target;
+
+        if (currentTarget == null)
+        {
+            agent.ResetPath();
+            return;
+        }
+
+        agent.SetDestination(currentTarget.AttackPoint.position);
+    }
+
+    private void HandleTargetsChanged(SpawnDirection direction)
+    {
+        if (direction != spawnDirection)
+            return;
+
+        if (currentTarget != null &&
+            currentTarget.IsAvailable)
+            return;
+
+        FindTarget();
     }
 }

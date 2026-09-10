@@ -7,8 +7,6 @@ public class HordeSpawn : MonoBehaviour
 
     private BoxCollider spawnCollider;
 
-    public Transform attackTransform;
-
     private void Start()
     {
         spawnCollider = GetComponent<BoxCollider>();
@@ -31,5 +29,6 @@ public enum SpawnDirection
     North,
     West,
     East,
-    South
+    South,
+    Everything
 }
