@@ -20,7 +20,7 @@ public class MultiTool : Holdable, IInteractable
 
     [SerializeField] private float searchInterval = 0.1f;
 
-    [SerializeField] private LayerMask screwLayer;
+    [SerializeField] private LayerMask gearLayer;
 
     [Header("Transfer")]
 
@@ -71,7 +71,7 @@ public class MultiTool : Holdable, IInteractable
     {
         base.Awake();
         transfer = new MultiToolTransfer(toolStorage, amountPerTick, interval);
-        attractor = new MultiToolAttractor(attractionPoint, radius, angle, searchInterval, screwLayer);
+        attractor = new MultiToolAttractor(attractionPoint, radius, angle, searchInterval, gearLayer);
         if (attractParticles != null)
         {
             suctionVFX = attractParticles.GetComponent<MultiToolSuctionVFX>();

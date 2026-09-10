@@ -157,6 +157,9 @@ public abstract class HandWeapon : Holdable, IInteractable
 
         OnWeaponUpdated?.Invoke(this);
 
+        if (currentAmmoInMagazine <= 0)
+            TryReload();
+
         return true;
     }
 
