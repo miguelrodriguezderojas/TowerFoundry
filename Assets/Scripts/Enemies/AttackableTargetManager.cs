@@ -19,7 +19,10 @@ public class AttackableTargetManager : MonoBehaviour
     public void Register(AttackableTarget target)
     {
         if (!targets.Contains(target))
+        {
             targets.Add(target);
+            OnTargetsChanged?.Invoke(target.Direction);
+        }
     }
 
     public void Unregister(AttackableTarget target)
@@ -31,7 +34,7 @@ public class AttackableTargetManager : MonoBehaviour
     {
         return targets
             .Where(x =>
-                x.Direction == direction &&
+                (x.Direction == direction || x.Direction == SpawnDirection.Everything) &&
                 x.IsAvailable)
             .OrderBy(x => x.Tier)
             .FirstOrDefault();

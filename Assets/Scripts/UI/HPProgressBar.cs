@@ -9,11 +9,6 @@ public class HPProgressBar : MonoBehaviour
     [SerializeField]
     private ProgressBar progressBar;
 
-    //private void Start()
-    //{
-    //    UpdateProgressBar();
-    //}
-
     private void OnEnable()
     {
         enemy.OnHpModified += UpdateProgressBar;

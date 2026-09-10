@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-public class AttackableTarget : MonoBehaviour
+public class AttackableTarget : MonoBehaviour, IDamageable
 {
     [Header("TARGET")]
     [SerializeField]
@@ -26,6 +26,7 @@ public class AttackableTarget : MonoBehaviour
     [SerializeField]
     private List<AttackableTarget> unlockOnDestroyed = new();
 
+    [SerializeField]
     private float currentHealth;
 
     public SpawnDirection Direction => direction;
@@ -52,6 +53,11 @@ public class AttackableTarget : MonoBehaviour
     public void Start()
     {
         AttackableTargetManager.Instance?.Register(this);
+    }
+
+    private void OnDisable()
+    {
+        AttackableTargetManager.Instance?.Unregister(this);
     }
 
     public void Unlock()

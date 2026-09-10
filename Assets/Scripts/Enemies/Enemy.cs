@@ -1,265 +1,277 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
 [RequireComponent(typeof(NavMeshAgent))]
-public class Enemy : MonoBehaviour
+public class Enemy : MonoBehaviour, IDamageable
 {
     public Transform aimOrigin;
+    [HideInInspector] public EnemyDefinition definition;
+    public SpawnDirection spawnDirection { get; private set; }
+    public AttackableTarget CurrentTarget => currentTarget;
+    public float CurrentHealth => health == null ? 0f : health.CurrentHealth;
+    public bool IsAlive => health != null && health.IsAlive;
+    public EnemyState State { get; private set; }
 
-    [SerializeField]
-    private float currentHealth = 100;
-
-    public float CurrentHealth => currentHealth;
-    public bool IsAlive => currentHealth > 0f && gameObject.activeInHierarchy;
-    private readonly List<MovementSlow> slows = new();
-    private float stunnedUntil;
-
-    private struct MovementSlow
-    {
-        public float Amount;
-        public float ExpiresAt;
-    }
-
-    [SerializeField]
-    private GearSpawner gearSpawner;
-
-    [HideInInspector]
-    public EnemyDefinition definition;
-
-    private readonly List<DamageOverTime> damageOverTimeEffects = new();
-
-    public event Action OnHpModified;
+    [SerializeField] private GearSpawner gearSpawner;
+    [SerializeField] private GameObject deathParticlesPrefab;
+    [SerializeField] private Transform deathParticlesOrigin;
 
     private NavMeshAgent agent;
-
-    public SpawnDirection spawnDirection { get; private set; }
-
-    [SerializeField]
-    private GameObject deathParticlesPrefab;
-
-    [SerializeField]
-    private Transform deathParticlesOrigin;
-
-    [SerializeField]
     private AttackableTarget currentTarget;
+    private EnemyMovement movement;
+    private EnemyHealth health;
+    private EnemyAttack attack;
+    public event Action OnHpModified;
 
-    public AttackableTarget CurrentTarget => currentTarget;
+    [SerializeField]
+    private Animator animator;
+
+    private float idleTimer;
+
+    private static readonly int AttackHash = Animator.StringToHash("Attack");
+
+    private static readonly int MovingHash = Animator.StringToHash("Moving");
+
+    private static readonly int FinishAttackHash = Animator.StringToHash("FinishAttack");
 
     public void Initialize(EnemyDefinition definition, SpawnDirection spawnDirection)
     {
-        this.definition = definition;        
-
-        damageOverTimeEffects.Clear();
-        slows.Clear();
-        stunnedUntil = 0f;
-        currentHealth = definition.maxHealth;
-
+        this.definition = definition;
         this.spawnDirection = spawnDirection;
-
-        OnHpModified?.Invoke();
-
         agent = GetComponent<NavMeshAgent>();
-
         agent.speed = definition.moveSpeed;
-
-        AttackableTargetManager.Instance.OnTargetsChanged += HandleTargetsChanged;
-
+        movement = new EnemyMovement(agent, definition);
+        health = new EnemyHealth(this, definition, EnemyManager.Instance, gearSpawner, deathParticlesPrefab, deathParticlesOrigin);
+        attack = Create(definition.attackType, transform, definition.attackStats);
+        health.OnHpModified += HandleHealthModified;
+        health.OnDied += HandleDied;
+        if (AttackableTargetManager.Instance != null) AttackableTargetManager.Instance.OnTargetsChanged += HandleTargetsChanged;
+        State = EnemyState.Moving;
         FindTarget();
-
-        EnemyManager.Instance.Register(this);
-
         OnHpModified?.Invoke();
+        EnemyManager.Instance?.Register(this);
     }
 
     private void Update()
     {
-        UpdateDamageOverTime();
-        if (IsAlive) UpdateMovementEffects();
-    }
+        if (health == null)
+            return;
 
-    public void TakeDamage(float amount)
-    {
-        if (!IsAlive || amount <= 0f) return;
-        currentHealth -= amount;
+        health.Update(Time.deltaTime);
 
-        OnHpModified?.Invoke();
+        if (!health.IsAlive)
+            return;
 
-        if (currentHealth <= 0)
-            Die();
-    }
+        movement.Update(Time.time);
 
-    public void StopMovement(float time)
-    {
-        if (!IsAlive || time <= 0f) return;
-        stunnedUntil = Mathf.Max(stunnedUntil, Time.time + time);
-        UpdateMovementEffects();
-    }
-
-    public void SlowMovement(float amount, float time)
-    {
-        if (!IsAlive || amount <= 0f || time <= 0f) return;
-        slows.Add(new MovementSlow { Amount = Mathf.Clamp01(amount), ExpiresAt = Time.time + time });
-        UpdateMovementEffects();
-    }
-
-    private void UpdateMovementEffects()
-    {
-        if (agent == null || definition == null) return;
-        float strongest = 0f;
-        for (int i = slows.Count - 1; i >= 0; i--)
+        if (currentTarget == null || !currentTarget.IsAvailable)
         {
-            if (slows[i].ExpiresAt <= Time.time) slows.RemoveAt(i);
-            else strongest = Mathf.Max(strongest, slows[i].Amount);
+            FindTarget();
+            return;
         }
-        agent.speed = Time.time < stunnedUntil ? 0f : definition.moveSpeed * (1f - strongest);
-    }
 
-    public void TakeDamageOverTime(DamageOverTime dot)
-    {
-        if (IsAlive && dot.DamagePerSecond > 0f && dot.RemainingTime > 0f)
-            damageOverTimeEffects.Add(dot);
-    }
-
-    private void Die()
-    {
-        EnemyManager.Instance.Unregister(this);
-        gearSpawner.Spawn(transform.position, definition.gearsReward);
-        GameObject deathParticles = Instantiate(deathParticlesPrefab, deathParticlesOrigin.position, deathParticlesOrigin.rotation);
-        deathParticles.transform.localScale = deathParticlesOrigin.localScale;
-        gameObject.SetActive(false);
-
-        damageOverTimeEffects.Clear();
-        slows.Clear();
-        stunnedUntil = 0f;
-
-        if (AttackableTargetManager.Instance != null)
+        switch (State)
         {
-            AttackableTargetManager.Instance.OnTargetsChanged
-                -= HandleTargetsChanged;
+            case EnemyState.Moving:
+                UpdateMoving();
+                break;
+
+            case EnemyState.Attacking:
+                UpdateAttacking();
+                break;
+
+            case EnemyState.Idle:
+                UpdateIdle();
+                break;
         }
     }
+
+    private void UpdateMoving()
+    {
+        if (!attack.IsInRange(currentTarget))
+        {
+            movement.SetDestination(
+                currentTarget.AttackPoint.position);
+
+            return;
+        }
+
+        movement.Stop();
+
+        StartAttack();
+    }
+
+    private void StartAttack()
+    {
+        State = EnemyState.Attacking;
+
+        movement.Stop();
+
+        animator.SetTrigger(AttackHash);
+    }
+
+    public void AttackHit()
+    {
+        if (State != EnemyState.Attacking)
+            return;
+
+        if (movement.IsStunned)
+            return;
+
+        if (currentTarget == null ||
+            !currentTarget.IsAvailable)
+            return;
+
+        attack.Attack(currentTarget);
+    }
+
+    public void AttackFinished()
+    {
+        if (State != EnemyState.Attacking)
+            return;
+
+        State = EnemyState.Idle;
+
+        idleTimer = GetAttackCooldown();
+
+        animator.SetTrigger(FinishAttackHash);
+    }
+
+    private float GetAttackCooldown()
+    {
+        if (definition.attackStats.attackCooldown <= 0f)
+            return float.PositiveInfinity;
+
+        return 1f /
+            definition.attackStats.attackCooldown;
+    }
+
+    private void UpdateIdle()
+    {
+        if (!attack.IsInRange(currentTarget))
+        {
+            State = EnemyState.Moving;
+
+            movement.SetDestination(
+                currentTarget.AttackPoint.position);
+
+            return;
+        }
+
+        movement.Stop();
+
+        idleTimer -= Time.deltaTime;
+
+        if (idleTimer > 0f)
+            return;
+
+        StartAttack();
+    }
+
+    private void UpdateAttacking()
+    {
+        movement.Stop();
+
+        if (currentTarget == null || !currentTarget.IsAvailable)
+        {
+            attack.Cancel();
+            FindTarget();
+            return;
+        }
+    }
+
+    public void TakeDamage(float amount) => health?.TakeDamage(amount);
+    public void StopMovement(float time) => movement?.StopMovement(time);
+    public void SlowMovement(float amount, float time) => movement?.SlowMovement(amount, time);
+    public void TakeDamageOverTime(DamageOverTime dot) => health?.TakeDamageOverTime(dot);
 
     public Vector3 GetInterceptPosition(Vector3 shooterPosition, float projectileSpeed, bool aimFloor)
     {
-        Vector3 targetPosition = aimOrigin.position;
-
-        if (aimFloor)
-        {
-            targetPosition.y = transform.position.y;
-        }
-
-        Vector3 targetVelocity = agent.velocity;
-
+        Vector3 targetPosition = aimOrigin != null ? aimOrigin.position : transform.position;
+        if (aimFloor) targetPosition.y = transform.position.y;
+        Vector3 targetVelocity = movement == null ? Vector3.zero : movement.Velocity;
         Vector3 toTarget = targetPosition - shooterPosition;
-
         float a = targetVelocity.sqrMagnitude - projectileSpeed * projectileSpeed;
         float b = 2f * Vector3.Dot(toTarget, targetVelocity);
         float c = toTarget.sqrMagnitude;
-
+        if (targetVelocity.sqrMagnitude < 0.001f) return targetPosition;
         float time;
-
-        // El enemigo est� parado
-        if (targetVelocity.sqrMagnitude < 0.001f)
-        {
-            return targetPosition;
-        }
-
-        // Caso pr�cticamente lineal
         if (Mathf.Abs(a) < 0.001f)
         {
-            if (Mathf.Abs(b) < 0.001f)
-                return targetPosition;
-
+            if (Mathf.Abs(b) < 0.001f) return targetPosition;
             time = -c / b;
-
-            if (time < 0f)
-                return targetPosition;
+            if (time < 0f) return targetPosition;
         }
         else
         {
             float discriminant = b * b - 4f * a * c;
-
-            // El proyectil no puede interceptar al enemigo
-            if (discriminant < 0f)
-                return targetPosition;
-
+            if (discriminant < 0f) return targetPosition;
             float sqrt = Mathf.Sqrt(discriminant);
-
             float t1 = (-b - sqrt) / (2f * a);
             float t2 = (-b + sqrt) / (2f * a);
-
             time = float.MaxValue;
-
-            if (t1 > 0f)
-                time = t1;
-
-            if (t2 > 0f && t2 < time)
-                time = t2;
-
-            if (time == float.MaxValue)
-                return targetPosition;
+            if (t1 > 0f) time = t1;
+            if (t2 > 0f && t2 < time) time = t2;
+            if (time == float.MaxValue) return targetPosition;
         }
-
-        Vector3 interceptPosition =
-            targetPosition + targetVelocity * time;
-
-        if (aimFloor)
-            interceptPosition.y = transform.position.y;
-
-        return interceptPosition;
-    }
-
-    private void UpdateDamageOverTime()
-    {
-        float dt = Time.deltaTime;
-
-        for (int i = damageOverTimeEffects.Count - 1; i >= 0; i--)
-        {
-            DamageOverTime effect = damageOverTimeEffects[i];
-
-            TakeDamage(effect.DamagePerSecond * Mathf.Min(dt, effect.RemainingTime));
-            if (!IsAlive) return;
-
-            effect.RemainingTime -= dt;
-
-            if (effect.RemainingTime <= 0f)
-                damageOverTimeEffects.RemoveAt(i);
-            else
-                damageOverTimeEffects[i] = effect;
-        }
+        Vector3 intercept = targetPosition + targetVelocity * time;
+        if (aimFloor) intercept.y = transform.position.y;
+        return intercept;
     }
 
     private void FindTarget()
     {
-        AttackableTarget target = AttackableTargetManager.Instance.GetTarget(spawnDirection);
-
+        AttackableTarget target = AttackableTargetManager.Instance == null ? null : AttackableTargetManager.Instance.GetTarget(spawnDirection);
         SetTarget(target);
     }
 
     private void SetTarget(AttackableTarget target)
     {
+        if (currentTarget == target && target != null && target.IsAvailable) return;
         currentTarget = target;
-
-        if (currentTarget == null)
-        {
-            agent.ResetPath();
-            return;
-        }
-
-        agent.SetDestination(currentTarget.AttackPoint.position);
+        attack?.Cancel();
+        if (currentTarget == null) { State = EnemyState.Moving; movement?.Stop(); return; }
+        State = EnemyState.Moving;
+        movement?.SetDestination(currentTarget.AttackPoint.position);
+        idleTimer = 0f;
     }
 
     private void HandleTargetsChanged(SpawnDirection direction)
     {
-        if (direction != spawnDirection)
-            return;
-
-        if (currentTarget != null &&
-            currentTarget.IsAvailable)
-            return;
-
+        if (direction != spawnDirection && direction != SpawnDirection.Everything) return;
+        if (currentTarget != null && currentTarget.IsAvailable) return;
         FindTarget();
     }
+
+    private void HandleHealthModified() => OnHpModified?.Invoke();
+
+    private void HandleDied()
+    {
+        attack?.Cancel();
+        currentTarget = null;
+        if (AttackableTargetManager.Instance != null) AttackableTargetManager.Instance.OnTargetsChanged -= HandleTargetsChanged;
+        if (health != null) health.OnHpModified -= HandleHealthModified;
+    }
+
+    private void OnDisable()
+    {
+        if (AttackableTargetManager.Instance != null) AttackableTargetManager.Instance.OnTargetsChanged -= HandleTargetsChanged;
+    }
+
+    public EnemyAttack Create(EnemyAttackType type, Transform owner, EnemyAttackStats stats)
+    {
+        return type switch
+        {
+            EnemyAttackType.Melee =>
+                new MeleeEnemyAttack(owner, stats),
+
+            EnemyAttackType.Ranged =>
+                new MeleeEnemyAttack(owner, stats),
+
+            _ => throw new ArgumentOutOfRangeException()
+        };
+    }
 }
+
+public enum EnemyState { Moving, Attacking, Idle }
