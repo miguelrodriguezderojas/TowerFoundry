@@ -6,6 +6,8 @@ public class MultiTool : Holdable, IInteractable
 
     private MultiToolTransfer transfer;
 
+    private MultiToolSuctionVFX suctionVFX;
+
     public bool CanInteract => true;
 
     [Header("Attractor")]
@@ -70,6 +72,12 @@ public class MultiTool : Holdable, IInteractable
         base.Awake();
         transfer = new MultiToolTransfer(toolStorage, amountPerTick, interval);
         attractor = new MultiToolAttractor(attractionPoint, radius, angle, searchInterval, screwLayer);
+        if (attractParticles != null)
+        {
+            suctionVFX = attractParticles.GetComponent<MultiToolSuctionVFX>();
+            if (suctionVFX != null)
+                suctionVFX.Configure(attractionPoint, radius, angle);
+        }
     }
 
     private void Update()
@@ -97,14 +105,33 @@ public class MultiTool : Holdable, IInteractable
             return;
         attractor.Begin();
 
-        attractParticles.Play();
+        if (suctionVFX != null)
+            suctionVFX.Begin();
+        else if (attractParticles != null)
+            attractParticles.Play();
     }
 
     public override void CancelUseItem(Player player)
     {
         attractor.End();
 
-        attractParticles.Stop();
+        if (suctionVFX != null)
+            suctionVFX.End();
+        else if (attractParticles != null)
+            attractParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+    }
+
+    private void OnDisable()
+    {
+        // Unequipping can disable the object before the input cancellation arrives.
+        if (attractor != null)
+            CancelUseItem(null);
+    }
+
+    public override void DropItem(Player player, Transform dropOrigin)
+    {
+        CancelUseItem(player);
+        base.DropItem(player, dropOrigin);
     }
 
     public override void AlternativeUseItem(Player player)
