@@ -13,6 +13,7 @@ public class Turret : MonoBehaviour
 
     public TurretStats turretStats;
     public TurretCombatCapabilities CombatCapabilities { get; } = new();
+    public BuiltModule PreviewModule { get; private set; }
 
     private TurretCombat turretCombat;
 
@@ -50,6 +51,7 @@ public class Turret : MonoBehaviour
     public void PreviewApplyModuleStats(BuiltModule module)
     {
         turretStats.ResetPreviews();
+        PreviewModule = module;
         ModuleDefinition definition = module.GetModuleDefinition();
 
         List<StatContribution> stats = module.GetModuleDefinition().statsContributions;
@@ -65,6 +67,7 @@ public class Turret : MonoBehaviour
     public void ClearPreviewModuleStats()
     {
         turretStats.ResetPreviews();
+        PreviewModule = null;
 
         OnTurretUpdated?.Invoke();
     }
@@ -216,4 +219,6 @@ public class Turret : MonoBehaviour
     {
         return turretBuilder.GetTotalRepairCost();
     }
+
+    public float GetCurrentCondition() => turretWear.GetCurrentTurretWear();
 }

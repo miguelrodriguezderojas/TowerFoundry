@@ -49,7 +49,10 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
     private Turret currentTurret;
 
     private TurretRangeVisualizer rangeVisualizer;
-    private bool interactionOpen;
+    public enum ViewState { Hidden, Preview, Inspect }
+    public ViewState State { get; private set; }
+    private bool interactionOpen => State == ViewState.Inspect;
+    [SerializeField] private TurretInspectionView inspectionView;
 
     public Task InitializeWorld()
     {
@@ -84,12 +87,20 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
 
     private void EnableUI()
     {
-        SetUIVisible(true);
+        ChangeState(interactionOpen ? ViewState.Inspect : ViewState.Preview);
     }
 
     private void DisableUI()
     {
-        SetUIVisible(false);
+        ChangeState(ViewState.Hidden);
+    }
+
+    private void ChangeState(ViewState state)
+    {
+        State = state;
+        if (inspectionView != null) inspectionView.SetState(state);
+        rotateLeftButton.interactable = rotateRightButton.interactable = interactionOpen;
+        SetUIVisible(state != ViewState.Hidden);
     }
 
     protected override void OnVisibilityChanged(bool visible)
@@ -99,6 +110,8 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
 
     private void LoadUIData()
     {
+        if (currentTurret == null) return;
+        if (inspectionView != null) inspectionView.Load(currentTurret);
         turretName.text = currentTurret.turretDefinition.turretName;
 
         LoadRangeData();
@@ -221,7 +234,7 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
 
     private void OnRotateLeftClicked()
     {
-        if (currentTurret == null)
+        if (currentTurret == null || !interactionOpen || IsSuppressed)
             return;
 
         currentTurret.RotateTurretAngle(-15);
@@ -229,7 +242,7 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
 
     private void OnRotateRightClicked()
     {
-        if (currentTurret == null)
+        if (currentTurret == null || !interactionOpen || IsSuppressed)
             return;
 
         currentTurret.RotateTurretAngle(15);
@@ -246,8 +259,7 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
     {
         if (currentTurret == null) return false;
         if (!base.TryOpenUI()) return false;
-        interactionOpen = true;
-        EnableUI();
+        ChangeState(ViewState.Inspect);
         LoadUIData();
 
         return true;
@@ -256,7 +268,7 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
     public override void TryCloseUI()
     {
         base.TryCloseUI();
-        interactionOpen = false;
+        ChangeState(ViewState.Preview);
         HandleCurrentTurret(TurretFinder.Instance != null ? TurretFinder.Instance.GetPointedTurret() : null);
     }
 

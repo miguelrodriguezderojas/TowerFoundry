@@ -54,4 +54,14 @@ public class TurretStats
             stat.ClearPreviewContributions();
         }
     }
+
+    // Compare the existing calculated values; do not apply contributions a second time.
+    public IEnumerable<KeyValuePair<TurretStatType, int>> GetPreviewChanges()
+    {
+        foreach (var stat in turretStats)
+        {
+            int delta = stat.GetCurrentPreviewValue() - stat.GetCurrentValue();
+            if (delta != 0) yield return new KeyValuePair<TurretStatType, int>(stat.statType, delta);
+        }
+    }
 }
