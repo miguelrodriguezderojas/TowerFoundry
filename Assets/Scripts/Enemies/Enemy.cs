@@ -27,29 +27,46 @@ public class Enemy : MonoBehaviour, IDamageable
     [SerializeField]
     private Animator animator;
 
-    private float idleTimer;
+    private float attackTimer;
 
     private static readonly int AttackHash = Animator.StringToHash("Attack");
 
-    private static readonly int MovingHash = Animator.StringToHash("Moving");
+    private static readonly int MoveHash = Animator.StringToHash("Move");
 
-    private static readonly int FinishAttackHash = Animator.StringToHash("FinishAttack");
+    private static readonly int StopHash = Animator.StringToHash("Stop");
 
     public void Initialize(EnemyDefinition definition, SpawnDirection spawnDirection)
     {
         this.definition = definition;
+
         this.spawnDirection = spawnDirection;
+
         agent = GetComponent<NavMeshAgent>();
+        
         agent.speed = definition.moveSpeed;
+        
         movement = new EnemyMovement(agent, definition);
+        
         health = new EnemyHealth(this, definition, EnemyManager.Instance, gearSpawner, deathParticlesPrefab, deathParticlesOrigin);
+        
         attack = Create(definition.attackType, transform, definition.attackStats);
+        
         health.OnHpModified += HandleHealthModified;
+        
         health.OnDied += HandleDied;
-        if (AttackableTargetManager.Instance != null) AttackableTargetManager.Instance.OnTargetsChanged += HandleTargetsChanged;
-        State = EnemyState.Moving;
-        FindTarget();
+        
+        if (AttackableTargetManager.Instance != null) 
+            AttackableTargetManager.Instance.OnTargetsChanged += HandleTargetsChanged;
+
+        State = EnemyState.Idle;
+        movement.Stop();
+
+        animator.ResetTrigger(MoveHash);
+        animator.ResetTrigger(AttackHash);
+        animator.ResetTrigger(StopHash);
+
         OnHpModified?.Invoke();
+        
         EnemyManager.Instance?.Register(this);
     }
 
@@ -71,14 +88,22 @@ public class Enemy : MonoBehaviour, IDamageable
             return;
         }
 
+        if(attackTimer > 0f)
+        {
+            attackTimer -= Time.deltaTime;
+
+            if (attackTimer < 0f)
+            {
+                attackTimer = 0f;
+            }     
+        }
+
+        Debug.Log(State);
+
         switch (State)
         {
             case EnemyState.Moving:
                 UpdateMoving();
-                break;
-
-            case EnemyState.Attacking:
-                UpdateAttacking();
                 break;
 
             case EnemyState.Idle:
@@ -87,26 +112,44 @@ public class Enemy : MonoBehaviour, IDamageable
         }
     }
 
+    #region Move
+
+    private void EnterMoving()
+    {
+        State = EnemyState.Moving;
+
+        movement.SetDestination(currentTarget.AttackPoint.position);
+
+        animator.ResetTrigger(StopHash);
+        animator.ResetTrigger(AttackHash);
+
+        animator.SetTrigger(MoveHash);
+    }
+
     private void UpdateMoving()
     {
-        if (!attack.IsInRange(currentTarget))
+        if(currentTarget == null)
         {
-            movement.SetDestination(
-                currentTarget.AttackPoint.position);
-
+            EnterIdle();
             return;
         }
 
-        movement.Stop();
-
-        StartAttack();
+        if (attack.IsInRange(currentTarget))
+        {
+            EnterIdle();
+        }
     }
+
+    #endregion
+
+    #region Attack
 
     private void StartAttack()
     {
         State = EnemyState.Attacking;
 
-        movement.Stop();
+        animator.ResetTrigger(MoveHash);
+        animator.ResetTrigger(StopHash);
 
         animator.SetTrigger(AttackHash);
     }
@@ -119,8 +162,7 @@ public class Enemy : MonoBehaviour, IDamageable
         if (movement.IsStunned)
             return;
 
-        if (currentTarget == null ||
-            !currentTarget.IsAvailable)
+        if (currentTarget == null || !currentTarget.IsAvailable)
             return;
 
         attack.Attack(currentTarget);
@@ -131,55 +173,48 @@ public class Enemy : MonoBehaviour, IDamageable
         if (State != EnemyState.Attacking)
             return;
 
-        State = EnemyState.Idle;
+        EnterIdle();
 
-        idleTimer = GetAttackCooldown();
-
-        animator.SetTrigger(FinishAttackHash);
+        attackTimer = GetAttackCooldown();
     }
 
     private float GetAttackCooldown()
     {
-        if (definition.attackStats.attackCooldown <= 0f)
-            return float.PositiveInfinity;
+        return definition.attackStats.attackCooldown;
+    }
 
-        return 1f /
-            definition.attackStats.attackCooldown;
+    #endregion
+
+    #region Idle
+
+    private void EnterIdle()
+    {
+        State = EnemyState.Idle;
+
+        movement.Stop();
+
+        animator.ResetTrigger(MoveHash);
+        animator.ResetTrigger(AttackHash);
+
+        animator.SetTrigger(StopHash);
     }
 
     private void UpdateIdle()
     {
         if (!attack.IsInRange(currentTarget))
         {
-            State = EnemyState.Moving;
-
-            movement.SetDestination(
-                currentTarget.AttackPoint.position);
-
-            return;
+            EnterMoving();
         }
-
-        movement.Stop();
-
-        idleTimer -= Time.deltaTime;
-
-        if (idleTimer > 0f)
-            return;
-
-        StartAttack();
-    }
-
-    private void UpdateAttacking()
-    {
-        movement.Stop();
-
-        if (currentTarget == null || !currentTarget.IsAvailable)
+        else
         {
-            attack.Cancel();
-            FindTarget();
-            return;
-        }
+            if(attackTimer <= 0f)
+            {
+                StartAttack();
+            }
+        } 
     }
+
+    #endregion
 
     public void TakeDamage(float amount) => health?.TakeDamage(amount);
     public void StopMovement(float time) => movement?.StopMovement(time);
@@ -228,13 +263,10 @@ public class Enemy : MonoBehaviour, IDamageable
 
     private void SetTarget(AttackableTarget target)
     {
-        if (currentTarget == target && target != null && target.IsAvailable) return;
+        if (currentTarget == target && target != null && target.IsAvailable) 
+            return;
+
         currentTarget = target;
-        attack?.Cancel();
-        if (currentTarget == null) { State = EnemyState.Moving; movement?.Stop(); return; }
-        State = EnemyState.Moving;
-        movement?.SetDestination(currentTarget.AttackPoint.position);
-        idleTimer = 0f;
     }
 
     private void HandleTargetsChanged(SpawnDirection direction)

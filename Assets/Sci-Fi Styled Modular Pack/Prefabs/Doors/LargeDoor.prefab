@@ -226,9 +226,12 @@ MonoBehaviour:
   direction: 0
   tier: 2
   attackPoint: {fileID: 4165328965407619660}
+  destroyableTargets:
+  - {fileID: 6962880218805832334}
   startsUnlocked: 1
   maxHealth: 1000
   unlockOnDestroyed: []
+  currentHealth: 0
 --- !u!1 &7163322424400494648
 GameObject:
   m_ObjectHideFlags: 0
@@ -240,6 +243,7 @@ GameObject:
   - component: {fileID: 8234225278761472179}
   - component: {fileID: 1117834652173087737}
   - component: {fileID: 5493659777956838474}
+  - component: {fileID: 6962880218805832334}
   m_Layer: 0
   m_Name: EnergyShield
   m_TagString: Untagged
@@ -319,3 +323,16 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &6962880218805832334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7163322424400494648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc22fb069fed2db47a778a64b28b74c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnergyShield
+  energyShield: {fileID: 7163322424400494648}

@@ -15,12 +15,15 @@ public class AttackableTarget : MonoBehaviour, IDamageable
     [SerializeField]
     private Transform attackPoint;
 
+    [SerializeField]
+    private List<DestroyableTarget> destroyableTargets;
+
     [Header("STATE")]
     [SerializeField]
     private bool startsUnlocked = false;
 
     [SerializeField]
-    private float maxHealth = 1000f;
+    private float maxHealth = 30f;
 
     [Header("UNLOCKS")]
     [SerializeField]
@@ -95,6 +98,9 @@ public class AttackableTarget : MonoBehaviour, IDamageable
 
         AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
 
-        gameObject.SetActive(false);
+        foreach(DestroyableTarget target in destroyableTargets)
+        {
+            target.Destroy();
+        }
     }
 }
