@@ -98,8 +98,6 @@ public class Enemy : MonoBehaviour, IDamageable
             }     
         }
 
-        Debug.Log(State);
-
         switch (State)
         {
             case EnemyState.Moving:
