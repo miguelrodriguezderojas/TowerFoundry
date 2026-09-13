@@ -25,6 +25,8 @@ public class HandWeaponCard : MonoBehaviour
     private void Awake()
     {
         LoadData();
+
+        weaponButton.onClick.AddListener(HandleWeaponButtonClicked);
     }
 
     private void LoadData()
@@ -37,5 +39,10 @@ public class HandWeaponCard : MonoBehaviour
         weaponName.text = definition.weaponName;
 
         weaponPrice.text = definition.price.ToString();
+    }
+
+    private void HandleWeaponButtonClicked()
+    {
+        OnWeaponCardClicked?.Invoke(definition);
     }
 }

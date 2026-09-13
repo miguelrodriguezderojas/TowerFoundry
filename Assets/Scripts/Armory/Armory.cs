@@ -23,17 +23,26 @@ public class Armory : MonoBehaviour, IInteractable
 
     private void HandleWeaponCardClicked(HandWeaponDefinition definition)
     {
-
+        TryBuyWeapon(definition);
     }
 
     private void TryBuyWeapon(HandWeaponDefinition definition)
     {
         if (PlayerInventory.Instance.IsInventoryFull())
             return;
+
+        if (!PlayerEconomy.Instance.CanAfford(definition.price))
+            return;
+
+        BuyWeapon(definition);
     }
 
-    private void BuyWeapon()
+    private void BuyWeapon(HandWeaponDefinition definition)
     {
+        HandWeapon weapon = Instantiate(definition.prefab);
 
+        weapon.PickUpItem(Player.Instance);
+
+        Player.Instance.CloseUI();
     }
 }

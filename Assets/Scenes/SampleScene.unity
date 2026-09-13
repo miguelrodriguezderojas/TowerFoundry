@@ -46996,6 +46996,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2065233530637209251, guid: 8bbd278c0d5c4284fbb2bfe8c07b6d4f, type: 3}
   m_PrefabInstance: {fileID: 1752585559}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &940041105 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1769551984458465440, guid: 73aa1fd43bf4d79408b49edef55815e4, type: 3}
+  m_PrefabInstance: {fileID: 9152635937555935646}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c62ca38029a7b4459fcfcbc5126edd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandWeaponCard
 --- !u!1001 &940570537
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -60929,7 +60940,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91b3c61fed2442919a892faf0c0c9880, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerEconomy
-  globalBalance: 90
+  globalBalance: 5000
 --- !u!1001 &1199241676
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -66924,6 +66935,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2065233530637209251, guid: 8bbd278c0d5c4284fbb2bfe8c07b6d4f, type: 3}
   m_PrefabInstance: {fileID: 934683526}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1356723010 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1769551984458465440, guid: 73aa1fd43bf4d79408b49edef55815e4, type: 3}
+  m_PrefabInstance: {fileID: 703194211}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c62ca38029a7b4459fcfcbc5126edd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandWeaponCard
 --- !u!1001 &1360851401
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -89515,6 +89537,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 469248, guid: 3845c7234a0ed4843ba4e38e2404f54d, type: 3}
   m_PrefabInstance: {fileID: 1875726126}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1876577489 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1769551984458465440, guid: 73aa1fd43bf4d79408b49edef55815e4, type: 3}
+  m_PrefabInstance: {fileID: 740935589}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c62ca38029a7b4459fcfcbc5126edd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandWeaponCard
 --- !u!4 &1877220307 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 470254, guid: b49fb96050ea0ad4790b0f550fb5f1c6, type: 3}
@@ -93029,6 +93062,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4084461560961108140, guid: 73aa1fd43bf4d79408b49edef55815e4, type: 3}
   m_PrefabInstance: {fileID: 1934855822}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1934855824 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1769551984458465440, guid: 73aa1fd43bf4d79408b49edef55815e4, type: 3}
+  m_PrefabInstance: {fileID: 1934855822}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c62ca38029a7b4459fcfcbc5126edd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandWeaponCard
 --- !u!1001 &1940593727
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -97917,7 +97961,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArmoryUI
   layout: {fileID: 1668596365}
-  weaponCards: []
+  weaponCards:
+  - {fileID: 940041105}
+  - {fileID: 1356723010}
+  - {fileID: 1876577489}
+  - {fileID: 1934855824}
   equippedWeaponsPrefab: {fileID: 7566575667571431018, guid: 2e7ca56cbab86d840ad381acb7e06fc4, type: 3}
   equippedWeaponsParent: {fileID: 856864073}
   backdropCloseButton: {fileID: 2011283309}
@@ -103753,7 +103801,7 @@ PrefabInstance:
       objectReference: {fileID: 2064419664}
     - target: {fileID: 7091641459987162024, guid: 065fbe97161767d48b66f38796ce4b88, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 22
+      value: 11
       objectReference: {fileID: 0}
     - target: {fileID: 7091641459987162024, guid: 065fbe97161767d48b66f38796ce4b88, type: 3}
       propertyPath: m_LocalPosition.y
@@ -103761,7 +103809,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7091641459987162024, guid: 065fbe97161767d48b66f38796ce4b88, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 14
+      value: 15
       objectReference: {fileID: 0}
     - target: {fileID: 7091641459987162024, guid: 065fbe97161767d48b66f38796ce4b88, type: 3}
       propertyPath: m_LocalRotation.w

@@ -78,8 +78,6 @@ public abstract class HandWeapon : Holdable, IInteractable
         isReloading = true;
         triggerHeld = false;
 
-        Debug.Log("Starting reload");
-
         yield return new WaitForSeconds(definition.reloadTime);
 
         int missingAmmo = definition.magazineSize - currentAmmoInMagazine;
@@ -94,8 +92,6 @@ public abstract class HandWeapon : Holdable, IInteractable
         reloadCoroutine = null;
 
         OnWeaponUpdated?.Invoke(this);
-
-        Debug.Log("Ending reload");
     }
 
     public void Interact(Player player)
