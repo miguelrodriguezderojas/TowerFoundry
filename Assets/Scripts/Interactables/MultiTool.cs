@@ -59,6 +59,9 @@ public class MultiTool : Holdable, IInteractable, IPlayerCurrencyContainer
     [SerializeField]
     private LayerMask aimLayer;
 
+    [SerializeField]
+    private StorageUI storageUI;
+
     public override void BindEvents()
     {
         collector.OnScrewCollected += HandleGearCollected;
@@ -83,6 +86,7 @@ public class MultiTool : Holdable, IInteractable, IPlayerCurrencyContainer
             if (suctionVFX != null)
                 suctionVFX.Configure(attractionPoint, radius, angle);
         }
+        EnableStorageUI(false);
     }
 
     private void Update()
@@ -102,6 +106,8 @@ public class MultiTool : Holdable, IInteractable, IPlayerCurrencyContainer
             return;
 
         PickUpItem(player);
+
+        EnableStorageUI(true);
     }
 
     public override void UseItem(Player player)
@@ -151,6 +157,7 @@ public class MultiTool : Holdable, IInteractable, IPlayerCurrencyContainer
     {
         CancelUseItem(player);
         base.DropItem(player, dropOrigin);
+        EnableStorageUI(false);
     }
 
     public override void AlternativeUseItem(Player player)
@@ -209,5 +216,10 @@ public class MultiTool : Holdable, IInteractable, IPlayerCurrencyContainer
             return;
 
         transferParticles.transform.forward = direction.normalized;
+    }
+
+    private void EnableStorageUI(bool enabled)
+    {
+        storageUI.gameObject.SetActive(enabled);
     }
 }
