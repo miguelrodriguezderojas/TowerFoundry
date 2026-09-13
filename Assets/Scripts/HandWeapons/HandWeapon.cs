@@ -225,6 +225,7 @@ public abstract class HandWeapon : Holdable, IInteractable
     public void AddMagazine()
     {
         currentAmmoReserve += definition.magazineSize;
+        OnWeaponUpdated?.Invoke(this);
     }
 }
 
