@@ -9,6 +9,7 @@ public class HandWeaponDefinition : ScriptableObject
     public int price;
     public FireMode fireMode;
     public int magazineSize = 30;
+    public int magazinePrice = 10;
     public int startingAmmo = 120;
     public float reloadTime = 1f;
     public HandWeapon prefab;

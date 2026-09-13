@@ -10,6 +10,8 @@ public class ArmoryUI : CoordinatedUI
 
     protected override GameObject UIRoot => layout;
 
+    protected override bool ClosesOtherInterfaces => true;
+
     [SerializeField]
     private List<HandWeaponCard> weaponCards = new List<HandWeaponCard>();
 
@@ -23,6 +25,10 @@ public class ArmoryUI : CoordinatedUI
     private Button backdropCloseButton;
 
     public event Action<HandWeaponDefinition> OnWeaponCardClicked;
+
+    public event Action<HandWeapon> OnWeaponAmmoClicked;
+
+    private List<EquippedWeaponCard> equippedWeapons = new List<EquippedWeaponCard>();
 
     protected override void Awake()
     {
@@ -62,11 +68,20 @@ public class ArmoryUI : CoordinatedUI
         {
             EquippedWeaponCard equippedWeapon = Instantiate(equippedWeaponsPrefab, equippedWeaponsParent);
             equippedWeapon.LoadData((HandWeapon)weapon.item);
+            equippedWeapons.Add(equippedWeapon);
+            equippedWeapon.OnWeaponAmmoBought += HandleAmmoBuyClicked;
         }
     }
 
     public void ClearEquippedWeapons()
     {
+        foreach(EquippedWeaponCard equippedWeapon in equippedWeapons)
+        {
+            equippedWeapon.OnWeaponAmmoBought -= HandleAmmoBuyClicked;
+        }
+
+        equippedWeapons.Clear();
+
         int childCount = equippedWeaponsParent.childCount;
 
         for (int i = 0; i < childCount; i++)
@@ -83,5 +98,10 @@ public class ArmoryUI : CoordinatedUI
     private void HandleWeaponCardClicked(HandWeaponDefinition definition)
     {
         OnWeaponCardClicked?.Invoke(definition);
+    }
+
+    private void HandleAmmoBuyClicked(HandWeapon weapon)
+    {
+        OnWeaponAmmoClicked?.Invoke(weapon);
     }
 }

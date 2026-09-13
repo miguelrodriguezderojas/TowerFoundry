@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class Armory : MonoBehaviour, IInteractable
@@ -12,6 +13,8 @@ public class Armory : MonoBehaviour, IInteractable
         if (armoryUI != null)
         {
             armoryUI.OnWeaponCardClicked += HandleWeaponCardClicked;
+
+            armoryUI.OnWeaponAmmoClicked += HandleWeaponAmmoClicked;
         }
     }
 
@@ -46,5 +49,25 @@ public class Armory : MonoBehaviour, IInteractable
         weapon.PickUpItem(Player.Instance);
 
         Player.Instance.CloseUI();
+    }
+
+    private void HandleWeaponAmmoClicked(HandWeapon weapon)
+    {
+        TryBuyMagazine(weapon);
+    }
+
+    private void TryBuyMagazine(HandWeapon weapon)
+    {
+        if (!PlayerEconomy.Instance.CanAfford(weapon.GetHandWeaponDefinition().magazinePrice))
+            return;
+
+        BuyMagazine(weapon);
+    }
+
+    private void BuyMagazine(HandWeapon weapon)
+    {
+        PlayerEconomy.Instance.TrySpend(weapon.GetHandWeaponDefinition().magazinePrice);
+
+        weapon.AddMagazine();
     }
 }

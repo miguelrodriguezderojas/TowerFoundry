@@ -221,6 +221,11 @@ public abstract class HandWeapon : Holdable, IInteractable
     {
         return definition;
     }
+
+    public void AddMagazine()
+    {
+        currentAmmoReserve += definition.magazineSize;
+    }
 }
 
 public enum FireMode
