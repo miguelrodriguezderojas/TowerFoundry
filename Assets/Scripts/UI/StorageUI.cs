@@ -1,3 +1,4 @@
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 
@@ -9,12 +10,10 @@ public class StorageUI : MonoBehaviour
     [SerializeField]
     private TextMeshProUGUI amountText;
 
-    private IScrewStorage ScrewStorage => storage as IScrewStorage;
+    [SerializeField] private StorageReadoutFeedback feedback;
+    private int? displayedAmount;
 
-    private void Start()
-    {
-        LoadAmount();
-    }
+    private IScrewStorage ScrewStorage => storage as IScrewStorage;
 
     private void OnEnable()
     {
@@ -22,6 +21,9 @@ public class StorageUI : MonoBehaviour
             localStorage.OnAmountChanged += LoadAmount;
         else if (storage is PlayerEconomyDepositPoint depositPoint)
             depositPoint.OnAmountChanged += LoadAmount;
+
+        displayedAmount = null;
+        LoadAmount();
     }
 
     private void OnDisable()
@@ -34,6 +36,11 @@ public class StorageUI : MonoBehaviour
 
     private void LoadAmount()
     {
-        amountText.text = (ScrewStorage?.CurrentAmount ?? 0).ToString();
+        int amount = ScrewStorage?.CurrentAmount ?? 0;
+        if (amountText == null) return;
+        amountText.text = amount.ToString("N0", CultureInfo.InvariantCulture);
+        if (displayedAmount.HasValue && displayedAmount.Value != amount && feedback != null)
+            feedback.PlayUpdate();
+        displayedAmount = amount;
     }
 }
