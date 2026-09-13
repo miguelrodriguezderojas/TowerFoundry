@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using static UnityEditor.Progress;
 
 public class PlayerInventory : MonoBehaviour, IGameSystem
 {
@@ -60,6 +62,8 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
     {
         inventorySlots[index].SetSlotItem(item);
 
+        item.inventorySlotIndex = index;
+
         currentSlotIndex = index;
 
         Player.Instance.PickUpItem(item);
@@ -88,7 +92,12 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
 
     public void DropItem(int index)
     {
-        inventorySlots[index].DropItem();
+        Holdable droppedItem = inventorySlots[index].DropItem();
+
+        if (droppedItem == null)
+            return;
+
+        droppedItem.inventorySlotIndex = -1;
 
         OnDroppedItem?.Invoke(index);
 
@@ -111,7 +120,8 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
         if (item == null || !ContainsItem(item) || !item.isHeld) return false;
         int index = GetIndexOfItem(item);
         Player.Instance.UnequipItem(false);
-        inventorySlots[index].DropItem();
+        Holdable mountedItem = inventorySlots[index].DropItem();
+        mountedItem.inventorySlotIndex = -1;
         OnDroppedItem?.Invoke(index);
         return true;
     }
@@ -121,7 +131,7 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
         return inventorySlots[index].IsEmpty();
     }
 
-    private bool IsInventoryFull()
+    public bool IsInventoryFull()
     {
         for(int i = 0; i < inventorySize; i++)
         {
@@ -163,6 +173,34 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
     private bool ContainsItem(Holdable item)
     {
         return inventorySlots.Any(x => x.ContainsItem(item));
+    }
+
+    public List<InventoryItem> GetInventoryWeapons()
+    {
+        List<InventoryItem > weapons = new List<InventoryItem>();
+
+        for(int i = 0; i < inventorySize; i++)
+        {
+            Holdable item = GetItemAtSlot(i);
+
+            if (item == null)
+                continue;
+
+            HandWeapon weapon = item as HandWeapon;
+
+            if (weapon == null)
+                continue;
+
+            InventoryItem weaponItem = new InventoryItem()
+            {
+                slotIndex = i,
+                item = weapon
+            };
+
+            weapons.Add(weaponItem);
+        }
+
+        return weapons;
     }
 
     #region Inputs
@@ -254,4 +292,11 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
     }
 
     #endregion
+}
+
+public struct InventoryItem
+{
+    public int slotIndex;
+
+    public Holdable item;
 }

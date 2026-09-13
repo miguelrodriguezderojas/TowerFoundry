@@ -215,6 +215,16 @@ public abstract class HandWeapon : Holdable, IInteractable
 
         Debug.Log("Reload cancelled");
     }
+
+    public override Sprite GetItemSprite()
+    {
+        return definition.icon;
+    }
+
+    public HandWeaponDefinition GetHandWeaponDefinition()
+    {
+        return definition;
+    }
 }
 
 public enum FireMode

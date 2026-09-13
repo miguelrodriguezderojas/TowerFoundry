@@ -4,6 +4,9 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Tower Foundry/Hand Weapon Definition")]
 public class HandWeaponDefinition : ScriptableObject
 {
+    public string weaponName;
+    public Sprite icon;
+    public int price;
     public FireMode fireMode;
     public int magazineSize = 30;
     public int startingAmmo = 120;

@@ -21,9 +21,11 @@ public class InventorySlot
         return slotItem;
     }
 
-    public void DropItem()
+    public Holdable DropItem()
     {
+        Holdable droppedItem = slotItem;
         slotItem = null;
+        return droppedItem;
     }
 
     public bool IsEmpty()

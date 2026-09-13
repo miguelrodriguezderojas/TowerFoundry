@@ -30,6 +30,8 @@ public abstract class Holdable : MonoBehaviour
     [SerializeField]
     private Collider interactionCollider;
 
+    public int inventorySlotIndex;
+
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody>();
