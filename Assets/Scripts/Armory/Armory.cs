@@ -39,6 +39,8 @@ public class Armory : MonoBehaviour, IInteractable
 
     private void BuyWeapon(HandWeaponDefinition definition)
     {
+        PlayerEconomy.Instance.TrySpend(definition.price);
+
         HandWeapon weapon = Instantiate(definition.prefab);
 
         weapon.PickUpItem(Player.Instance);
