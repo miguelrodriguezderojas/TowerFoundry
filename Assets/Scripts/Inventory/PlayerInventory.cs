@@ -62,6 +62,8 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
     {
         inventorySlots[index].SetSlotItem(item);
 
+        RegisterCurrencyContainer(item);
+
         item.inventorySlotIndex = index;
 
         currentSlotIndex = index;
@@ -82,6 +84,7 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
             return false;
 
         inventorySlots[index].SetSlotItem(item);
+        RegisterCurrencyContainer(item);
         item.StoreInInventory(Player.Instance);
         OnPickedUpItem?.Invoke(item, index);
         // An empty selected slot must stay in sync with the held-item controller.
@@ -98,6 +101,8 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
             return;
 
         droppedItem.inventorySlotIndex = -1;
+
+        UnregisterCurrencyContainer(droppedItem);
 
         OnDroppedItem?.Invoke(index);
 
@@ -121,9 +126,22 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
         int index = GetIndexOfItem(item);
         Player.Instance.UnequipItem(false);
         Holdable mountedItem = inventorySlots[index].DropItem();
+        UnregisterCurrencyContainer(mountedItem);
         mountedItem.inventorySlotIndex = -1;
         OnDroppedItem?.Invoke(index);
         return true;
+    }
+
+    private static void RegisterCurrencyContainer(Holdable item)
+    {
+        if (item is IPlayerCurrencyContainer container)
+            PlayerEconomy.Instance.RegisterOwnedContainer(container);
+    }
+
+    private static void UnregisterCurrencyContainer(Holdable item)
+    {
+        if (item is IPlayerCurrencyContainer container && PlayerEconomy.Instance != null)
+            PlayerEconomy.Instance.UnregisterOwnedContainer(container);
     }
 
     private bool IsSlotEmpty(int index)

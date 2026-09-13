@@ -11,9 +11,9 @@ public class StorageFinder : MonoBehaviour
     [SerializeField]
     private int detectionRange;
 
-    private ScrewStorage currentStorage;
+    private IScrewStorage currentStorage;
 
-    public event Action<ScrewStorage> OnCurrentStoragerChanged;
+    public event Action<IScrewStorage> OnCurrentStoragerChanged;
 
     private void Awake()
     {
@@ -29,11 +29,18 @@ public class StorageFinder : MonoBehaviour
     {
         Ray ray = new(Camera.main.transform.position, Camera.main.transform.forward);
 
-        ScrewStorage storage = null;
+        IScrewStorage storage = null;
 
         if (Physics.Raycast(ray, out RaycastHit hit, detectionRange, storageLayer))
         {
-            storage = hit.collider.GetComponentInParent<ScrewStorage>();
+            foreach (MonoBehaviour component in hit.collider.GetComponentsInParent<MonoBehaviour>())
+            {
+                if (component is IScrewStorage screwStorage)
+                {
+                    storage = screwStorage;
+                    break;
+                }
+            }
         }
 
         if (storage == currentStorage)

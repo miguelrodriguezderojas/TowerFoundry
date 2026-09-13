@@ -1,7 +1,9 @@
 using UnityEngine;
 
-public class MultiTool : Holdable, IInteractable
+public class MultiTool : Holdable, IInteractable, IPlayerCurrencyContainer
 {
+    public int CurrentAmount => storage != null ? storage.CurrentAmount : 0;
+    public event System.Action OnCurrencyChanged;
     private MultiToolAttractor attractor;
 
     private MultiToolTransfer transfer;
@@ -60,11 +62,13 @@ public class MultiTool : Holdable, IInteractable
     public override void BindEvents()
     {
         collector.OnScrewCollected += HandleGearCollected;
+        transfer.BindEvents();
     }
 
     public override void UnbindEvents()
     {
         collector.OnScrewCollected -= HandleGearCollected;
+        transfer.UnbindEvents();
     }
 
     protected override void Awake()
@@ -72,6 +76,7 @@ public class MultiTool : Holdable, IInteractable
         base.Awake();
         transfer = new MultiToolTransfer(toolStorage, amountPerTick, interval);
         attractor = new MultiToolAttractor(attractionPoint, radius, angle, searchInterval, gearLayer);
+        storage.OnAmountChanged += HandleCurrencyChanged;
         if (attractParticles != null)
         {
             suctionVFX = attractParticles.GetComponent<MultiToolSuctionVFX>();
@@ -120,6 +125,20 @@ public class MultiTool : Holdable, IInteractable
         else if (attractParticles != null)
             attractParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
     }
+
+    private void OnDestroy()
+    {
+        if (storage != null)
+            storage.OnAmountChanged -= HandleCurrencyChanged;
+    }
+
+    public void Add(int amount) => storage.Add(amount);
+
+    public int Remove(int amount) => storage.Remove(amount);
+
+    public bool CanAfford(int amount) => storage.CanAfford(amount);
+
+    private void HandleCurrencyChanged() => OnCurrencyChanged?.Invoke();
 
     private void OnDisable()
     {

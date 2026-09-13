@@ -4,10 +4,12 @@ using UnityEngine;
 public class StorageUI : MonoBehaviour
 {
     [SerializeField]
-    private ScrewStorage storage;
+    private MonoBehaviour storage;
 
     [SerializeField]
     private TextMeshProUGUI amountText;
+
+    private IScrewStorage ScrewStorage => storage as IScrewStorage;
 
     private void Start()
     {
@@ -16,16 +18,22 @@ public class StorageUI : MonoBehaviour
 
     private void OnEnable()
     {
-        storage.OnAmountChanged += LoadAmount;
+        if (storage is ScrewStorage localStorage)
+            localStorage.OnAmountChanged += LoadAmount;
+        else if (storage is PlayerEconomyDepositPoint depositPoint)
+            depositPoint.OnAmountChanged += LoadAmount;
     }
 
     private void OnDisable()
     {
-        storage.OnAmountChanged -= LoadAmount;
+        if (storage is ScrewStorage localStorage)
+            localStorage.OnAmountChanged -= LoadAmount;
+        else if (storage is PlayerEconomyDepositPoint depositPoint)
+            depositPoint.OnAmountChanged -= LoadAmount;
     }
 
     private void LoadAmount()
     {
-        amountText.text = storage.CurrentAmount.ToString();
+        amountText.text = (ScrewStorage?.CurrentAmount ?? 0).ToString();
     }
 }

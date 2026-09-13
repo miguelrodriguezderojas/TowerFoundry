@@ -49,17 +49,17 @@ public static class WorkbenchTerminalValidation
                 while(iterator.Next(true))if(iterator.propertyType==SerializedPropertyType.ObjectReference)
                     Check(iterator.objectReferenceValue!=null||iterator.objectReferenceEntityIdValue==default,"Broken reference: "+component.name+"/"+iterator.propertyPath);
             }
-            var storage=Make("Validation funds").AddComponent<ScrewStorage>();storage.Add(10000);
-            var bench=Make("Validation workbench").AddComponent<WorkBench>();Set(bench,"workBenchUI",w);Set(bench,"storage",storage);Set(bench,"spawnPoint",Make("Spawn point").transform);Call(bench,"OnEnable");
+            var economy=Make("Validation funds").AddComponent<PlayerEconomy>();economy.Add(10000);
+            var bench=Make("Validation workbench").AddComponent<WorkBench>();Set(bench,"workBenchUI",w);Set(bench,"playerEconomy",economy);Set(bench,"spawnPoint",Make("Spawn point").transform);Call(bench,"OnEnable");
             var player=Make("Validation player").AddComponent<Player>();Player.Instance=player;
-            w.SetCurrentBalanceUI(storage.CurrentAmount);
+            w.SetCurrentBalanceUI(economy.AvailableBalance);
             var locked=w.moduleCards.First(c=>manager.GetItemState(c.moduleTechTreeDefinition)==TechTreeItemState.Locked);
             Check(!locked.GetComponent<Button>().interactable,"Locked card must reject clicks");
             var available=w.moduleCards.First(c=>manager.GetItemState(c.moduleTechTreeDefinition)==TechTreeItemState.Available);
-            var item=available.moduleTechTreeDefinition;int before=storage.CurrentAmount;
+            var item=available.moduleTechTreeDefinition;int before=economy.AvailableBalance;
             Call(available,"ClickBuyModule");
             Check(manager.GetItemState(item)==TechTreeItemState.Unlocked,"Unlock action failed");
-            Check(storage.CurrentAmount==before-item.UnlockCost,"Unlock debit mismatch");
+            Check(economy.AvailableBalance==before-item.UnlockCost,"Unlock debit mismatch");
             Check(Get<GameObject>(available,"produceSection").activeSelf,"Unlock UI did not update");
             foreach(var card in w.moduleCards)
             {
@@ -67,18 +67,18 @@ public static class WorkbenchTerminalValidation
                 Check(Get<GameObject>(card,state==TechTreeItemState.Locked?"lockedSection":state==TechTreeItemState.Available?"researchSection":"produceSection").activeSelf,"Dependent card stale: "+card.name);
             }
             var dependent=w.moduleCards.First(c=>c.moduleTechTreeDefinition.Prerequisites.Contains(item));
-            before=storage.CurrentAmount;Call(dependent,"ClickBuyModule");
-            Check(storage.CurrentAmount==before-dependent.moduleTechTreeDefinition.UnlockCost,"Paid research debit mismatch");
+            before=economy.AvailableBalance;Call(dependent,"ClickBuyModule");
+            Check(economy.AvailableBalance==before-dependent.moduleTechTreeDefinition.UnlockCost,"Paid research debit mismatch");
             Check(manager.GetItemState(dependent.moduleTechTreeDefinition)==TechTreeItemState.Unlocked,"Dependent research failed");
-            storage.Remove(storage.CurrentAmount);
+            economy.TrySpend(economy.AvailableBalance);
             Check(!available.GetComponent<Button>().interactable,"Insufficient funds must disable action");
             Check(Get<TextMeshProUGUI>(available,"statusLabel").text.Contains("Insufficient funds"),"Missing funds feedback");
             int count=scene.GetRootGameObjects().Length;Call(available,"ClickBuyModule");Check(count==scene.GetRootGameObjects().Length,"Unaffordable purchase spawned a module");
-            storage.Add(10000);before=storage.CurrentAmount;Call(available,"ClickBuyModule");
+            economy.Add(10000);before=economy.AvailableBalance;Call(available,"ClickBuyModule");
             foreach(var spawned in Resources.FindObjectsOfTypeAll<WorldModule>().Except(originalModules).Where(m=>m.gameObject.scene.IsValid())) SceneManager.MoveGameObjectToScene(spawned.gameObject,scene);
-            Check(storage.CurrentAmount==before-item.Module.price,"Purchase debit mismatch");
+            Check(economy.AvailableBalance==before-item.Module.price,"Purchase debit mismatch");
             Check(scene.GetRootGameObjects().Any(g=>g.GetComponent<WorldModule>()!=null),"Purchase did not spawn WorldModule in preview scene");
-            Check(Get<TextMeshProUGUI>(w,"currentBalance").text==storage.CurrentAmount.ToString(),"Balance label stale");
+            Check(Get<TextMeshProUGUI>(w,"currentBalance").text==economy.AvailableBalance.ToString(),"Balance label stale");
             var main=w.GetComponentInChildren<TabView>(true);var sub=w.GetComponentInChildren<TabViewSimple>(true);
             for(int i=0;i<4;i++){main.CurrentIndex=i;Check(main.transform.Find("ViewGroup").GetChild(i).gameObject.activeSelf,"Main tab failed");}
             main.CurrentIndex=2;

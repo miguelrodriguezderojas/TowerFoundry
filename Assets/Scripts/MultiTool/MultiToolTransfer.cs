@@ -14,6 +14,8 @@ public class MultiToolTransfer
 
     private float nextTransfer;
 
+    private bool eventsBound;
+
     public MultiToolTransfer(ScrewStorage toolStorage, int amountPerTick, float interval)
     {
         this.toolStorage = toolStorage;
@@ -23,12 +25,23 @@ public class MultiToolTransfer
 
     public void BindEvents()
     {
+        if (eventsBound || StorageFinder.Instance == null)
+            return;
+
         StorageFinder.Instance.OnCurrentStoragerChanged += HandleStorage;
+        eventsBound = true;
     }
 
     public void UnbindEvents()
     {
-        StorageFinder.Instance.OnCurrentStoragerChanged -= HandleStorage;
+        if (!eventsBound)
+            return;
+
+        if (StorageFinder.Instance != null)
+            StorageFinder.Instance.OnCurrentStoragerChanged -= HandleStorage;
+
+        eventsBound = false;
+        target = null;
     }
 
     public void Tick()
@@ -54,7 +67,7 @@ public class MultiToolTransfer
         active = false;
     }
 
-    private void HandleStorage(ScrewStorage storage)
+    private void HandleStorage(IScrewStorage storage)
     {
         target = storage;
     }

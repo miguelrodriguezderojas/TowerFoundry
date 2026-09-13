@@ -12,6 +12,9 @@ public class ScrewStorage : MonoBehaviour, IScrewStorage
 
     public void Add(int amount)
     {
+        if (amount <= 0)
+            return;
+
         currentAmount += amount;
 
         OnAmountChanged?.Invoke();
@@ -19,6 +22,9 @@ public class ScrewStorage : MonoBehaviour, IScrewStorage
 
     public int Remove(int amount)
     {
+        if (amount <= 0)
+            return 0;
+
         int removed = Mathf.Min(amount, currentAmount);
 
         currentAmount -= removed;

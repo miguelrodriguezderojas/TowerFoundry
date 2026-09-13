@@ -66,10 +66,10 @@ public static class WorkbenchTechTreeValidation
             var manager = host.AddComponent<TechTreeManager>(); singleton.SetValue(null, manager); Set(manager, "techTreeDefinition", definition);
             var clone = UnityEngine.Object.Instantiate(source.gameObject, host.transform, false); clone.SetActive(true);
             var w = clone.GetComponent<WorkBenchUI>(); var ui = clone.GetComponent<TechTreeUI>(); Set(ui, "definition", definition);
-            var storage = host.AddComponent<ScrewStorage>(); storage.Add(1000);
-            var bench = host.AddComponent<WorkBench>(); Set(bench, "workBenchUI", w); Set(bench, "storage", storage); Set(bench, "spawnPoint", host.transform);
+            var economy = host.AddComponent<PlayerEconomy>(); economy.Add(1000);
+            var bench = host.AddComponent<WorkBench>(); Set(bench, "workBenchUI", w); Set(bench, "playerEconomy", economy); Set(bench, "spawnPoint", host.transform);
             // Subscribe before InitializeWorld creates new nodes, as happens with scene OnEnable.
-            Call(bench, "OnEnable"); w.InitializeWorld().GetAwaiter().GetResult(); w.TryOpenUI(); w.SetCurrentBalanceUI(storage.CurrentAmount);
+            Call(bench, "OnEnable"); w.InitializeWorld().GetAwaiter().GetResult(); w.TryOpenUI(); w.SetCurrentBalanceUI(economy.AvailableBalance);
             Check(w.moduleCards.Count == 6, "Not all definition items generated automatically");
             var branch = ui.Branches.First(view => view.Connections.Edges.Count > 0);
             Check(branch.Connections.Edges.Count == 7, "Expected one edge for every prerequisite");
@@ -79,8 +79,8 @@ public static class WorkbenchTechTreeValidation
             Check(branch.Content.rect.width > branch.Scroll.viewport.rect.width, "Wide graph must overflow viewport");
             branch.Scroll.horizontalNormalizedPosition = 1; Check(branch.Scroll.horizontalNormalizedPosition > .99f, "Horizontal scrolling failed");
             var nodeA = w.moduleCards.First(card => card.moduleTechTreeDefinition == a);
-            int before = storage.CurrentAmount; Call(nodeA, "ClickBuyModule");
-            Check(storage.CurrentAmount == before - 25 && manager.GetItemState(a) == TechTreeItemState.Unlocked, "Generated node not connected to research action");
+            int before = economy.AvailableBalance; Call(nodeA, "ClickBuyModule");
+            Check(economy.AvailableBalance == before - 25 && manager.GetItemState(a) == TechTreeItemState.Unlocked, "Generated node not connected to research action");
             var edgeAB = branch.Connections.Edges.First(edge => edge.prerequisite == a && edge.dependent == b);
             Check(edgeAB.color.g > .5f && edgeAB.color.r > .9f, "Available path not highlighted after unlock");
             var oldEndpoint = branch.Connections.Endpoint(edgeAB.from, true);
@@ -92,8 +92,8 @@ public static class WorkbenchTechTreeValidation
             Check(ui.Rebuild() && w.moduleCards.Count == 7, "Rebuild created duplicate nodes");
             foreach (var prerequisite in new[] { b, c, d, e, f }) manager.UnlockItem(prerequisite);
             var nodeG = w.moduleCards.First(card => card.moduleTechTreeDefinition == g);
-            before = storage.CurrentAmount; Call(nodeG, "ClickBuyModule");
-            Check(storage.CurrentAmount == before - 25, "Rebuilt node had missing or duplicate purchase listener");
+            before = economy.AvailableBalance; Call(nodeG, "ClickBuyModule");
+            Check(economy.AvailableBalance == before - 25, "Rebuilt node had missing or duplicate purchase listener");
             // Cross-category dependencies must bring their ancestors, rather than dropping edges.
             e.Module.slot = ModuleSlot.Battery; Check(ui.Rebuild(), "Cross-category rebuild failed");
             var battery = ui.Branches.First(view => view.Slot == ModuleSlot.Battery);

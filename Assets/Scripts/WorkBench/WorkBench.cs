@@ -8,28 +8,23 @@ public class WorkBench : MonoBehaviour, IInteractable
     private WorkBenchUI workBenchUI;
 
     [SerializeField]
-    private ScrewStorage storage;
-
-    [SerializeField]
     private Transform spawnPoint;
 
     private void Start()
     {
         UpdateCurrentBalance();
+
+        PlayerEconomy.Instance.OnAvailableBalanceChanged += UpdateCurrentBalance;
     }
 
     private void OnEnable()
     {
         workBenchUI.OnModuleCardClicked += HandleModuleCardClick;
-
-        storage.OnAmountChanged += UpdateCurrentBalance;
     }
 
     private void OnDisable()
     {
         workBenchUI.OnModuleCardClicked -= HandleModuleCardClick;
-
-        storage.OnAmountChanged -= UpdateCurrentBalance;
     }
 
     public void Interact(Player player)
@@ -56,7 +51,7 @@ public class WorkBench : MonoBehaviour, IInteractable
 
     private void TryBuyModule(ModuleDefinition module)
     {
-        if (storage.CanAfford(module.price))
+        if (PlayerEconomy.Instance.TrySpend(module.price))
         {
             BuyModule(module);
         }
@@ -68,8 +63,6 @@ public class WorkBench : MonoBehaviour, IInteractable
 
     private void BuyModule(ModuleDefinition module)
     {
-        storage.Remove(module.price);
-
         WorldModule worldModule = Instantiate(module.modulePrefab, null);
         worldModule.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
 
@@ -78,7 +71,7 @@ public class WorkBench : MonoBehaviour, IInteractable
 
     private void TryUnlockModule(TechTreeItemDefinition item)
     {
-        if (storage.CanAfford(item.UnlockCost))
+        if (PlayerEconomy.Instance.TrySpend(item.UnlockCost))
         {
             UnlockModule(item);
         }
@@ -86,13 +79,11 @@ public class WorkBench : MonoBehaviour, IInteractable
 
     private void UnlockModule(TechTreeItemDefinition item)
     {
-        storage.Remove(item.UnlockCost);
-
         TechTreeManager.Instance.UnlockItem(item);
     }
 
-    private void UpdateCurrentBalance()
+    private void UpdateCurrentBalance(int _ = 0)
     {
-        workBenchUI.SetCurrentBalanceUI(storage.CurrentAmount);
+        workBenchUI.SetCurrentBalanceUI(PlayerEconomy.Instance.AvailableBalance);
     }
 }
