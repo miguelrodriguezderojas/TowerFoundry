@@ -18,6 +18,7 @@ public class Enemy : MonoBehaviour, IDamageable
     [SerializeField] private Transform deathParticlesOrigin;
 
     private NavMeshAgent agent;
+    [SerializeField]
     private AttackableTarget currentTarget;
     private EnemyMovement movement;
     private EnemyHealth health;
@@ -288,6 +289,9 @@ public class Enemy : MonoBehaviour, IDamageable
             return;
 
         currentTarget = target;
+
+        if(State == EnemyState.Moving)
+            movement.SetDestination(currentTarget.AttackPoint.position);
     }
 
     private void HandleTargetsChanged(SpawnDirection direction)
