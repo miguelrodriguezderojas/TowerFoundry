@@ -99,18 +99,20 @@ public class WorldModule : Holdable, IInteractable
         if (currentPointedTurret == null)
             return;
 
+        TurretStatus turretStatus = currentPointedTurret.GetTurretStatus();
+
         PreviewData previewData = currentPointedTurret.GetPreviewData(Built);
 
         if (previewData.Anchorage == null)
             return;
 
-        if (previewData.ValidWeight)
+        if (!previewData.ValidWeight || turretStatus == TurretStatus.Blocked)
         {
-            preview.PlaceValidPreview(previewData.Anchorage.transform);
+            preview.PlaceWrongPreview(previewData.Anchorage.transform);
         }
         else
         {
-            preview.PlaceWrongPreview(previewData.Anchorage.transform);
+            preview.PlaceValidPreview(previewData.Anchorage.transform);
         }
     }
 

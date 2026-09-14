@@ -10,32 +10,38 @@ public class TurretStatusLight : MonoBehaviour
     private List<MeshRenderer> meshRenderers = new List<MeshRenderer>();
 
     [SerializeField]
-    private Material disabledMaterial;
+    private Material blockedMaterial;
 
     [SerializeField]
-    private Material enabledMaterial;
+    private Material availableMaterial;
 
-    private bool enabledTurret = false;
+    [SerializeField]
+    private Material activeMaterial;
 
     private void Start()
     {
         turret.OnTurretUpdated += HandleTurretStatus;
+
+        HandleTurretStatus();
     }
 
     private void HandleTurretStatus()
     {
-        if (enabledTurret == turret.IsTowerActive())
-            return;
+        TurretStatus turretStatus = turret.GetTurretStatus();
 
-        enabledTurret = turret.IsTowerActive();
+        switch (turretStatus)
+        {
+            case TurretStatus.Blocked:
+                SetMeshesMaterial(blockedMaterial);
+                break;
 
-        if (enabledTurret)
-        {
-            SetMeshesMaterial(enabledMaterial);
-        }
-        else
-        {
-            SetMeshesMaterial(disabledMaterial);
+            case TurretStatus.Available:
+                SetMeshesMaterial(availableMaterial);
+                break;
+
+            case TurretStatus.Active:
+                SetMeshesMaterial(activeMaterial);
+                break;
         }
     }
 

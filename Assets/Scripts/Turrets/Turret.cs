@@ -25,6 +25,11 @@ public class Turret : MonoBehaviour
 
     public event Action OnTurretUpdated;
 
+    private TurretStatus turretStatus = TurretStatus.Blocked;
+
+    [SerializeField]
+    private bool StartsUnlocked = false;
+
     private void Awake()
     {
         turretCombat = new TurretCombat(this);
@@ -33,6 +38,9 @@ public class Turret : MonoBehaviour
         turretWear = new TurretWear(this);
 
         turretStorage = GetComponent<ScrewStorage>();
+
+        if (StartsUnlocked)
+            turretStatus = TurretStatus.Available;
     }
 
     private void Update()
@@ -111,7 +119,12 @@ public class Turret : MonoBehaviour
 
     public bool TryBuildModule(WorldModule module)
     {
-        if (module == null || module.Instance.State != ModuleState.Equipped) return false;
+        if (module == null || module.Instance.State != ModuleState.Equipped) 
+            return false;
+
+        if (turretStatus == TurretStatus.Blocked)
+            return false;
+
         if (turretBuilder.AcceptsModule(module.Built))
         {
             if (!PlayerInventory.Instance.RemoveForMount(module)) return false;
@@ -125,7 +138,10 @@ public class Turret : MonoBehaviour
             builtModule.InitializeTurret(this);
             ClearPreviewModuleStats();
 
-            turretCombat.combatActive = IsTurretCompleted();
+            if (IsTurretCompleted())
+            {
+                turretStatus = TurretStatus.Active;
+            }
 
             OnTurretUpdated?.Invoke();
 
@@ -186,6 +202,9 @@ public class Turret : MonoBehaviour
 
     public void TryRepairTurret()
     {
+        if (turretStatus == TurretStatus.Blocked)
+            return;
+
         int repairCost = turretBuilder.GetTotalRepairCost();
 
         if (!turretStorage.CanAfford(repairCost))
@@ -206,7 +225,10 @@ public class Turret : MonoBehaviour
         CombatCapabilities.Rebuild(GetBuiltModules());
         foreach (var remaining in GetBuiltModules()) remaining.InitializeTurret(this);
         ClearPreviewModuleStats();
-        turretCombat.combatActive = IsTurretCompleted();
+        if (!IsTurretCompleted())
+        {
+            turretStatus = TurretStatus.Available;
+        }
         OnTurretUpdated?.Invoke();
     }
 
@@ -221,4 +243,21 @@ public class Turret : MonoBehaviour
     }
 
     public float GetCurrentCondition() => turretWear.GetCurrentTurretWear();
+
+    public TurretStatus GetTurretStatus()
+    {
+        return turretStatus;
+    }
+
+    public void SetTurretStatus(TurretStatus status)
+    {
+        turretStatus = status;
+    }
+}
+
+public enum TurretStatus
+{
+    Blocked, 
+    Available,
+    Active
 }

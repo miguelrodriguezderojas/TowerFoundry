@@ -23,7 +23,7 @@ public class TurretCombat
 
     public FireBattery FireBattery => fireBattery;
 
-    public bool combatActive = false;
+    public bool combatActive => turret.GetTurretStatus() == TurretStatus.Active;
 
     public TurretCombat(Turret turret)
     {
@@ -88,7 +88,7 @@ public class TurretCombat
 
     public void ResetModules()
     {
-        combatActive = false;
+        turret.SetTurretStatus(TurretStatus.Available);
         if (weaponBuiltModule != null)
         {
             turret.UnregisterWeapon(weaponBuiltModule);
