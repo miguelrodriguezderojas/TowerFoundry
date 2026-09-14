@@ -35,6 +35,11 @@ public class Enemy : MonoBehaviour, IDamageable
 
     private static readonly int StopHash = Animator.StringToHash("Stop");
 
+    [SerializeField]
+    private float runAnimationSpeed = 1f;
+
+    private static readonly int MovementSpeedMultiplierHash = Animator.StringToHash("MovementSpeedMultiplier");
+
     public void Initialize(EnemyDefinition definition, SpawnDirection spawnDirection)
     {
         this.definition = definition;
@@ -136,6 +141,24 @@ public class Enemy : MonoBehaviour, IDamageable
         {
             EnterIdle();
         }
+
+        UpdateAnimator();
+    }
+
+    private void UpdateAnimator()
+    {
+        float realSpeed = agent.velocity.magnitude;
+
+        float multiplier = runAnimationSpeed > 0f
+            ? realSpeed * runAnimationSpeed
+            : 1f;
+
+        animator.SetFloat(
+            MovementSpeedMultiplierHash,
+            multiplier,
+            0.1f,
+            Time.deltaTime
+        );
     }
 
     #endregion
