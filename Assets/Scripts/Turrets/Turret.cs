@@ -31,9 +31,15 @@ public class Turret : MonoBehaviour
     [SerializeField]
     private bool StartsUnlocked = false;
 
-    public int Tier => (int)turretDefinition.turretTier;
+    public int Floor => (int)turretDefinition.turretFloor;
+
+    // Compatibility with the existing unlock manager's tier-named weighting API.
+    public int Tier => Floor;
 
     public bool IsUnlocked => turretStatus != TurretStatus.Blocked;
+
+    [SerializeField]
+    private List<SpawnDirection> spawnDirections = new List<SpawnDirection>();
 
     private void Awake()
     {
@@ -271,6 +277,11 @@ public class Turret : MonoBehaviour
         turretStatus = status;
         OnTurretUpdated?.Invoke();
         if (wasUnlocked != IsUnlocked) OnUnlockStateChanged?.Invoke();
+    }
+
+    public List<SpawnDirection> GetSpawnDirections()
+    {
+        return spawnDirections;
     }
 }
 

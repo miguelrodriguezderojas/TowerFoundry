@@ -195,11 +195,31 @@ public sealed class ResearchUnlockManager : MonoBehaviour
             {
                 var position = turret.transform.position;
                 Add(new ResearchUnlockOption(Identity(turret, ResearchUnlockType.Turret), ResearchUnlockType.Turret,
-                    $"Turret slot / Tier {turret.Tier}", "Activate this turret slot to start installing modules.", null,
-                    $"Position: {position.x:0.#}, {position.z:0.#} / Heading: {turret.transform.eulerAngles.y:0}°",
+                    $"Turret slot / Floor {turret.Floor}", "Activate this turret slot to start installing modules.", null,
+                    $"Directions: {FormatDirections(turret.GetSpawnDirections())}.",
                     () => turretManager != null && turret != null && turretManager.GetAvailableBlockedTurrets().Contains(turret),
                     () => turretManager.TryUnlockTurret(turret), turret));
             }
         return pool;
+    }
+
+    private static string FormatDirections(IReadOnlyList<SpawnDirection> directions)
+    {
+        var labels = new List<string>();
+        var seen = new HashSet<SpawnDirection>();
+        if (directions != null)
+            foreach (var direction in directions)
+            {
+                if (direction == SpawnDirection.Everything) return "All directions";
+                if (!seen.Add(direction)) continue;
+                switch (direction)
+                {
+                    case SpawnDirection.North: labels.Add("North"); break;
+                    case SpawnDirection.East: labels.Add("East"); break;
+                    case SpawnDirection.South: labels.Add("South"); break;
+                    case SpawnDirection.West: labels.Add("West"); break;
+                }
+            }
+        return labels.Count > 0 ? string.Join(" / ", labels) : "Not specified";
     }
 }

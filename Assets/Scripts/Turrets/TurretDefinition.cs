@@ -8,12 +8,12 @@ public class TurretDefinition : ScriptableObject
 
     public List<ModuleSlot> requiredSlots;
 
-    public TurretTier turretTier;
+    public TurretFloor turretFloor;
 }
 
-public enum TurretTier
+public enum TurretFloor
 {
-    Tier1 = 1,
-    Tier2 = 2,
-    Tier3 = 3
+    Floor1 = 1,
+    Floor2 = 2,
+    Floor3 = 3
 }

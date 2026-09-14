@@ -15,7 +15,7 @@ Implementado en `SampleScene`: el objeto de interacción `ResearchConsole` abre 
 
 El muestreo se realiza sin reemplazo sobre el pool completo. Cada arma y módulo tiene probabilidad 1/N en cada extracción. Las torretas tienen una probabilidad conjunta igual a su proporción del pool; dentro de ese grupo `TurretManager.SelectBlockedTurret` aplica los pesos existentes por tier, recalculados sobre las torretas restantes. No existen cuotas por categoría. Con pesos de todos los tiers a cero se elige un tier uniformemente.
 
-Las consultas de torretas no cambian su estado ni orientación. El manager actual no contiene un filtro de direcciones de ataque; no se han inventado requisitos adicionales. Las tarjetas de huecos muestran tier, posición X/Z y orientación para distinguir cada ubicación.
+Las consultas de torretas no cambian su estado ni orientación. Las tarjetas muestran la planta (`turretFloor`), las direcciones configuradas en cada torreta (`GetSpawnDirections`) y la posición X/Z. Las direcciones no se deducen de la rotación: se muestran sin duplicados; `Everything` aparece como `All directions` y una lista vacía como `Not specified`. El manager conserva sus reglas de selección existentes.
 
 Los IDs identifican el objeto real, se generan una sola vez por manager y permanecen estables durante su vida. Las opciones y su orden viven fuera de la UI. Cerrar, reabrir, cambiar de ventana o desactivar la UI no regenera ni consume la oportunidad. Esta persistencia es de sesión: no añade guardado en disco ni restauración tras recargar la escena.
 

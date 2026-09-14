@@ -23,7 +23,7 @@ public static class ResearchUnlockValidation
             for (int tier = 1; tier <= 3; tier++)
             {
                 var definition = AssetDatabase.LoadAssetAtPath<TurretDefinition>($"Assets/Scripts/Turrets/Definitions/Tier{tier}Turret.asset");
-                Check(definition != null && (int)definition.turretTier == tier, "Authored turret tier does not match its definition.");
+                Check(definition != null && (int)definition.turretFloor == tier, "Authored turret tier does not match its definition.");
             }
             UnityEngine.Random.InitState(49273);
             using (var f = new Fixture(2, 2, 2))
@@ -230,8 +230,9 @@ public static class ResearchUnlockValidation
             {
                 var slot = new GameObject("Test slot " + i); slot.transform.SetParent(Host.transform);
                 var turret = slot.AddComponent<Turret>(); var definition = Asset<TurretDefinition>();
-                definition.turretTier = i < turrets ? TurretTier.Tier1 : i == turrets ? TurretTier.Tier2 : TurretTier.Tier3;
+                definition.turretFloor = i < turrets ? TurretFloor.Floor1 : i == turrets ? TurretFloor.Floor2 : TurretFloor.Floor3;
                 turret.turretDefinition = definition; Turrets.RegisterTurret(turret); slots.Add(turret);
+                turret.GetSpawnDirections().AddRange(new[] { SpawnDirection.North, SpawnDirection.East, SpawnDirection.South, SpawnDirection.West });
                 Turrets.RegisterTurret(turret); // Duplicate registration must not duplicate a choice.
             }
             Set(Research, "economy", Economy); Set(Research, "weaponTechTree", Weapons);
