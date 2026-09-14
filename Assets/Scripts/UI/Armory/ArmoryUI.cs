@@ -31,6 +31,10 @@ public class ArmoryUI : CoordinatedUI
     [SerializeField] private GameObject emptyEquippedState;
     private PlayerEconomy economy;
     private bool inventoryFull;
+    private WeaponTechTreeManager weaponTechTree;
+    private readonly Dictionary<HandWeaponDefinition, List<HandWeaponCard>> cardsByWeapon = new();
+    private readonly HashSet<HandWeaponDefinition> warnedMissingWeapons = new();
+    private bool warnedMissingTechTree;
 
     public event Action<HandWeaponDefinition> OnWeaponCardClicked;
 
@@ -46,19 +50,49 @@ public class ArmoryUI : CoordinatedUI
         TryCloseUI();
     }
 
-    private void OnEnable()
+    public override bool TryOpenUI()
     {
-        foreach(var card in weaponCards)
-        {
-            card.OnWeaponCardClicked += HandleWeaponCardClicked;
-        }
+        Bind();
+        return base.TryOpenUI();
     }
 
-    private void OnDisable()
+    private void Bind()
+    {
+        cardsByWeapon.Clear();
+        foreach(var card in weaponCards)
+        {
+            if (card == null) continue;
+            card.OnWeaponCardClicked += HandleWeaponCardClicked;
+            if (card.Definition == null)
+            {
+                card.SetLocked(true);
+                continue;
+            }
+            if (!cardsByWeapon.TryGetValue(card.Definition, out var cards))
+            {
+                cards = new List<HandWeaponCard>();
+                cardsByWeapon.Add(card.Definition, cards);
+            }
+            cards.Add(card);
+        }
+        WeaponTechTreeManager.OnInstanceChanged += BindWeaponTechTree;
+        BindWeaponTechTree();
+    }
+
+    public override void TryCloseUI()
+    {
+        Unbind();
+        base.TryCloseUI();
+    }
+
+    private void Unbind()
     {
         UnbindEconomy();
+        WeaponTechTreeManager.OnInstanceChanged -= BindWeaponTechTree;
+        UnbindWeaponTechTree();
         foreach (var card in weaponCards)
         {
+            if (card == null) continue;
             card.OnWeaponCardClicked -= HandleWeaponCardClicked;
         }
     }
@@ -101,6 +135,12 @@ public class ArmoryUI : CoordinatedUI
     {
         UnbindEconomy();
         if (!visible) return;
+        if (isActiveAndEnabled) BindWeaponTechTree();
+        if (WeaponTechTreeManager.Instance == null && !warnedMissingTechTree)
+        {
+            warnedMissingTechTree = true;
+            Debug.LogWarning("Armory has no WeaponTechTreeManager. Weapon purchases remain locked.", this);
+        }
         economy = PlayerEconomy.Instance;
         if (economy != null) economy.OnAvailableBalanceChanged += RefreshBalance;
         RefreshBalance(economy != null ? economy.AvailableBalance : 0);
@@ -115,7 +155,8 @@ public class ArmoryUI : CoordinatedUI
     private void RefreshBalance(int balance)
     {
         if (currentBalance != null) currentBalance.text = balance.ToString();
-        foreach (var card in weaponCards) card.RefreshAvailability(balance, inventoryFull);
+        foreach (var card in weaponCards)
+            if (card != null) card.RefreshAvailability(balance, inventoryFull);
         foreach (var card in equippedWeapons) card.RefreshAvailability(balance);
     }
 
@@ -128,7 +169,50 @@ public class ArmoryUI : CoordinatedUI
     protected override void OnDestroy()
     {
         UnbindEconomy();
+        WeaponTechTreeManager.OnInstanceChanged -= BindWeaponTechTree;
+        UnbindWeaponTechTree();
         base.OnDestroy();
+    }
+
+    private void BindWeaponTechTree()
+    {
+        UnbindWeaponTechTree();
+        weaponTechTree = WeaponTechTreeManager.Instance;
+        if (weaponTechTree != null)
+        {
+            weaponTechTree.OnWeaponUnlocked += HandleWeaponUnlocked;
+            weaponTechTree.OnTreeConfigured += HandleTreeConfigured;
+        }
+        HandleTreeConfigured();
+    }
+
+    private void UnbindWeaponTechTree()
+    {
+        if (weaponTechTree != null)
+        {
+            weaponTechTree.OnWeaponUnlocked -= HandleWeaponUnlocked;
+            weaponTechTree.OnTreeConfigured -= HandleTreeConfigured;
+        }
+        weaponTechTree = null;
+    }
+
+    private void HandleTreeConfigured()
+    {
+        foreach (var entry in cardsByWeapon)
+        {
+            bool unlocked = weaponTechTree != null && weaponTechTree.IsWeaponUnlocked(entry.Key);
+            foreach (var card in entry.Value) card.SetLocked(!unlocked);
+
+            if (weaponTechTree != null && weaponTechTree.IsInitialized &&
+                !weaponTechTree.TryGetItem(entry.Key, out _) && warnedMissingWeapons.Add(entry.Key))
+                Debug.LogWarning("Armory weapon '" + entry.Key.name + "' has no tech tree node and remains locked.", this);
+        }
+    }
+
+    private void HandleWeaponUnlocked(WeaponTechTreeItemDefinition item)
+    {
+        if (item == null || item.Weapon == null || !cardsByWeapon.TryGetValue(item.Weapon, out var cards)) return;
+        foreach (var card in cards) card.SetLocked(!weaponTechTree.IsWeaponUnlocked(item.Weapon));
     }
 
     private void HandleCloseButton()
@@ -138,6 +222,7 @@ public class ArmoryUI : CoordinatedUI
 
     private void HandleWeaponCardClicked(HandWeaponDefinition definition)
     {
+        if (WeaponTechTreeManager.Instance == null || !WeaponTechTreeManager.Instance.IsWeaponUnlocked(definition)) return;
         OnWeaponCardClicked?.Invoke(definition);
     }
 

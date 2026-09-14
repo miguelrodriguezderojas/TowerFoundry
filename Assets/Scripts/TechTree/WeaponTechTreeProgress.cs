@@ -13,6 +13,7 @@ public sealed class WeaponTechTreeProgress
     private readonly List<WeaponTechTreeItemDefinition> items = new();
     private readonly Dictionary<WeaponTechTreeItemDefinition, HashSet<WeaponTechTreeItemDefinition>> requirements = new();
     private readonly HashSet<WeaponTechTreeItemDefinition> unlockedItems = new();
+    private readonly Dictionary<HandWeaponDefinition, WeaponTechTreeItemDefinition> itemsByWeapon = new();
 
     /// <summary>Builds a valid tree without modifying definitions or existing progress.</summary>
     public static bool TryCreate(IReadOnlyList<WeaponTechTreeItemDefinition> definitions,
@@ -36,6 +37,7 @@ public sealed class WeaponTechTreeProgress
             if (!weapons.Add(item.Weapon)) { error = "Multiple nodes unlock the same weapon: " + item.Weapon.name; return false; }
 
             candidate.items.Add(item);
+            candidate.itemsByWeapon.Add(item.Weapon, item);
             candidate.requirements.Add(item, new HashSet<WeaponTechTreeItemDefinition>(item.RequiredItems));
         }
 
@@ -81,6 +83,12 @@ public sealed class WeaponTechTreeProgress
 
         progress = candidate;
         return true;
+    }
+
+    public bool TryGetItem(HandWeaponDefinition weapon, out WeaponTechTreeItemDefinition item)
+    {
+        item = null;
+        return weapon != null && itemsByWeapon.TryGetValue(weapon, out item);
     }
 
     public bool IsUnlocked(WeaponTechTreeItemDefinition item)

@@ -30,6 +30,9 @@ public class Armory : MonoBehaviour, IInteractable
 
     private void TryBuyWeapon(HandWeaponDefinition definition)
     {
+        if (!IsWeaponUnlocked(definition))
+            return;
+
         if (PlayerInventory.Instance.IsInventoryFull())
             return;
 
@@ -41,6 +44,9 @@ public class Armory : MonoBehaviour, IInteractable
 
     private void BuyWeapon(HandWeaponDefinition definition)
     {
+        if (!IsWeaponUnlocked(definition))
+            return;
+
         PlayerEconomy.Instance.TrySpend(definition.price);
 
         HandWeapon weapon = Instantiate(definition.prefab);
@@ -48,6 +54,12 @@ public class Armory : MonoBehaviour, IInteractable
         weapon.PickUpItem(Player.Instance);
 
         Player.Instance.CloseUI();
+    }
+
+    private static bool IsWeaponUnlocked(HandWeaponDefinition definition)
+    {
+        return WeaponTechTreeManager.Instance != null &&
+            WeaponTechTreeManager.Instance.IsWeaponUnlocked(definition);
     }
 
     private void HandleWeaponAmmoClicked(HandWeapon weapon)

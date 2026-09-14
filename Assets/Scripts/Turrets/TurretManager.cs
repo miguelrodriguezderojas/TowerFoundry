@@ -6,7 +6,7 @@ public class TurretManager : MonoBehaviour
 {
     public static TurretManager Instance;
 
-    private List<Turret> turrets;
+    private List<Turret> turrets = new List<Turret>();
 
     [Header("Tier Weights")]
     [SerializeField] private float tier1Weight = 60f;

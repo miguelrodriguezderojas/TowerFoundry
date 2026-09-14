@@ -24,11 +24,16 @@ public class HandWeaponCard : MonoBehaviour
     [SerializeField] private TextMeshProUGUI purchaseStatus;
     [SerializeField] private Image stateIndicator;
 
+    public HandWeaponDefinition Definition => definition;
+    public bool IsLocked { get; private set; } = true;
+    private int availableBalance;
+    private bool inventoryIsFull;
+
     public event Action<HandWeaponDefinition> OnWeaponCardClicked;
 
     private void Awake()
     {
-        LoadData();
+        RefreshAvailability(availableBalance, inventoryIsFull);
 
         weaponButton.onClick.AddListener(HandleWeaponButtonClicked);
     }
@@ -47,15 +52,23 @@ public class HandWeaponCard : MonoBehaviour
             weaponDetails.text = $"{definition.fireMode.ToString().ToUpperInvariant()}  /  {definition.magazineSize} ROUNDS";
     }
 
+    public void SetLocked(bool locked)
+    {
+        IsLocked = locked;
+        RefreshAvailability(availableBalance, inventoryIsFull);
+    }
+
     public void RefreshAvailability(int balance, bool inventoryFull)
     {
+        availableBalance = balance;
+        inventoryIsFull = inventoryFull;
         LoadData();
         bool affordable = definition != null && definition.price >= 0 && balance >= definition.price;
-        weaponButton.interactable = definition != null && affordable && !inventoryFull;
-        Color color = weaponButton.interactable ? new Color32(97, 224, 194, 255) : new Color32(255, 184, 89, 255);
+        weaponButton.interactable = !IsLocked && definition != null && affordable && !inventoryFull;
+        Color color = IsLocked ? new Color32(255, 121, 108, 255) : weaponButton.interactable ? new Color32(97, 224, 194, 255) : new Color32(255, 184, 89, 255);
         if (purchaseStatus != null)
         {
-            purchaseStatus.text = definition == null ? "UNAVAILABLE" : inventoryFull ? "INVENTORY FULL" : affordable ? "BUY & EQUIP  >" : "INSUFFICIENT FUNDS";
+            purchaseStatus.text = definition == null ? "UNAVAILABLE" : IsLocked ? "LOCKED" : inventoryFull ? "INVENTORY FULL" : affordable ? "BUY & EQUIP  >" : "INSUFFICIENT FUNDS";
             purchaseStatus.color = color;
         }
         if (stateIndicator != null) stateIndicator.color = color;
@@ -63,7 +76,7 @@ public class HandWeaponCard : MonoBehaviour
 
     private void HandleWeaponButtonClicked()
     {
-        if (!weaponButton.interactable || definition == null) return;
+        if (IsLocked || !weaponButton.interactable || definition == null) return;
         OnWeaponCardClicked?.Invoke(definition);
     }
 }
