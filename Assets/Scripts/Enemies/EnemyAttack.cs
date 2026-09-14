@@ -6,6 +6,7 @@ public abstract class EnemyAttack
     protected readonly EnemyAttackStats stats;
     public float AttackRange => Mathf.Max(0f, stats.attackRange);
     public virtual float MinimumAttackRange => 0f;
+    private Enemy enemy;
 
     protected EnemyAttack(Transform ownerTransform, EnemyAttackStats stats)
     {
@@ -16,7 +17,7 @@ public abstract class EnemyAttack
     public bool IsInRange(AttackableTarget target)
     {
         if (target == null || !target.IsAvailable) return false;
-        Vector3 offset = target.AttackPoint.position - ownerTransform.position;
+        Vector3 offset = enemy.AttackPoint - ownerTransform.position;
         offset.y = 0f;
         float distance = offset.magnitude;
         return distance <= AttackRange && distance >= MinimumAttackRange;
@@ -34,6 +35,11 @@ public abstract class EnemyAttack
 
     public virtual void Cancel() {}
     protected abstract void BeginAttack(AttackableTarget target);
+
+    public void SetEnemy(Enemy enemy)
+    {
+        this.enemy = enemy;
+    }
 }
 
 public enum EnemyAttackType

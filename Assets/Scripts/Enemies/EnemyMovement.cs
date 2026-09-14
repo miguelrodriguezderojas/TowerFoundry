@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.UIElements;
 
 public sealed class EnemyMovement
 {
@@ -59,8 +60,6 @@ public sealed class EnemyMovement
             agent.speed = definition.moveSpeed * (1f - strongest);
             isStunned = false;
         }
-
-        //agent.speed = time < stunnedUntil ? 0f : definition.moveSpeed * (1f - strongest);
     }
 
     public void SetDestination(Vector3 destination)
@@ -110,4 +109,5 @@ public sealed class EnemyMovement
         slows.Add(new MovementSlow { Amount = Mathf.Clamp01(amount), ExpiresAt = Time.time + duration });
         Update(Time.time);
     }
+
 }

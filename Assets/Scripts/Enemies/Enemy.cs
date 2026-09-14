@@ -18,8 +18,9 @@ public class Enemy : MonoBehaviour, IDamageable
     [SerializeField] private Transform deathParticlesOrigin;
 
     private NavMeshAgent agent;
-    [SerializeField]
     private AttackableTarget currentTarget;
+    private Vector3 currentAttackPoint;
+    public Vector3 AttackPoint => currentAttackPoint;
     private EnemyMovement movement;
     private EnemyHealth health;
     private EnemyAttack attack;
@@ -56,6 +57,7 @@ public class Enemy : MonoBehaviour, IDamageable
         health = new EnemyHealth(this, definition, EnemyManager.Instance, gearSpawner, deathParticlesPrefab, deathParticlesOrigin);
         
         attack = Create(definition.attackType, transform, definition.attackStats);
+        attack.SetEnemy(this);
         
         health.OnHpModified += HandleHealthModified;
         
@@ -113,6 +115,9 @@ public class Enemy : MonoBehaviour, IDamageable
             case EnemyState.Idle:
                 UpdateIdle();
                 break;
+
+            case EnemyState.Attacking:
+                break;
         }
     }
 
@@ -122,7 +127,10 @@ public class Enemy : MonoBehaviour, IDamageable
     {
         State = EnemyState.Moving;
 
-        movement.SetDestination(currentTarget.AttackPoint.position);
+        if(currentAttackPoint != Vector3.zero)
+        {
+            movement.SetDestination(currentAttackPoint);
+        }
 
         animator.ResetTrigger(StopHash);
         animator.ResetTrigger(AttackHash);
@@ -285,13 +293,25 @@ public class Enemy : MonoBehaviour, IDamageable
 
     private void SetTarget(AttackableTarget target)
     {
-        if (currentTarget == target && target != null && target.IsAvailable) 
+        if (currentTarget == target && target.IsAvailable) 
             return;
+
+        if (target == null)
+            currentAttackPoint = Vector3.zero;
 
         currentTarget = target;
 
-        if(State == EnemyState.Moving)
-            movement.SetDestination(currentTarget.AttackPoint.position);
+        if (target == null)
+        {
+            currentAttackPoint = Vector3.zero;
+        }
+        else
+        {
+            currentAttackPoint = currentTarget.GetAttackPosition(transform.position);
+
+            if (State == EnemyState.Moving)
+                movement.SetDestination(currentAttackPoint);
+        }
     }
 
     private void HandleTargetsChanged(SpawnDirection direction)
@@ -320,11 +340,9 @@ public class Enemy : MonoBehaviour, IDamageable
     {
         return type switch
         {
-            EnemyAttackType.Melee =>
-                new MeleeEnemyAttack(owner, stats),
+            EnemyAttackType.Melee => new MeleeEnemyAttack(owner, stats),
 
-            EnemyAttackType.Ranged =>
-                new MeleeEnemyAttack(owner, stats),
+            EnemyAttackType.Ranged => new MeleeEnemyAttack(owner, stats),
 
             _ => throw new ArgumentOutOfRangeException()
         };

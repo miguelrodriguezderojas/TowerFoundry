@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class AttackableTarget : MonoBehaviour, IDamageable
 {
@@ -13,7 +14,7 @@ public class AttackableTarget : MonoBehaviour, IDamageable
     private int tier;
 
     [SerializeField]
-    private Transform attackPoint;
+    private Collider attackArea;
 
     [SerializeField]
     private List<DestroyableTarget> destroyableTargets;
@@ -34,9 +35,6 @@ public class AttackableTarget : MonoBehaviour, IDamageable
 
     public SpawnDirection Direction => direction;
     public int Tier => tier;
-
-    public Transform AttackPoint =>
-        attackPoint != null ? attackPoint : transform;
 
     public bool IsAlive => currentHealth > 0f;
 
@@ -61,6 +59,22 @@ public class AttackableTarget : MonoBehaviour, IDamageable
     private void OnDisable()
     {
         AttackableTargetManager.Instance?.Unregister(this);
+    }
+
+    public Vector3 GetAttackPosition(Vector3 attackerPosition)
+    {
+        Vector3 closestPoint = attackArea.ClosestPoint(attackerPosition);
+
+        if (NavMesh.SamplePosition(
+            closestPoint,
+            out NavMeshHit hit,
+            2f,
+            NavMesh.AllAreas))
+        {
+            return hit.position;
+        }
+
+        return closestPoint;
     }
 
     public void Unlock()
