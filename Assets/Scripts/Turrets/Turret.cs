@@ -30,6 +30,10 @@ public class Turret : MonoBehaviour
     [SerializeField]
     private bool StartsUnlocked = false;
 
+    public int Tier => (int)turretDefinition.turretTier;
+
+    public bool IsUnlocked => turretStatus != TurretStatus.Blocked;
+
     private void Awake()
     {
         turretCombat = new TurretCombat(this);
@@ -41,6 +45,11 @@ public class Turret : MonoBehaviour
 
         if (StartsUnlocked)
             turretStatus = TurretStatus.Available;
+    }
+
+    private void Start()
+    {
+        TurretManager.Instance.RegisterTurret(this);
     }
 
     private void Update()
