@@ -14,17 +14,19 @@ public sealed class PlayerEconomy : MonoBehaviour
 
     public int GlobalBalance => globalBalance;
 
-    public int AvailableBalance
+    public int InventoryBalance
     {
         get
         {
-            long total = globalBalance;
+            int total = 0;
             foreach (IPlayerCurrencyContainer container in ownedContainers)
                 total += container.CurrentAmount;
 
-            return total > int.MaxValue ? int.MaxValue : (int)total;
+            return total;
         }
     }
+
+    public int AvailableBalance => globalBalance + InventoryBalance;
 
     public event Action<int> OnGlobalBalanceChanged;
     public event Action<int> OnAvailableBalanceChanged;

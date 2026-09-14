@@ -1,16 +1,32 @@
+using TMPro;
 using UnityEngine;
 
-public class EconomyUI : MonoBehaviour
+public class EconomyUI : CoordinatedUI
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [SerializeField]
+    private TextMeshProUGUI globalBalanceText;
+
+    [SerializeField]
+    private TextMeshProUGUI inventoryBalanceText;
+
+    [SerializeField]
+    private GameObject layoutParent;
+
+    protected override GameObject UIRoot => layoutParent;
+
+    protected override bool IsHUD => true;
+
+    private void Start()
     {
-        
+        PlayerEconomy.Instance.OnAvailableBalanceChanged += LoadBalance;
+
+        LoadBalance(0);
     }
 
-    // Update is called once per frame
-    void Update()
+    private void LoadBalance(int i)
     {
-        
+        globalBalanceText.text = PlayerEconomy.Instance.GlobalBalance.ToString();
+
+        inventoryBalanceText.text = PlayerEconomy.Instance.InventoryBalance.ToString();
     }
 }

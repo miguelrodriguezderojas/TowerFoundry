@@ -156,6 +156,7 @@ public class MultiTool : Holdable, IInteractable, IPlayerCurrencyContainer
     public override void DropItem(Player player, Transform dropOrigin)
     {
         CancelUseItem(player);
+        CancelAlternativeUseItem(player);
         base.DropItem(player, dropOrigin);
         EnableStorageUI(false);
     }
