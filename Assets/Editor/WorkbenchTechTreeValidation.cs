@@ -63,11 +63,11 @@ public static class WorkbenchTechTreeValidation
             camera.orthographic = true; camera.orthographicSize = 540; camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = Color.black;
             var canvas = host.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = camera; canvas.planeDistance = 100;
             var scaler = host.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920,1080);
-            var manager = host.AddComponent<TechTreeManager>(); singleton.SetValue(null, manager); Set(manager, "techTreeDefinition", definition);
+            var manager = host.AddComponent<TechTreeManager>(); singleton.SetValue(null, manager); Set(manager, "techTreeDefinition", definition); manager.Initialize().GetAwaiter().GetResult();
             var clone = UnityEngine.Object.Instantiate(source.gameObject, host.transform, false); clone.SetActive(true);
             var w = clone.GetComponent<WorkBenchUI>(); var ui = clone.GetComponent<TechTreeUI>(); Set(ui, "definition", definition);
             var economy = host.AddComponent<PlayerEconomy>(); economy.Add(1000);
-            var bench = host.AddComponent<WorkBench>(); Set(bench, "workBenchUI", w); Set(bench, "playerEconomy", economy); Set(bench, "spawnPoint", host.transform);
+            var bench = host.AddComponent<WorkBench>(); Set(bench, "workBenchUI", w); Set(bench, "spawnPoint", host.transform);
             // Subscribe before InitializeWorld creates new nodes, as happens with scene OnEnable.
             Call(bench, "OnEnable"); w.InitializeWorld().GetAwaiter().GetResult(); w.TryOpenUI(); w.SetCurrentBalanceUI(economy.AvailableBalance);
             Check(w.moduleCards.Count == 6, "Not all definition items generated automatically");
@@ -80,7 +80,8 @@ public static class WorkbenchTechTreeValidation
             branch.Scroll.horizontalNormalizedPosition = 1; Check(branch.Scroll.horizontalNormalizedPosition > .99f, "Horizontal scrolling failed");
             var nodeA = w.moduleCards.First(card => card.moduleTechTreeDefinition == a);
             int before = economy.AvailableBalance; Call(nodeA, "ClickBuyModule");
-            Check(economy.AvailableBalance == before - 25 && manager.GetItemState(a) == TechTreeItemState.Unlocked, "Generated node not connected to research action");
+            Check(economy.AvailableBalance == before && manager.GetItemState(a) == TechTreeItemState.Available && !nodeA.GetComponent<Button>().interactable, "Workbench generated node permitted paid research");
+            Check(manager.TryUnlockAvailableItem(a), "Research source unlock failed");
             var edgeAB = branch.Connections.Edges.First(edge => edge.prerequisite == a && edge.dependent == b);
             Check(edgeAB.color.g > .5f && edgeAB.color.r > .9f, "Available path not highlighted after unlock");
             var oldEndpoint = branch.Connections.Endpoint(edgeAB.from, true);
@@ -93,7 +94,7 @@ public static class WorkbenchTechTreeValidation
             foreach (var prerequisite in new[] { b, c, d, e, f }) manager.UnlockItem(prerequisite);
             var nodeG = w.moduleCards.First(card => card.moduleTechTreeDefinition == g);
             before = economy.AvailableBalance; Call(nodeG, "ClickBuyModule");
-            Check(economy.AvailableBalance == before - 25, "Rebuilt node had missing or duplicate purchase listener");
+            Check(economy.AvailableBalance == before && manager.GetItemState(g) == TechTreeItemState.Available && !nodeG.GetComponent<Button>().interactable, "Rebuilt node permitted paid research");
             // Cross-category dependencies must bring their ancestors, rather than dropping edges.
             e.Module.slot = ModuleSlot.Battery; Check(ui.Rebuild(), "Cross-category rebuild failed");
             var battery = ui.Branches.First(view => view.Slot == ModuleSlot.Battery);
@@ -106,7 +107,7 @@ public static class WorkbenchTechTreeValidation
             branch.Scroll.horizontalNormalizedPosition = 1;
             WorkbenchTerminalValidation.Capture(camera, w, 1920, 1080, "Docs/WorkbenchTerminal/tech-tree-fixture-end.png");
             Call(bench, "OnDisable");
-            Debug.Log("PASS: tiers A-F, multiple parents, spacing/content, no overlap, cycles/self/null/missing refs, 7 edges, scroll, dynamic generation, early subscription, rebuild idempotence, paid research, connection states/motion, cross-category ancestors.");
+            Debug.Log("PASS: tiers A-F, multiple parents, spacing/content, no overlap, cycles/self/null/missing refs, 7 edges, scroll, dynamic generation, early subscription, rebuild idempotence, research-only unlocks, connection states/motion, cross-category ancestors.");
         }
         finally
         {

@@ -61,7 +61,8 @@ public class ModuleCard : MonoBehaviour
         moduleIcon.sprite = moduleTechTreeDefinition.Module.moduleIcon;
         moduleName.text = moduleTechTreeDefinition.Module.moduleName;
         moduleBuyPrice.text = moduleTechTreeDefinition.Module.price.ToString();
-        moduleUnlockPrice.text = moduleTechTreeDefinition.UnlockCost.ToString();
+        // Keep legacy serialized sections hidden in existing scene cards and prefabs.
+        moduleUnlockPrice.gameObject.SetActive(false);
     }
 
     public void Bind(TechTreeItemDefinition definition)
@@ -72,6 +73,7 @@ public class ModuleCard : MonoBehaviour
 
     private void ClickBuyModule()
     {
+        if (currentState != TechTreeItemState.Unlocked) return;
         OnClickModuleCard?.Invoke(moduleTechTreeDefinition);
     }
 
@@ -87,7 +89,7 @@ public class ModuleCard : MonoBehaviour
     public void SetAvailableCard()
     {
         produceSection.SetActive(false);
-        researchSection.SetActive(true);
+        researchSection.SetActive(false);
         lockedSection.SetActive(false);
         currentState = TechTreeItemState.Available;
         RefreshPresentation();
@@ -113,10 +115,9 @@ public class ModuleCard : MonoBehaviour
     {
         if (moduleTechTreeDefinition == null || moduleTechTreeDefinition.Module == null) return;
         if (button == null) button = GetComponent<Button>();
-        int cost = currentState == TechTreeItemState.Unlocked
-            ? moduleTechTreeDefinition.Module.price : moduleTechTreeDefinition.UnlockCost;
+        int cost = moduleTechTreeDefinition.Module.price;
         bool affordable = hasBalance && currentBalance >= cost;
-        button.interactable = currentState != TechTreeItemState.Locked && affordable;
+        button.interactable = currentState == TechTreeItemState.Unlocked && affordable;
         Color color = currentState == TechTreeItemState.Locked ? lockedColor
             : currentState == TechTreeItemState.Available ? availableColor : unlockedColor;
         if (stateIndicator != null) stateIndicator.color = color;
@@ -133,8 +134,8 @@ public class ModuleCard : MonoBehaviour
         }
         else
         {
-            statusLabel.text = currentState == TechTreeItemState.Unlocked ? "UNLOCKED / Ready to fabricate" : "AVAILABLE / Research required";
-            if (hasBalance && !affordable) statusLabel.text += "\nInsufficient funds";
+            statusLabel.text = currentState == TechTreeItemState.Unlocked ? "UNLOCKED / Ready to fabricate" : "Unlock at Research Console";
+            if (currentState == TechTreeItemState.Unlocked && hasBalance && !affordable) statusLabel.text += "\nInsufficient funds";
         }
     }
 }

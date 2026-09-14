@@ -24,6 +24,7 @@ public class Turret : MonoBehaviour
     private ScrewStorage turretStorage;
 
     public event Action OnTurretUpdated;
+    public event Action OnUnlockStateChanged;
 
     private TurretStatus turretStatus = TurretStatus.Blocked;
 
@@ -251,6 +252,11 @@ public class Turret : MonoBehaviour
         return turretBuilder.GetTotalRepairCost();
     }
 
+    private void OnDestroy()
+    {
+        if (TurretManager.Instance != null) TurretManager.Instance.UnregisterTurret(this);
+    }
+
     public float GetCurrentCondition() => turretWear.GetCurrentTurretWear();
 
     public TurretStatus GetTurretStatus()
@@ -260,7 +266,11 @@ public class Turret : MonoBehaviour
 
     public void SetTurretStatus(TurretStatus status)
     {
+        if (turretStatus == status) return;
+        bool wasUnlocked = IsUnlocked;
         turretStatus = status;
+        OnTurretUpdated?.Invoke();
+        if (wasUnlocked != IsUnlocked) OnUnlockStateChanged?.Invoke();
     }
 }
 
