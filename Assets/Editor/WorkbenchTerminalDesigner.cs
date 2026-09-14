@@ -146,11 +146,12 @@ public static class WorkbenchTerminalDesigner
         Place(name.rectTransform,0,1,132,-9,568,52,new Vector2(0,1));TextStyle(name,26,Ink,TextAlignmentOptions.Left);
         name.enableAutoSizing=true;name.fontSizeMin=20;name.fontSizeMax=26;
         if(card.moduleTechTreeDefinition!=null){name.text=card.moduleTechTreeDefinition.Module.moduleName;icon.sprite=card.moduleTechTreeDefinition.Module.moduleIcon;}
-        var state=Label(root,"TerminalState","AVAILABLE / Research required",16,Amber,148,88,578,54);
+        var state=Label(root,"TerminalState","Unlock at Research Console",16,Amber,148,88,578,54);
         var indicator=Box(root,"StateIndicator",Amber);Stretch(indicator,0,14,0,14);indicator.anchorMax=new Vector2(0,1);indicator.sizeDelta=new Vector2(4,indicator.sizeDelta.y);
         so.FindProperty("statusLabel").objectReferenceValue=state;so.FindProperty("stateIndicator").objectReferenceValue=indicator.GetComponent<Image>();so.ApplyModifiedPropertiesWithoutUndo();
         StyleAction((GameObject)so.FindProperty("produceSection").objectReferenceValue, "FABRICATE MODULE", Mint, "moduleBuyPrice",so);
-        StyleAction((GameObject)so.FindProperty("researchSection").objectReferenceValue, "UNLOCK BLUEPRINT", Amber,"moduleUnlockPrice",so);
+        ((GameObject)so.FindProperty("researchSection").objectReferenceValue).SetActive(false);
+        ((TextMeshProUGUI)so.FindProperty("moduleUnlockPrice").objectReferenceValue).gameObject.SetActive(false);
         var locked=(GameObject)so.FindProperty("lockedSection").objectReferenceValue;
         Bottom((RectTransform)locked.transform,14,44,16);Paint(locked.GetComponent<Image>(),Screen);
         var lockedText=locked.GetComponentInChildren<TextMeshProUGUI>(true);Stretch(lockedText.rectTransform,16,0,16,0);TextStyle(lockedText,16,Muted,TextAlignmentOptions.Left);lockedText.text="LOCKED  /  COMPLETE PREREQUISITES";
@@ -165,7 +166,7 @@ public static class WorkbenchTerminalDesigner
         var price=(TextMeshProUGUI)so.FindProperty(priceField).objectReferenceValue;
         Place(price.rectTransform,1,.5f,-16,0,180,40,new Vector2(1,.5f));TextStyle(price,23,Ink,TextAlignmentOptions.Right);
         var card=(ModuleCard)so.targetObject;
-        if(card.moduleTechTreeDefinition!=null) price.text=(priceField=="moduleBuyPrice"?card.moduleTechTreeDefinition.Module.price:card.moduleTechTreeDefinition.UnlockCost).ToString();
+        if(card.moduleTechTreeDefinition!=null) price.text=card.moduleTechTreeDefinition.Module.price.ToString();
     }
 
     static void StyleTabs(Transform group,int size)

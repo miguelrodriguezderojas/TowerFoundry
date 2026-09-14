@@ -34,19 +34,9 @@ public class WorkBench : MonoBehaviour, IInteractable
 
     private void HandleModuleCardClick(TechTreeItemDefinition item)
     {
-        TechTreeItemState state = TechTreeManager.Instance.GetItemState(item);
-
-        switch (state)
-        {
-            case TechTreeItemState.Unlocked:
-                TryBuyModule(item.Module);
-                break;
-
-            case TechTreeItemState.Available:
-                TryUnlockModule(item);
-                break;
-
-        }
+        // Research Console owns unlocks. Reject locked modules even if a UI event is invoked directly.
+        if (item == null || TechTreeManager.Instance.GetItemState(item) != TechTreeItemState.Unlocked) return;
+        TryBuyModule(item.Module);
     }
 
     private void TryBuyModule(ModuleDefinition module)
@@ -67,19 +57,6 @@ public class WorkBench : MonoBehaviour, IInteractable
         worldModule.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
 
         Player.Instance.CloseUI();
-    }
-
-    private void TryUnlockModule(TechTreeItemDefinition item)
-    {
-        if (PlayerEconomy.Instance.TrySpend(item.UnlockCost))
-        {
-            UnlockModule(item);
-        }
-    }
-
-    private void UnlockModule(TechTreeItemDefinition item)
-    {
-        TechTreeManager.Instance.UnlockItem(item);
     }
 
     private void UpdateCurrentBalance(int _ = 0)

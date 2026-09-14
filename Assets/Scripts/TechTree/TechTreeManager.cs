@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -13,6 +14,8 @@ public class TechTreeManager : MonoBehaviour, IGameSystem
     public TechTreeDefinition Definition => techTreeDefinition;
 
     public event Action<TechTreeItemDefinition> OnItemStateChanged;
+    public event Action OnTreeConfigured;
+    public bool IsInitialized { get; private set; }
 
     private void Awake()
     {
@@ -33,6 +36,8 @@ public class TechTreeManager : MonoBehaviour, IGameSystem
             return Task.CompletedTask;
         }
         InitializeTechTree();
+        IsInitialized = true;
+        OnTreeConfigured?.Invoke();
 
         return Task.CompletedTask;
     }
@@ -58,6 +63,25 @@ public class TechTreeManager : MonoBehaviour, IGameSystem
         {
             OnItemStateChanged?.Invoke(item);
         }
+    }
+
+    /// <summary>Queries the existing progress rules without changing unlock state.</summary>
+    public List<TechTreeItemDefinition> GetAvailableUnlocks()
+    {
+        var candidates = new List<TechTreeItemDefinition>();
+        if (!IsInitialized || techTreeDefinition == null) return candidates;
+        foreach (var item in techTreeDefinition.Items)
+            if (item != null && item.Module != null && GetItemState(item) == TechTreeItemState.Available)
+                candidates.Add(item);
+        return candidates;
+    }
+
+    /// <summary>Validated research entry point; the existing individual unlock API is preserved.</summary>
+    public bool TryUnlockAvailableItem(TechTreeItemDefinition item)
+    {
+        if (!GetAvailableUnlocks().Contains(item)) return false;
+        UnlockItem(item);
+        return true;
     }
 
     private void InitializeTechTree()
