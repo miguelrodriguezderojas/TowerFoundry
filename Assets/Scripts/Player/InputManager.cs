@@ -13,6 +13,21 @@ public class InputManager : MonoBehaviour, IGameSystem
         Instance = this;
     }
 
+    private void OnDestroy()
+    {
+        if (Actions != null)
+        {
+            Actions.Disable();
+            Actions.Dispose();
+            Actions = null;
+        }
+
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
     Task IGameSystem.Initialize()
     {
         Actions = new InputSystem_Actions();

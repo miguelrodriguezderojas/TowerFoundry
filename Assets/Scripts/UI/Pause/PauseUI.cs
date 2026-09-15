@@ -1,5 +1,5 @@
-using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class PauseUI : CoordinatedUI
@@ -28,6 +28,16 @@ public class PauseUI : CoordinatedUI
     private void HandleResumeButtonClicked()
     {
         PauseManager.Instance.ResumeGame();
+    }
+
+    protected override void OnVisibilityChanged(bool visible)
+    {
+        if (EventSystem.current == null) return;
+        if (visible && resumeButton != null)
+            EventSystem.current.SetSelectedGameObject(resumeButton.gameObject);
+        else if (!visible && parent != null && EventSystem.current.currentSelectedGameObject != null
+            && EventSystem.current.currentSelectedGameObject.transform.IsChildOf(parent.transform))
+            EventSystem.current.SetSelectedGameObject(null);
     }
 
     private void HandleExitButtonClicked()
