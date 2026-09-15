@@ -60,8 +60,6 @@ public class Player : MonoBehaviour, IWorldInitializable
 
         heldController = new PlayerHeldController(this, holdParent, dropOrigin);
 
-        InputManager.Instance.Actions.Player.Escape.performed += HandleEscape;
-
         return Task.CompletedTask;
     }
 
@@ -83,21 +81,22 @@ public class Player : MonoBehaviour, IWorldInitializable
         LockPlayer(true);
     }
 
-    private void HandleEscape(InputAction.CallbackContext ctx)
+    public bool TryCloseCurrentUI()
     {
-        CloseUI();
+        if (currentUI == null)
+            return false;
+
+        currentUI.TryCloseUI();
+        currentUI = null;
+
+        LockPlayer(false);
+
+        return true;
     }
 
     public void CloseUI()
     {
-        if (currentUI == null)
-            return;
-
-        LockPlayer(false);
-
-        currentUI.TryCloseUI();
-
-        currentUI = null;
+        TryCloseCurrentUI();
     }
 
     private void LockPlayer(bool locked)
