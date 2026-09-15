@@ -180,11 +180,17 @@ public sealed class RoundRewardManager : MonoBehaviour
 
     private IEnumerable<RoundReward> GenerateRepair(int _)
     {
-        if (AttackableTargetManager.Instance == null) yield break;
+        if (AttackableTargetManager.Instance == null) 
+            yield break;
         yield return new RoundReward("repair:base", RoundRewardType.BaseRepair, "REPARACIÓN COMPLETA",
             "Restaura toda la vida de las estructuras reparables de la base.", null, "MANTENIMIENTO", "REPARAR BASE",
-            "Afecta a todas las estructuras de la base. Las estructuras destruidas no se reconstruyen.", "+",
-            () => { if (AttackableTargetManager.Instance == null) return false; AttackableTargetManager.Instance.RestoreBaseToFullHealth(); return true; });
+            "Repara todas las estructuras de la base, incluidas las destruidas, y restaura sus elementos asociados.", "+",
+            () => { 
+                if (AttackableTargetManager.Instance == null) 
+                    return false; 
+                AttackableTargetManager.Instance.RestoreBaseToFullHealth(); 
+                return true; 
+            });
     }
 }
 

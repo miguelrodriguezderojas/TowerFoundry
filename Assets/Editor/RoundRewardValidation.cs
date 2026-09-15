@@ -132,7 +132,15 @@ public static class RoundRewardValidation
                         return target;
                     }
                     alive = Make("Repairable base", true); alive.TakeDamage(10);
-                    dead = Make("Destroyed base", true); dead.TakeDamage(100);
+                    dead = Make("Destroyed base", true);
+                    var shield = dead.gameObject.AddComponent<EnergyShield>();
+                    var shieldVisual = new GameObject("Shield visual");
+                    shieldVisual.transform.SetParent(dead.transform);
+                    Set(shield, "energyShield", shieldVisual);
+                    Set(dead, "destroyableTargets", new List<DestroyableTarget> { shield });
+                    dead.TakeDamage(100);
+                    Check(!shieldVisual.activeSelf, "Destroyed structure did not disable its shield.");
+                    dead.gameObject.SetActive(false);
                     foreign = Make("Non-base target", false); foreign.TakeDamage(10);
                 }
                 bool nested = true;
@@ -146,7 +154,10 @@ public static class RoundRewardValidation
                 else Check(economy.GlobalBalance == balance, "Non-coin reward charged coins.");
                 if (selected.Type == RoundRewardType.Research) Check(research.FreeOpportunities == free + 1, "Free research was not saved.");
                 if (selected.Type == RoundRewardType.BaseRepair)
-                    Check(alive.CurrentHealth == alive.MaxHealth && !dead.IsAlive && foreign.CurrentHealth == 20, "Repair scope/resurrection incorrect.");
+                {
+                    Check(alive.CurrentHealth == alive.MaxHealth && dead.CurrentHealth == dead.MaxHealth && foreign.CurrentHealth == 20, "Repair scope or destroyed structure health incorrect.");
+                    Check(dead.transform.Find("Shield visual").gameObject.activeSelf, "Destroyed structure did not repair its DestroyableTargets.");
+                }
                 if (selected.Type == RoundRewardType.Weapon || selected.Type == RoundRewardType.TurretModule)
                 {
                     var added = Object.FindObjectsByType<Holdable>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(x => !oldItems.Contains(x)).ToArray();

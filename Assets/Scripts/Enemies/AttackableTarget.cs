@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -17,7 +16,7 @@ public class AttackableTarget : MonoBehaviour, IDamageable
     private Collider attackArea;
 
     [SerializeField]
-    private List<DestroyableTarget> destroyableTargets;
+    private List<DestroyableTarget> destroyableTargets = new();
 
     [Header("STATE")]
     [SerializeField]
@@ -27,27 +26,36 @@ public class AttackableTarget : MonoBehaviour, IDamageable
     private float maxHealth = 30f;
 
     [Tooltip("Include this structure in base-wide repairs.")]
-    [SerializeField] private bool belongsToBase = true;
+    [SerializeField]
+    private bool belongsToBase = true;
+
+    [SerializeField]
+    private float currentHealth;
 
     [Header("UNLOCKS")]
     [SerializeField]
     private List<AttackableTarget> unlockOnDestroyed = new();
 
-    [SerializeField]
-    private float currentHealth;
-
     public SpawnDirection Direction => direction;
     public int Tier => tier;
     public bool BelongsToBase => belongsToBase;
+
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
+
+    public bool StartsUnlocked => startsUnlocked;
+
+    public IReadOnlyList<AttackableTarget> UnlockOnDestroyed =>
+        unlockOnDestroyed;
 
     public bool IsAlive => currentHealth > 0f;
 
     public bool IsUnlocked { get; private set; }
 
     public bool IsAvailable =>
-        IsAlive && IsUnlocked;
+        IsAlive &&
+        IsUnlocked &&
+        isActiveAndEnabled;
 
     public event Action<AttackableTarget> OnDestroyed;
 
@@ -57,27 +65,40 @@ public class AttackableTarget : MonoBehaviour, IDamageable
         IsUnlocked = startsUnlocked;
     }
 
-    public void Start()
+    private void Start()
+    {
+        AttackableTargetManager.Instance?.Register(this);
+
+        AttackableTargetManager.Instance?.RecalculateUnlockStates();
+    }
+
+    private void OnEnable()
     {
         AttackableTargetManager.Instance?.Register(this);
     }
 
-    private void OnEnable() => AttackableTargetManager.Instance?.Register(this);
-
     private void OnDisable()
+    {
+        AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
+    }
+
+    private void OnDestroy()
     {
         AttackableTargetManager.Instance?.Unregister(this);
     }
 
     public Vector3 GetAttackPosition(Vector3 attackerPosition)
     {
+        if (attackArea == null)
+            return transform.position;
+
         Vector3 closestPoint = attackArea.ClosestPoint(attackerPosition);
 
         if (NavMesh.SamplePosition(
-            closestPoint,
-            out NavMeshHit hit,
-            2f,
-            NavMesh.AllAreas))
+                closestPoint,
+                out NavMeshHit hit,
+                2f,
+                NavMesh.AllAreas))
         {
             return hit.position;
         }
@@ -85,55 +106,107 @@ public class AttackableTarget : MonoBehaviour, IDamageable
         return closestPoint;
     }
 
-    public void Unlock()
+    /// <summary>
+    /// Cambia el estado de desbloqueo.
+    /// Debe usarse principalmente desde AttackableTargetManager
+    /// durante el recálculo de desbloqueos.
+    /// </summary>
+    public void SetUnlocked(bool unlocked)
     {
-        if (IsUnlocked)
+        if (IsUnlocked == unlocked)
             return;
 
-        IsUnlocked = true;
+        IsUnlocked = unlocked;
 
         AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
     }
 
+    public void Unlock()
+    {
+        SetUnlocked(true);
+    }
+
     public void TakeDamage(float damage)
     {
-        if (!IsAlive || damage <= 0f)
+        if (!IsAlive || damage <= 0f || float.IsNaN(damage))
             return;
 
-        currentHealth -= damage;
+        currentHealth = Mathf.Max(0f, currentHealth - damage);
 
-        if (currentHealth <= 0f)
+        if (!IsAlive)
             Die();
     }
 
     public float Repair(float amount)
     {
-        if (!IsAlive || amount <= 0f || float.IsNaN(amount)) return 0f;
-        float previous = currentHealth;
-        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
-        if (currentHealth != previous) AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
-        return currentHealth - previous;
+        if (amount <= 0f || float.IsNaN(amount))
+            return 0f;
+
+        float previousHealth = currentHealth;
+        bool wasDestroyed = !IsAlive;
+
+        currentHealth = Mathf.Min(
+            maxHealth,
+            currentHealth + amount
+        );
+
+        if (wasDestroyed && IsAlive)
+        {
+            RepairDestroyableTargets();
+
+            // Al revivir este objetivo puede que otros objetivos
+            // deban volver a bloquearse.
+            AttackableTargetManager.Instance?.RecalculateUnlockStates();
+        }
+
+        if (!Mathf.Approximately(currentHealth, previousHealth))
+        {
+            AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
+        }
+
+        return currentHealth - previousHealth;
     }
 
-    public void RestoreToFullHealth() => Repair(maxHealth);
+    public void RestoreToFullHealth()
+    {
+        Repair(maxHealth);
+    }
 
     private void Die()
     {
         currentHealth = 0f;
 
-        foreach (AttackableTarget target in unlockOnDestroyed)
-        {
-            if (target != null)
-                target.Unlock();
-        }
+        DestroyVisualTargets();
 
         OnDestroyed?.Invoke(this);
 
-        AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
+        // Al destruirse puede desbloquear otros AttackableTargets.
+        AttackableTargetManager.Instance?.RecalculateUnlockStates();
 
-        foreach(DestroyableTarget target in destroyableTargets)
+        AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
+    }
+
+    private void DestroyVisualTargets()
+    {
+        if (destroyableTargets == null)
+            return;
+
+        foreach (DestroyableTarget target in destroyableTargets)
         {
-            target.Destroy();
+            if (target != null)
+                target.Destroy();
+        }
+    }
+
+    private void RepairDestroyableTargets()
+    {
+        if (destroyableTargets == null)
+            return;
+
+        foreach (DestroyableTarget target in destroyableTargets)
+        {
+            if (target != null)
+                target.Repair();
         }
     }
 }

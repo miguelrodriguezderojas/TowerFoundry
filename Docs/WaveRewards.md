@@ -24,7 +24,7 @@ La selección sortea primero entre fuentes disponibles con igual peso por defect
 - Monedas: `PlayerEconomy.Add`, saldo global.
 - Armas y módulos: `PlayerInventory.TryGrantItem`, sin cobro ni desbloqueo tecnológico. El prefab conserva su configuración y, en armas, su munición inicial. Con el inventario lleno, el objeto queda en el mundo junto al jugador y puede recogerse posteriormente.
 - Plano: `ResearchUnlockManager.GrantFreeOpportunity`. `ResearchConsoleUI` muestra los créditos y `GenerateOpportunity` consume uno antes de cobrar. Conserva los créditos si no quedan tecnologías disponibles y no genera opciones desde BaseConsole.
-- Reparación: `AttackableTargetManager.RestoreBaseToFullHealth` usa `AttackableTarget.RestoreToFullHealth` / `Repair`. `Belongs To Base` permite excluir otros objetivos. No resucita estructuras destruidas; la vida permanece encapsulada.
+- Reparación: `AttackableTargetManager.RestoreBaseToFullHealth` usa `AttackableTarget.RestoreToFullHealth` / `Repair`. `Belongs To Base` permite excluir otros objetivos. Los objetivos destruidos recuperan toda su vida máxima y ejecutan `Repair()` en cada elemento de su lista `destroyableTargets`. Los objetivos desactivados permanecen registrados para poder repararse, pero no pueden ser seleccionados por enemigos mientras estén inactivos.
 
 La persistencia es durante la sesión de juego, incluida la apertura/cierre de interfaces. El proyecto no guarda estas oportunidades en disco ni entre partidas.
 
