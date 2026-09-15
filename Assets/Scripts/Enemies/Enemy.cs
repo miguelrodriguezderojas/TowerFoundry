@@ -119,8 +119,6 @@ public class Enemy : MonoBehaviour, IDamageable
             case EnemyState.Attacking:
                 break;
         }
-
-        Debug.Log(State);
     }
 
     #region Move
