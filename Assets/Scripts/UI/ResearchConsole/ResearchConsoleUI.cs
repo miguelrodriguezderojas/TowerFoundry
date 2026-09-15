@@ -20,11 +20,15 @@ public class ResearchConsoleUI : CoordinatedUI
     [SerializeField] private Button closeButton;
     [SerializeField] private ResearchUnlockCard[] cards;
 
+    [SerializeField] private Button backdropCloseButton;
+
     protected override void Awake()
     {
         base.Awake();
         purchaseButton.onClick.AddListener(Purchase);
         closeButton.onClick.AddListener(Close);
+        if (backdropCloseButton != null)
+            backdropCloseButton.onClick.AddListener(Close);
         TryCloseUI();
     }
 
