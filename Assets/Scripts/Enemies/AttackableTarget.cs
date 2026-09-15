@@ -26,6 +26,9 @@ public class AttackableTarget : MonoBehaviour, IDamageable
     [SerializeField]
     private float maxHealth = 30f;
 
+    [Tooltip("Include this structure in base-wide repairs.")]
+    [SerializeField] private bool belongsToBase = true;
+
     [Header("UNLOCKS")]
     [SerializeField]
     private List<AttackableTarget> unlockOnDestroyed = new();
@@ -35,6 +38,9 @@ public class AttackableTarget : MonoBehaviour, IDamageable
 
     public SpawnDirection Direction => direction;
     public int Tier => tier;
+    public bool BelongsToBase => belongsToBase;
+    public float CurrentHealth => currentHealth;
+    public float MaxHealth => maxHealth;
 
     public bool IsAlive => currentHealth > 0f;
 
@@ -55,6 +61,8 @@ public class AttackableTarget : MonoBehaviour, IDamageable
     {
         AttackableTargetManager.Instance?.Register(this);
     }
+
+    private void OnEnable() => AttackableTargetManager.Instance?.Register(this);
 
     private void OnDisable()
     {
@@ -97,6 +105,17 @@ public class AttackableTarget : MonoBehaviour, IDamageable
         if (currentHealth <= 0f)
             Die();
     }
+
+    public float Repair(float amount)
+    {
+        if (!IsAlive || amount <= 0f || float.IsNaN(amount)) return 0f;
+        float previous = currentHealth;
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        if (currentHealth != previous) AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
+        return currentHealth - previous;
+    }
+
+    public void RestoreToFullHealth() => Repair(maxHealth);
 
     private void Die()
     {

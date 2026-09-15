@@ -44,4 +44,11 @@ public class AttackableTargetManager : MonoBehaviour
     {
         OnTargetsChanged?.Invoke(target.Direction);
     }
+
+    public void RestoreBaseToFullHealth()
+    {
+        foreach (var target in new List<AttackableTarget>(targets))
+            if (target != null && target.BelongsToBase && target.IsAlive)
+                target.RestoreToFullHealth();
+    }
 }

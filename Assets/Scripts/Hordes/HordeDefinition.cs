@@ -25,6 +25,7 @@ public class HordeDefinition : ScriptableObject
 
     public void Initialize()
     {
+        entryDatas.Clear();
         foreach (SpawnDirection direction in Enum.GetValues(typeof(SpawnDirection)))
         {
             EntryData entryData = new EntryData();

@@ -93,6 +93,18 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
         return true;
     }
 
+    /// <summary>Grants a free object without purchase/unlock checks. Overflow is recoverable in the world.</summary>
+    public bool TryGrantItem(Holdable prefab)
+    {
+        if (prefab == null || Player.Instance == null || inventorySlots.Count == 0) return false;
+        var player = Player.Instance;
+        var item = Instantiate(prefab, player.transform.position + player.transform.forward + Vector3.up,
+            Quaternion.identity);
+        item.inventorySlotIndex = -1;
+        if (!IsInventoryFull()) item.PickUpItem(player);
+        return true;
+    }
+
     public void DropItem(int index)
     {
         Holdable droppedItem = inventorySlots[index].DropItem();

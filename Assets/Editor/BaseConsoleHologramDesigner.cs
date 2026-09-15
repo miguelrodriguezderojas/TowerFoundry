@@ -41,6 +41,8 @@ public static class BaseConsoleHologramDesigner
         var nav=blocker.navigation;nav.mode=Navigation.Mode.None;blocker.navigation=nav;
         var fit=surface.GetComponent<WorkbenchTerminalFit>() ?? surface.gameObject.AddComponent<WorkbenchTerminalFit>();
         var fs=new SerializedObject(fit);fs.FindProperty("referenceSize").vector2Value=new Vector2(1440,960);fs.FindProperty("margin").floatValue=32;fs.ApplyModifiedPropertiesWithoutUndo();
+        var shell = surface;
+        surface = surface.Find("WaveContent") as RectTransform ?? surface;
         var grid=Box(surface,"TacticalGrid",new Color(.3f,.65f,.7f,.028f));Stretch(grid,20,20,20,20);
         grid.GetComponent<Image>().sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/WorkbenchTerminal/TerminalGrid.png");grid.GetComponent<Image>().type=Image.Type.Tiled;grid.SetAsFirstSibling();
         var radar=surface.Find("TacticalRadar") as RectTransform;
@@ -82,6 +84,7 @@ public static class BaseConsoleHologramDesigner
             Line(surface,"CornerH"+i,x+(x<0?25:-25),y,50,2,.75f);
             Line(surface,"CornerV"+i,x,y+(y<0?19:-19),2,38,.75f);
         }
+        surface = shell;
         if(!surface.GetComponent<CanvasGroup>())surface.gameObject.AddComponent<CanvasGroup>();
         if(!surface.GetComponent<HologramReveal>())surface.gameObject.AddComponent<HologramReveal>();
         so.Update();foreach(var b in bindings)if(so.FindProperty(b.Key).objectReferenceValue!=b.Value)throw new System.Exception("Binding changed: "+b.Key);

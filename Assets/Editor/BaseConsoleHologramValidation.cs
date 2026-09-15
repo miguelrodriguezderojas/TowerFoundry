@@ -47,8 +47,7 @@ public static class BaseConsoleHologramValidation
                 Check(rows.Length==data.EnemiesDictionary.Count,"Wrong number of rows in "+entry.GetSpawnDirection());
                 int i=0;foreach(var pair in data.EnemiesDictionary){Check(Get<Image>(rows[i],"icon").sprite==pair.Key.icon,"Wrong enemy icon");Check(Get<TextMeshProUGUI>(rows[i],"amount").text==pair.Value.ToString(),"Wrong quantity");i++;}
             }
-            Call(ui,"DisableStartButton");Check(!Get<Button>(ui,"startButton").interactable,"Incoming horde button should be disabled");Check(Get<TextMeshProUGUI>(ui,"startButtonText").text=="HORDE IN PROGRESS","Wrong disabled label");
-            Call(ui,"EnableStartButton");Check(Get<Button>(ui,"startButton").interactable,"Start should be enabled");
+            // State-driven wave/button transitions are exercised by RoundRewardValidation in Play Mode.
             var start=Get<Button>(ui,"startButton");
             Check(ExecuteEvents.GetEventHandler<IPointerClickHandler>(Get<TextMeshProUGUI>(ui,"startButtonText").gameObject)==start.gameObject,"Start click routing changed");
             var surface=ui.transform.Find("ExteriorClose/Background").gameObject;

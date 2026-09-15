@@ -66,12 +66,15 @@ public class ResearchConsoleUI : CoordinatedUI
         bool pending = unlockManager.HasPendingOpportunity;
         purchasePanel.SetActive(!pending);
         selectionPanel.SetActive(pending);
-        priceText.text = $"RESEARCH COST  /  {unlockManager.ResearchPrice:N0}";
+        priceText.text = unlockManager.FreeOpportunities > 0
+            ? $"FREE RESEARCH  /  {unlockManager.FreeOpportunities} AVAILABLE"
+            : $"RESEARCH COST  /  {unlockManager.ResearchPrice:N0}";
         balanceText.text = $"AVAILABLE BALANCE  /  {unlockManager.AvailableBalance:N0}";
         purchaseButton.interactable = unlockManager.CanPurchase;
         statusText.text = pending ? "Choose one technology. The other options will be discarded." :
             !unlockManager.HasAvailableUnlocks ? "No research available." :
-            !unlockManager.CanPurchase ? "Insufficient funds to start research." : "Unlock new technology.";
+            !unlockManager.CanPurchase ? "Insufficient funds to start research." :
+            unlockManager.FreeOpportunities > 0 ? "Use one free opportunity. No coins will be charged." : "Unlock new technology.";
         for (int i = 0; i < cards.Length; i++)
         {
             bool show = pending && i < unlockManager.CurrentOptions.Count;

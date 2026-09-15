@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using UnityEngine;
 
-/// <summary>Owns paid research independently of the console's visibility. No disk/save-game persistence.</summary>
+/// <summary>Owns paid/free research independently of console visibility. No disk/save-game persistence.</summary>
 public sealed class ResearchUnlockManager : MonoBehaviour
 {
     [SerializeField, Min(0)] private int researchPrice = 250;
@@ -17,14 +17,22 @@ public sealed class ResearchUnlockManager : MonoBehaviour
     private ReadOnlyCollection<ResearchUnlockOption> readOnlyOptions;
     private bool processing;
     private bool subscribed;
+    private int freeOpportunities;
 
     public int ResearchPrice => Mathf.Max(0, researchPrice);
     public int AvailableBalance => economy != null ? economy.AvailableBalance : 0;
     public bool HasPendingOpportunity => currentOptions.Count > 0;
     public IReadOnlyList<ResearchUnlockOption> CurrentOptions => readOnlyOptions ??= currentOptions.AsReadOnly();
     public bool HasAvailableUnlocks => BuildPool().Count > 0;
-    public bool CanPurchase => !processing && !HasPendingOpportunity && economy != null &&
-        economy.CanAfford(ResearchPrice) && HasAvailableUnlocks;
+    public int FreeOpportunities => freeOpportunities;
+    public bool CanPurchase => !processing && !HasPendingOpportunity &&
+        (freeOpportunities > 0 || economy != null && economy.CanAfford(ResearchPrice)) && HasAvailableUnlocks;
+
+    public void GrantFreeOpportunity()
+    {
+        if (freeOpportunities < int.MaxValue) freeOpportunities++;
+        NotifyStateChanged();
+    }
 
     public event Action OnStateChanged;
     public event Action<IReadOnlyList<ResearchUnlockOption>> OnOpportunityGenerated;
@@ -93,7 +101,9 @@ public sealed class ResearchUnlockManager : MonoBehaviour
 
     public bool GenerateOpportunity()
     {
-        if (processing || HasPendingOpportunity || economy == null || !economy.CanAfford(ResearchPrice)) return false;
+        if (processing || HasPendingOpportunity) return false;
+        bool useFree = freeOpportunities > 0;
+        if (!useFree && (economy == null || !economy.CanAfford(ResearchPrice))) return false;
         var pool = BuildPool();
         if (pool.Count == 0) return false;
 
@@ -118,7 +128,8 @@ public sealed class ResearchUnlockManager : MonoBehaviour
         processing = true;
         try
         {
-            if (!economy.TrySpend(ResearchPrice)) return false;
+            if (useFree) freeOpportunities--;
+            else if (!economy.TrySpend(ResearchPrice)) return false;
             currentOptions.AddRange(selected);
             OnOpportunityGenerated?.Invoke(CurrentOptions);
         }
