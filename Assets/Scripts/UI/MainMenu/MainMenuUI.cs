@@ -42,6 +42,7 @@ public class MainMenuUI : MonoBehaviour
     private void OnDisable()
     {
         playButton.onClick.RemoveListener(HandlePlayButtonClicked);
+        quitButton.onClick.RemoveListener(HandleQuitButtonClicked);
     }
 
     private void HandlePlayButtonClicked()
@@ -51,7 +52,11 @@ public class MainMenuUI : MonoBehaviour
 
     private void Play()
     {
-        playButton.gameObject.SetActive(false);
+        var presentation = GetComponent<MainMenuPresentation>();
+        if (presentation != null)
+            presentation.BeginLoading();
+        else
+            playButton.gameObject.SetActive(false);
         progressText.gameObject.SetActive(true);
 
         StartCoroutine(LoadGame());
@@ -65,11 +70,9 @@ public class MainMenuUI : MonoBehaviour
         {
             float progress = Mathf.Clamp01(operation.progress / 0.9f) * 100f;
 
-            progressText.text = progress.ToString();
+            progressText.text = Mathf.RoundToInt(progress) + "%";
 
             progressBar.CurrentValue = progress;
-
-            Debug.Log(progress);
 
             yield return null;
         }
