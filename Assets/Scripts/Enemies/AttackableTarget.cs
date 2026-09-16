@@ -59,6 +59,9 @@ public class AttackableTarget : MonoBehaviour, IDamageable
 
     public event Action<AttackableTarget> OnDestroyed;
 
+    [SerializeField]
+    private bool IsMainTarget = false;
+
     private void Awake()
     {
         currentHealth = maxHealth;
@@ -184,6 +187,9 @@ public class AttackableTarget : MonoBehaviour, IDamageable
         AttackableTargetManager.Instance?.RecalculateUnlockStates();
 
         AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
+
+        if (IsMainTarget)
+            GameManager.Instance.LoseGame();
     }
 
     private void DestroyVisualTargets()

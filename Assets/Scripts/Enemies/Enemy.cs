@@ -293,11 +293,11 @@ public class Enemy : MonoBehaviour, IDamageable
 
     private void SetTarget(AttackableTarget target)
     {
-        if (currentTarget == target && target.IsAvailable) 
-            return;
-
         if (target == null)
             currentAttackPoint = Vector3.zero;
+
+        if (currentTarget == target && target.IsAvailable) 
+            return;
 
         currentTarget = target;
 
