@@ -14,6 +14,7 @@ public class GameManager : MonoBehaviour
 
     public void LoseGame()
     {
+        PauseManager.Instance.ResumeGame();
         Player.Instance.OpenUI(gameOverUI);
     }
 }

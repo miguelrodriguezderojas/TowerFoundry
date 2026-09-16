@@ -13,6 +13,8 @@ public abstract class CoordinatedUI : MonoBehaviour, IInterface
     protected virtual bool IsHUD => false;
     protected bool IsSuppressed => exclusiveUI != null && exclusiveUI != this;
 
+    public bool allowsEscClose = true;
+
     protected virtual void Awake()
     {
         interfaces.Add(this);

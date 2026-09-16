@@ -120,4 +120,9 @@ public class Player : MonoBehaviour, IWorldInitializable
     {
         heldController.DropItem(drop);
     }
+
+    public IInterface GetCurrentUI()
+    {
+        return currentUI;
+    }
 }

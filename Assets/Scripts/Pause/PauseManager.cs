@@ -82,8 +82,22 @@ public class PauseManager : MonoBehaviour, IGameSystem
         }
 
         // Una UI normal tiene prioridad sobre el menú de pausa.
-        if (Player.Instance != null && Player.Instance.TryCloseCurrentUI())
-            return;
+
+        IInterface currentUI = Player.Instance.GetCurrentUI();
+
+        if(currentUI != null)
+        {
+            CoordinatedUI coordinatedUI = currentUI as CoordinatedUI;
+
+            if(coordinatedUI != null)
+            {
+                if (coordinatedUI.allowsEscClose)
+                {
+                    Player.Instance.TryCloseCurrentUI();
+                }
+                return;
+            }
+        }
 
         // No había ninguna UI abierta.
         PauseGame();
