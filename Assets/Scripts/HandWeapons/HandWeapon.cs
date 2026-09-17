@@ -191,6 +191,8 @@ public abstract class HandWeapon : Holdable, IInteractable
     {
         base.EquipItem();
         HandWeaponManager.Instance.SetCurrentHandWeapon(this);
+        if (currentAmmoInMagazine <= 0)
+            TryReload();
     }
 
     public override void UnequipItem()
