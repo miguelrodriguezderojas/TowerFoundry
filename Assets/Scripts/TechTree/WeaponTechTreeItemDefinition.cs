@@ -10,6 +10,7 @@ public class WeaponTechTreeItemDefinition : ScriptableObject
     [SerializeField] private List<WeaponTechTreeItemDefinition> requiredItems = new();
 
     public HandWeaponDefinition Weapon => weapon;
-    public IReadOnlyList<WeaponTechTreeItemDefinition> RequiredItems =>
-        requiredItems != null ? requiredItems : Array.Empty<WeaponTechTreeItemDefinition>();
+    public IReadOnlyList<WeaponTechTreeItemDefinition> RequiredItems => requiredItems != null ? requiredItems : Array.Empty<WeaponTechTreeItemDefinition>();
+
+    public bool StartsUnlocked = false;
 }

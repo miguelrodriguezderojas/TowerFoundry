@@ -60,6 +60,11 @@ public sealed class WeaponTechTreeProgress
                 }
                 children[requiredItem].Add(item);
             }
+
+            // Comprobamos si debe empezar desbloqueado por defecto
+            if (item.StartsUnlocked)
+                candidate.Unlock(item);
+
             remaining.Add(item, candidate.requirements[item].Count);
             if (remaining[item] == 0)
                 ready.Enqueue(item);
