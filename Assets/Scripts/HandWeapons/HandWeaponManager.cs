@@ -10,6 +10,8 @@ public class HandWeaponManager : MonoBehaviour, IGameSystem
 
     public event Action<HandWeapon> OnWeaponUpdate;
 
+    public event Action<float> OnReloadProgress;
+
     private void Awake()
     {
         Instance = this;
@@ -35,6 +37,7 @@ public class HandWeaponManager : MonoBehaviour, IGameSystem
         if(currentHandWeapon != null)
         {
             currentHandWeapon.OnWeaponUpdated -= WeaponUpdateEvent;
+            currentHandWeapon.OnReloadProgress -= ReloadProgressEvent;
         }
 
         currentHandWeapon = handWeapon;
@@ -42,6 +45,7 @@ public class HandWeaponManager : MonoBehaviour, IGameSystem
         if (currentHandWeapon != null)
         {
             currentHandWeapon.OnWeaponUpdated += WeaponUpdateEvent;
+            currentHandWeapon.OnReloadProgress += ReloadProgressEvent;
         }
 
         WeaponUpdateEvent(currentHandWeapon);
@@ -50,5 +54,10 @@ public class HandWeaponManager : MonoBehaviour, IGameSystem
     private void WeaponUpdateEvent(HandWeapon handWeapon)
     {
         OnWeaponUpdate?.Invoke(handWeapon);
+    }
+
+    private void ReloadProgressEvent(float progress)
+    {
+        OnReloadProgress?.Invoke(progress);
     }
 }

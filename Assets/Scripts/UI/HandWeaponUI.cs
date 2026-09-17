@@ -1,3 +1,4 @@
+using RainbowArt.CleanFlatUI;
 using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
@@ -10,11 +11,22 @@ public class HandWeaponUI : CoordinatedUI, IWorldInitializable
     [SerializeField]
     private TextMeshProUGUI ammoText;
 
+    [SerializeField]
+    private TextMeshProUGUI reloadingText;
+
+    [SerializeField]
+    private ProgressBar progressBar;
+
+    private bool reloading = false;
+
     public Task InitializeWorld()
     {
         HandWeaponManager.Instance.OnWeaponUpdate += LoadUI;
+        HandWeaponManager.Instance.OnReloadProgress += HandleReloadUI;
 
         LoadUI(null);
+
+        ShowReloadUI(false);
 
         return Task.CompletedTask;
     }
@@ -29,5 +41,39 @@ public class HandWeaponUI : CoordinatedUI, IWorldInitializable
         }
 
         ammoText.text = ammoString;
+    }
+
+    private void HandleReloadUI(float progress)
+    {
+        if(progress == 0f || progress == 1f)
+        {
+            if (reloading)
+            {
+                reloading = false;
+                ShowReloadUI(false);
+                SetProgressBar(0f);
+            }
+        }
+        else
+        {
+            if (!reloading)
+            {
+                reloading = true;
+                ShowReloadUI(true);
+            }
+
+            SetProgressBar(progress);
+        }
+    }
+
+    private void ShowReloadUI(bool show)
+    {
+        reloadingText.gameObject.SetActive(show);
+        progressBar.gameObject.SetActive(show);
+    }
+
+    private void SetProgressBar(float progress)
+    {
+        progressBar.CurrentValue = progress * 100f;
     }
 }

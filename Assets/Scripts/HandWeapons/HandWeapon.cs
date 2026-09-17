@@ -24,6 +24,8 @@ public abstract class HandWeapon : Holdable, IInteractable
 
     public event Action<HandWeapon> OnWeaponUpdated;
 
+    public event Action<float> OnReloadProgress;
+
     protected bool FireProjectile(Vector3 position, Vector3 direction) =>
         shooter.Fire(definition.projectileDefinition, definition.fireStats, definition.hitTypes,
             definition.hitEffects, position, direction, definition.targetLayers, transform.root);
@@ -86,19 +88,30 @@ public abstract class HandWeapon : Holdable, IInteractable
         isReloading = true;
         triggerHeld = false;
 
-        yield return new WaitForSeconds(definition.reloadTime);
+        float elapsedTime = 0f;
+        float reloadTime = definition.reloadTime;
+
+        while (elapsedTime < reloadTime)
+        {
+            elapsedTime += Time.deltaTime;
+
+            float progress = Mathf.Clamp01(elapsedTime / reloadTime);
+
+            OnReloadProgress?.Invoke(progress);
+
+            yield return null;
+        }
 
         int missingAmmo = definition.magazineSize - currentAmmoInMagazine;
-
         int reloadedAmmo = Math.Min(missingAmmo, currentAmmoReserve);
 
         currentAmmoInMagazine += reloadedAmmo;
-
         currentAmmoReserve -= reloadedAmmo;
 
         isReloading = false;
         reloadCoroutine = null;
 
+        OnReloadProgress?.Invoke(1f);
         OnWeaponUpdated?.Invoke(this);
     }
 
@@ -212,12 +225,11 @@ public abstract class HandWeapon : Holdable, IInteractable
         if (reloadCoroutine != null)
         {
             StopCoroutine(reloadCoroutine);
+            OnReloadProgress?.Invoke(0f);
             reloadCoroutine = null;
         }
 
         isReloading = false;
-
-        Debug.Log("Reload cancelled");
     }
 
     public override Sprite GetItemSprite()
