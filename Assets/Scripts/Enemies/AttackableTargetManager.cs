@@ -41,6 +41,15 @@ public class AttackableTargetManager : MonoBehaviour
             .FirstOrDefault();
     }
 
+    public AttackableTarget GetTarget(SpawnDirection direction, int tier)
+    {
+        return targets
+            .Where(x =>
+                (x.Direction == direction || x.Direction == SpawnDirection.Everything) && x.IsAvailable && x.Tier == tier)
+            .OrderBy(x => x.Tier)
+            .FirstOrDefault();
+    }
+
     public void NotifyTargetStateChanged(AttackableTarget target)
     {
         OnTargetsChanged?.Invoke(target.Direction);

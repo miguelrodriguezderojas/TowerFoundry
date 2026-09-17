@@ -5,6 +5,10 @@ using UnityEngine.AI;
 
 public class AttackableTarget : MonoBehaviour, IDamageable
 {
+    [Header("Name")]
+    [SerializeField]
+    private string attackableName;
+
     [Header("TARGET")]
     [SerializeField]
     private SpawnDirection direction;
@@ -36,6 +40,8 @@ public class AttackableTarget : MonoBehaviour, IDamageable
     [SerializeField]
     private List<AttackableTarget> unlockOnDestroyed = new();
 
+
+    public string AttackableName => name;
     public SpawnDirection Direction => direction;
     public int Tier => tier;
     public bool BelongsToBase => belongsToBase;
@@ -58,6 +64,10 @@ public class AttackableTarget : MonoBehaviour, IDamageable
         isActiveAndEnabled;
 
     public event Action<AttackableTarget> OnDestroyed;
+
+    public event Action<float> OnDamaged;
+
+    public event Action OnRepaired;
 
     [SerializeField]
     private bool IsMainTarget = false;
@@ -136,6 +146,8 @@ public class AttackableTarget : MonoBehaviour, IDamageable
 
         currentHealth = Mathf.Max(0f, currentHealth - damage);
 
+        OnDamaged?.Invoke(currentHealth);
+
         if (!IsAlive)
             Die();
     }
@@ -166,6 +178,8 @@ public class AttackableTarget : MonoBehaviour, IDamageable
         {
             AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
         }
+
+        OnRepaired?.Invoke();
 
         return currentHealth - previousHealth;
     }
