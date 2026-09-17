@@ -30,6 +30,7 @@ public abstract class Holdable : MonoBehaviour
     [SerializeField]
     private Collider interactionCollider;
 
+    [HideInInspector]
     public int inventorySlotIndex;
 
     protected virtual void Awake()
