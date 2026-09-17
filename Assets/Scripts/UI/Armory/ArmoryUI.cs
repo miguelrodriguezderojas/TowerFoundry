@@ -11,7 +11,7 @@ public class ArmoryUI : CoordinatedUI
 
     protected override GameObject UIRoot => layout;
 
-    protected override bool ClosesOtherInterfaces => true;
+    protected override bool ClosesOtherInterfaces => false;
 
     [SerializeField]
     private List<HandWeaponCard> weaponCards = new List<HandWeaponCard>();

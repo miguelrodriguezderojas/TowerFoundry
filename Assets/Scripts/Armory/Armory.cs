@@ -53,7 +53,9 @@ public class Armory : MonoBehaviour, IInteractable
 
         weapon.PickUpItem(Player.Instance);
 
-        Player.Instance.CloseUI();
+        armoryUI.LoadEquippedWeapons();
+
+        //Player.Instance.CloseUI();
     }
 
     private static bool IsWeaponUnlocked(HandWeaponDefinition definition)

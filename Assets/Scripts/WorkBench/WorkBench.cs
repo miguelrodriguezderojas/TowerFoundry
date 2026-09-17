@@ -7,9 +7,6 @@ public class WorkBench : MonoBehaviour, IInteractable
     [SerializeField]
     private WorkBenchUI workBenchUI;
 
-    [SerializeField]
-    private Transform spawnPoint;
-
     private void Start()
     {
         UpdateCurrentBalance();
@@ -41,22 +38,24 @@ public class WorkBench : MonoBehaviour, IInteractable
 
     private void TryBuyModule(ModuleDefinition module)
     {
-        if (PlayerEconomy.Instance.TrySpend(module.price))
-        {
-            BuyModule(module);
-        }
-        else
-        {
-            Debug.Log($"Not enough money for {module.moduleName}");
-        }
+        if (PlayerInventory.Instance.IsInventoryFull())
+            return;
+
+        if (!PlayerEconomy.Instance.CanAfford(module.price))
+            return;
+
+        BuyModule(module);
     }
 
     private void BuyModule(ModuleDefinition module)
     {
-        WorldModule worldModule = Instantiate(module.modulePrefab, null);
-        worldModule.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
+        PlayerEconomy.Instance.TrySpend(module.price);
 
-        Player.Instance.CloseUI();
+        WorldModule worldModule = Instantiate(module.modulePrefab, null);
+
+        worldModule.PickUpItem(Player.Instance);
+
+        //Player.Instance.CloseUI();
     }
 
     private void UpdateCurrentBalance(int _ = 0)
