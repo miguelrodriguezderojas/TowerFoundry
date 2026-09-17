@@ -32,11 +32,19 @@ public abstract class HandWeapon : Holdable, IInteractable
 
     protected float ShotInterval => 60f / definition.fireStats.shotsPerMinute;
 
+    private Camera playerCamera;
+
+    private float aimDistance = 1000f;
+
+    [SerializeField]
+    private LayerMask aimLayers;
+
     protected override void Awake()
     {
         base.Awake();
         currentAmmoInMagazine = definition.magazineSize;
         currentAmmoReserve = definition.startingAmmo;
+        playerCamera = Camera.main;
     }
 
     public override void BindEvents()
@@ -226,6 +234,23 @@ public abstract class HandWeapon : Holdable, IInteractable
     {
         currentAmmoReserve += definition.magazineSize;
         OnWeaponUpdated?.Invoke(this);
+    }
+
+    private Vector3 GetAimPoint()
+    {
+        Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
+
+        if (Physics.Raycast(ray, out RaycastHit hit, aimDistance, aimLayers))
+            return hit.point;
+
+        return playerCamera.transform.position + playerCamera.transform.forward * aimDistance;
+    }
+
+    protected Vector3 GetShootDirection(Transform muzzle)
+    {
+        Vector3 aimPoint = GetAimPoint();
+
+        return (aimPoint - muzzle.position).normalized;
     }
 }
 
