@@ -255,8 +255,15 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
         DropItem(currentSlotIndex);
     }
 
-    private void SelectSlot(int index)
+    private void SelectSlot(int index, bool inputSource = false)
     {
+        //Input source permite evitar reequipar el item que ya estaba equipado, posibles problemas son cancelar recargas de fpsWeapons
+        if (inputSource)
+        {
+            if (index == currentSlotIndex)
+                return;
+        }
+
         currentSlotIndex = index;
 
         EquipCurrentSlot();
@@ -266,40 +273,40 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
 
     private void HandleSelectSlot1(InputAction.CallbackContext ctx)
     {
-        SelectSlot(0);
+        SelectSlot(0, true);
     }
 
     private void HandleSelectSlot2(InputAction.CallbackContext ctx)
     {
-        SelectSlot(1);
+        SelectSlot(1, true);
     }
     private void HandleSelectSlot3(InputAction.CallbackContext ctx)
     {
-        SelectSlot(2);
+        SelectSlot(2, true);
     }
     private void HandleSelectSlot4(InputAction.CallbackContext ctx)
     {
-        SelectSlot(3);
+        SelectSlot(3, true);
     }
     private void HandleSelectSlot5(InputAction.CallbackContext ctx)
     {
-        SelectSlot(4);
+        SelectSlot(4, true);
     }
     private void HandleSelectSlot6(InputAction.CallbackContext ctx)
     {
-        SelectSlot(5);
+        SelectSlot(5, true);
     }
     private void HandleSelectSlot7(InputAction.CallbackContext ctx)
     {
-        SelectSlot(6);
+        SelectSlot(6, true);
     }
     private void HandleSelectSlot8(InputAction.CallbackContext ctx)
     {
-        SelectSlot(7);
+        SelectSlot(7, true);
     }
     private void HandleSelectSlot9(InputAction.CallbackContext ctx)
     {
-        SelectSlot(8);
+        SelectSlot(8, true);
     }
 
     Task IGameSystem.Initialize()
