@@ -41,7 +41,7 @@ public class AttackableTarget : MonoBehaviour, IDamageable
     private List<AttackableTarget> unlockOnDestroyed = new();
 
 
-    public string AttackableName => name;
+    public string AttackableName => attackableName;
     public SpawnDirection Direction => direction;
     public int Tier => tier;
     public bool BelongsToBase => belongsToBase;
