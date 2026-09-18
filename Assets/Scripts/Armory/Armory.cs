@@ -19,12 +19,18 @@ public class Armory : MonoBehaviour, IInteractable
 
     public void Interact(Player player)
     {
-        armoryUI.LoadEquippedWeapons();
         player.OpenUI(armoryUI);
     }
 
     private void HandleWeaponCardClicked(HandWeaponDefinition definition)
     {
+        if (!IsWeaponUnlocked(definition)) return;
+        var owned = PlayerInventory.Instance.FindWeapon(definition);
+        if (owned != null)
+        {
+            PlayerInventory.Instance.TryEquipItem(owned);
+            return;
+        }
         TryBuyWeapon(definition);
     }
 
@@ -47,7 +53,7 @@ public class Armory : MonoBehaviour, IInteractable
         if (!IsWeaponUnlocked(definition))
             return;
 
-        PlayerEconomy.Instance.TrySpend(definition.price);
+        if (!PlayerEconomy.Instance.TrySpend(definition.price)) return;
 
         HandWeapon weapon = Instantiate(definition.prefab);
 

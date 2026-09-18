@@ -6,157 +6,137 @@ using TMPro;
 
 public class ArmoryUI : CoordinatedUI
 {
-    [SerializeField]
-    private GameObject layout;
-
+    [SerializeField] private GameObject layout;
     protected override GameObject UIRoot => layout;
-
     protected override bool ClosesOtherInterfaces => false;
 
-    [SerializeField]
-    private List<HandWeaponCard> weaponCards = new List<HandWeaponCard>();
-
-    [SerializeField]
-    private EquippedWeaponCard equippedWeaponsPrefab;
-
-    [SerializeField]
-    private Transform equippedWeaponsParent;
-
-    [SerializeField] 
-    private Button backdropCloseButton;
-
+    [SerializeField] private HandWeaponCard weaponCardPrefab;
+    [SerializeField] private Transform weaponCardsParent;
+    [SerializeField] private EquippedWeaponCard equippedWeaponsPrefab;
+    [SerializeField] private Transform equippedWeaponsParent;
+    [SerializeField] private Button backdropCloseButton;
     [SerializeField] private Button closeButton;
     [SerializeField] private TextMeshProUGUI currentBalance;
     [SerializeField] private TextMeshProUGUI equippedCount;
     [SerializeField] private GameObject emptyEquippedState;
+
+    private readonly List<HandWeaponCard> weaponCards = new();
+    private readonly List<EquippedWeaponCard> equippedWeapons = new();
     private PlayerEconomy economy;
+    private PlayerInventory inventory;
     private bool inventoryFull;
     private WeaponTechTreeManager weaponTechTree;
-    private readonly Dictionary<HandWeaponDefinition, List<HandWeaponCard>> cardsByWeapon = new();
-    private readonly HashSet<HandWeaponDefinition> warnedMissingWeapons = new();
+    private bool initialized;
     private bool warnedMissingTechTree;
 
     public event Action<HandWeaponDefinition> OnWeaponCardClicked;
-
     public event Action<HandWeapon> OnWeaponAmmoClicked;
-
-    private List<EquippedWeaponCard> equippedWeapons = new List<EquippedWeaponCard>();
 
     protected override void Awake()
     {
         base.Awake();
-        backdropCloseButton.onClick.AddListener(HandleCloseButton);
+        if (backdropCloseButton != null) backdropCloseButton.onClick.AddListener(HandleCloseButton);
         if (closeButton != null) closeButton.onClick.AddListener(HandleCloseButton);
+        initialized = true;
         TryCloseUI();
     }
 
-    public override bool TryOpenUI()
+    private void OnEnable()
     {
-        Bind();
-        return base.TryOpenUI();
-    }
-
-    private void Bind()
-    {
-        cardsByWeapon.Clear();
-        foreach(var card in weaponCards)
-        {
-            if (card == null) continue;
-            card.OnWeaponCardClicked += HandleWeaponCardClicked;
-            if (card.Definition == null)
-            {
-                card.SetLocked(true);
-                continue;
-            }
-            if (!cardsByWeapon.TryGetValue(card.Definition, out var cards))
-            {
-                cards = new List<HandWeaponCard>();
-                cardsByWeapon.Add(card.Definition, cards);
-            }
-            cards.Add(card);
-        }
         WeaponTechTreeManager.OnInstanceChanged += BindWeaponTechTree;
         BindWeaponTechTree();
+        if (initialized && layout != null && layout.activeSelf) OnVisibilityChanged(true);
     }
 
-    public override void TryCloseUI()
+    private void OnDisable()
     {
-        Unbind();
-        base.TryCloseUI();
-    }
-
-    private void Unbind()
-    {
-        UnbindEconomy();
         WeaponTechTreeManager.OnInstanceChanged -= BindWeaponTechTree;
         UnbindWeaponTechTree();
-        foreach (var card in weaponCards)
-        {
-            if (card == null) continue;
-            card.OnWeaponCardClicked -= HandleWeaponCardClicked;
-        }
+        UnbindPlayer();
     }
 
     public void LoadEquippedWeapons()
     {
         ClearEquippedWeapons();
-
-        List<InventoryItem> weapons = new List<InventoryItem>();
-
-        weapons = PlayerInventory.Instance.GetInventoryWeapons();
-
-        foreach (InventoryItem weapon in weapons)
-        {
-            EquippedWeaponCard equippedWeapon = Instantiate(equippedWeaponsPrefab, equippedWeaponsParent);
-            equippedWeapon.LoadData((HandWeapon)weapon.item);
-            equippedWeapons.Add(equippedWeapon);
-            equippedWeapon.OnWeaponAmmoBought += HandleAmmoBuyClicked;
-        }
+        var playerInventory = PlayerInventory.Instance;
+        if (playerInventory != null)
+            foreach (var weapon in playerInventory.GetInventoryWeapons())
+            {
+                var card = Instantiate(equippedWeaponsPrefab, equippedWeaponsParent);
+                card.LoadData((HandWeapon)weapon.item);
+                card.OnWeaponAmmoBought += HandleAmmoBuyClicked;
+                equippedWeapons.Add(card);
+            }
         if (emptyEquippedState != null) emptyEquippedState.SetActive(equippedWeapons.Count == 0);
         if (equippedCount != null) equippedCount.text = $"{equippedWeapons.Count:00} WEAPONS CONNECTED";
-        inventoryFull = PlayerInventory.Instance.IsInventoryFull();
-        RefreshBalance(PlayerEconomy.Instance != null ? PlayerEconomy.Instance.AvailableBalance : 0);
+        RefreshInventoryState();
     }
 
     public void ClearEquippedWeapons()
     {
-        foreach(EquippedWeaponCard equippedWeapon in equippedWeapons)
+        foreach (var card in equippedWeapons)
         {
-            equippedWeapon.OnWeaponAmmoBought -= HandleAmmoBuyClicked;
-            equippedWeapon.gameObject.SetActive(false);
-            Destroy(equippedWeapon.gameObject);
+            if (card == null) continue;
+            card.OnWeaponAmmoBought -= HandleAmmoBuyClicked;
+            card.LoadData(null);
+            card.gameObject.SetActive(false);
+            DestroyCard(card.gameObject);
         }
-
         equippedWeapons.Clear();
-
     }
 
     protected override void OnVisibilityChanged(bool visible)
     {
-        UnbindEconomy();
-        if (!visible) return;
-        if (isActiveAndEnabled) BindWeaponTechTree();
-        if (WeaponTechTreeManager.Instance == null && !warnedMissingTechTree)
+        UnbindPlayer();
+        if (!visible || !initialized || !isActiveAndEnabled) return;
+        if (weaponTechTree == null && !warnedMissingTechTree)
         {
             warnedMissingTechTree = true;
-            Debug.LogWarning("Armory has no WeaponTechTreeManager. Weapon purchases remain locked.", this);
+            Debug.LogWarning("Armory has no WeaponTechTreeManager. Waiting for the weapon catalog.", this);
         }
         economy = PlayerEconomy.Instance;
         if (economy != null) economy.OnAvailableBalanceChanged += RefreshBalance;
-        RefreshBalance(economy != null ? economy.AvailableBalance : 0);
+        inventory = PlayerInventory.Instance;
+        if (inventory != null)
+        {
+            inventory.OnPickedUpItem += HandlePickedUpItem;
+            inventory.OnDroppedItem += HandleDroppedItem;
+            inventory.OnSlotSelected += HandleSlotSelected;
+        }
+        LoadEquippedWeapons();
+        RefreshTechnology();
     }
 
-    private void UnbindEconomy()
+    private void UnbindPlayer()
     {
         if (economy != null) economy.OnAvailableBalanceChanged -= RefreshBalance;
         economy = null;
+        if (inventory != null)
+        {
+            inventory.OnPickedUpItem -= HandlePickedUpItem;
+            inventory.OnDroppedItem -= HandleDroppedItem;
+            inventory.OnSlotSelected -= HandleSlotSelected;
+        }
+        inventory = null;
+    }
+
+    private void HandlePickedUpItem(Holdable _, int slot) => LoadEquippedWeapons();
+    private void HandleDroppedItem(int _) => LoadEquippedWeapons();
+    private void HandleSlotSelected(int _) => RefreshInventoryState();
+
+    private void RefreshInventoryState()
+    {
+        var playerInventory = PlayerInventory.Instance;
+        inventoryFull = playerInventory != null && playerInventory.IsInventoryFull();
+        foreach (var card in weaponCards)
+            card.SetOwnership(playerInventory != null ? playerInventory.FindWeapon(card.Definition) : null);
+        RefreshBalance(PlayerEconomy.Instance != null ? PlayerEconomy.Instance.AvailableBalance : 0);
     }
 
     private void RefreshBalance(int balance)
     {
         if (currentBalance != null) currentBalance.text = balance.ToString();
-        foreach (var card in weaponCards)
-            if (card != null) card.RefreshAvailability(balance, inventoryFull);
+        foreach (var card in weaponCards) card.RefreshAvailability(balance, inventoryFull);
         foreach (var card in equippedWeapons) card.RefreshAvailability(balance);
     }
 
@@ -166,14 +146,6 @@ public class ArmoryUI : CoordinatedUI
             if (card.Weapon == weapon) card.ShowMagazinePurchased();
     }
 
-    protected override void OnDestroy()
-    {
-        UnbindEconomy();
-        WeaponTechTreeManager.OnInstanceChanged -= BindWeaponTechTree;
-        UnbindWeaponTechTree();
-        base.OnDestroy();
-    }
-
     private void BindWeaponTechTree()
     {
         UnbindWeaponTechTree();
@@ -181,9 +153,9 @@ public class ArmoryUI : CoordinatedUI
         if (weaponTechTree != null)
         {
             weaponTechTree.OnWeaponUnlocked += HandleWeaponUnlocked;
-            weaponTechTree.OnTreeConfigured += HandleTreeConfigured;
+            weaponTechTree.OnTreeConfigured += RebuildWeaponCards;
         }
-        HandleTreeConfigured();
+        RebuildWeaponCards();
     }
 
     private void UnbindWeaponTechTree()
@@ -191,43 +163,80 @@ public class ArmoryUI : CoordinatedUI
         if (weaponTechTree != null)
         {
             weaponTechTree.OnWeaponUnlocked -= HandleWeaponUnlocked;
-            weaponTechTree.OnTreeConfigured -= HandleTreeConfigured;
+            weaponTechTree.OnTreeConfigured -= RebuildWeaponCards;
         }
         weaponTechTree = null;
     }
 
-    private void HandleTreeConfigured()
+    private void ClearWeaponCards()
     {
-        foreach (var entry in cardsByWeapon)
+        foreach (var card in weaponCards)
         {
-            bool unlocked = weaponTechTree != null && weaponTechTree.IsWeaponUnlocked(entry.Key);
-            foreach (var card in entry.Value) card.SetLocked(!unlocked);
-
-            if (weaponTechTree != null && weaponTechTree.IsInitialized &&
-                !weaponTechTree.TryGetItem(entry.Key, out _) && warnedMissingWeapons.Add(entry.Key))
-                Debug.LogWarning("Armory weapon '" + entry.Key.name + "' has no tech tree node and remains locked.", this);
+            if (card == null) continue;
+            card.OnWeaponCardClicked -= HandleWeaponCardClicked;
+            card.gameObject.SetActive(false);
+            DestroyCard(card.gameObject);
         }
+        weaponCards.Clear();
     }
 
-    private void HandleWeaponUnlocked(WeaponTechTreeItemDefinition item)
+    private void RebuildWeaponCards()
     {
-        if (item == null || item.Weapon == null || !cardsByWeapon.TryGetValue(item.Weapon, out var cards)) return;
-        foreach (var card in cards) card.SetLocked(!weaponTechTree.IsWeaponUnlocked(item.Weapon));
+        ClearWeaponCards();
+        if (weaponTechTree == null || !weaponTechTree.IsInitialized) return;
+        if (weaponCardPrefab == null || weaponCardsParent == null)
+        {
+            Debug.LogError("Armory requires a WeaponCard prefab and a catalog container.", this);
+            return;
+        }
+        foreach (var item in weaponTechTree.Items)
+        {
+            var card = Instantiate(weaponCardPrefab, weaponCardsParent);
+            card.Initialize(item);
+            card.OnWeaponCardClicked += HandleWeaponCardClicked;
+            card.gameObject.SetActive(true);
+            weaponCards.Add(card);
+        }
+        RefreshTechnology();
+        // Inventory is initialized by the game bootstrap, which may run after the tree.
+        if (inventory != null) RefreshInventoryState();
     }
+
+    private void RefreshTechnology()
+    {
+        foreach (var card in weaponCards) card.RefreshTechnology(weaponTechTree);
+    }
+
+    private static void DestroyCard(GameObject card)
+    {
+        if (Application.isPlaying) Destroy(card);
+        else DestroyImmediate(card); // Also support the isolated editor preview/validation.
+    }
+
+    // Every dependent node may change eligibility, not only the node just unlocked.
+    private void HandleWeaponUnlocked(WeaponTechTreeItemDefinition _) => RefreshTechnology();
 
     private void HandleCloseButton()
     {
-        Player.Instance.CloseUI();
+        if (Player.Instance != null) Player.Instance.CloseUI();
+        else TryCloseUI();
     }
 
     private void HandleWeaponCardClicked(HandWeaponDefinition definition)
     {
-        if (WeaponTechTreeManager.Instance == null || !WeaponTechTreeManager.Instance.IsWeaponUnlocked(definition)) return;
+        if (weaponTechTree == null || !weaponTechTree.IsWeaponUnlocked(definition)) return;
         OnWeaponCardClicked?.Invoke(definition);
     }
 
-    private void HandleAmmoBuyClicked(HandWeapon weapon)
+    private void HandleAmmoBuyClicked(HandWeapon weapon) => OnWeaponAmmoClicked?.Invoke(weapon);
+
+    protected override void OnDestroy()
     {
-        OnWeaponAmmoClicked?.Invoke(weapon);
+        WeaponTechTreeManager.OnInstanceChanged -= BindWeaponTechTree;
+        UnbindWeaponTechTree();
+        UnbindPlayer();
+        if (backdropCloseButton != null) backdropCloseButton.onClick.RemoveListener(HandleCloseButton);
+        if (closeButton != null) closeButton.onClick.RemoveListener(HandleCloseButton);
+        base.OnDestroy();
     }
 }

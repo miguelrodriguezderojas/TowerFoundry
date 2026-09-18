@@ -83,13 +83,10 @@ public static class ArmoryTerminalDesigner
         Set(so,"equippedCount",Label(ammo,"ConnectedCount","00 WEAPONS CONNECTED",14,Muted,16,71,590,24));
         var marketContent=Scroll(market,"MarketScroll",null);
         var marketGrid=Ensure<GridLayoutGroup>(marketContent.gameObject); marketGrid.cellSize=new Vector2(436,234); marketGrid.spacing=new Vector2(12,12); marketGrid.constraint=GridLayoutGroup.Constraint.FixedColumnCount; marketGrid.constraintCount=2; marketGrid.padding=new RectOffset(0,0,0,10);
-        var cards=so.FindProperty("weaponCards");
-        for(int i=0;i<cards.arraySize;i++)
-        {
-            var card=(HandWeaponCard)cards.GetArrayElementAtIndex(i).objectReferenceValue;
-            card.transform.SetParent(marketContent,false); StyleMarket(card);
-            foreach(var c in card.GetComponentsInChildren<Component>(true)) PrefabUtility.RecordPrefabInstancePropertyModifications(c);
-        }
+        foreach (var card in ui.GetComponentsInChildren<HandWeaponCard>(true))
+            Undo.DestroyObjectImmediate(card.gameObject);
+        Set(so,"weaponCardPrefab",AssetDatabase.LoadAssetAtPath<HandWeaponCard>(MarketPrefab));
+        Set(so,"weaponCardsParent",marketContent);
         var ammoContent=Scroll(ammo,"AmmoScroll",(RectTransform)Get<Transform>(so,"equippedWeaponsParent"));
         var oldLayout=ammoContent.GetComponent<HorizontalLayoutGroup>(); if(oldLayout!=null) Object.DestroyImmediate(oldLayout);
         var ammoList=Ensure<VerticalLayoutGroup>(ammoContent.gameObject); ammoList.spacing=12; ammoList.childControlWidth=true;ammoList.childControlHeight=true;ammoList.childForceExpandWidth=true;ammoList.childForceExpandHeight=false;ammoList.padding=new RectOffset(0,0,0,10);
@@ -115,7 +112,10 @@ public static class ArmoryTerminalDesigner
         var well=Box(bg,"IconWell",new Color32(125,154,163,255));Place(well,0,1,16,-43,144,120);well.SetAsFirstSibling();
         StyleText(Get<TextMeshProUGUI>(so,"weaponName"),23,Ink,176,43,248,58);
         var price=Get<TextMeshProUGUI>(so,"weaponPrice"); StyleText(price,28,Ink,300,178,122,42);price.alignment=TextAlignmentOptions.Right;
-        Set(so,"weaponDetails",Label(bg,"Details","",13,Muted,176,110,248,50));
+        var details=Label(bg,"Details","",13,Muted,176,105,248,62);
+        details.fontSizeMin=9;
+        details.textWrappingMode=TextWrappingModes.Normal;
+        Set(so,"weaponDetails",details);
         Label(bg,"IssueLabel","STANDARD ISSUE / FIELD EQUIPMENT",11,Muted,16,13,408,20);
         Place(Box(bg,"Divider",Edge),0,1,16,-172,408,1);
         Set(so,"purchaseStatus",Label(bg,"PurchaseStatus","BUY & EQUIP  >",15,Mint,16,180,278,40));

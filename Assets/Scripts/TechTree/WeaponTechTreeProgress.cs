@@ -7,13 +7,15 @@ public enum WeaponTechTreeItemState
     Unlocked
 }
 
-/// <summary>Runtime snapshot of a configured tree. Every node starts locked.</summary>
+/// <summary>Runtime snapshot of a configured tree, including its default unlocks.</summary>
 public sealed class WeaponTechTreeProgress
 {
     private readonly List<WeaponTechTreeItemDefinition> items = new();
     private readonly Dictionary<WeaponTechTreeItemDefinition, HashSet<WeaponTechTreeItemDefinition>> requirements = new();
     private readonly HashSet<WeaponTechTreeItemDefinition> unlockedItems = new();
     private readonly Dictionary<HandWeaponDefinition, WeaponTechTreeItemDefinition> itemsByWeapon = new();
+
+    public IReadOnlyList<WeaponTechTreeItemDefinition> Items => items.AsReadOnly();
 
     /// <summary>Builds a valid tree without modifying definitions or existing progress.</summary>
     public static bool TryCreate(IReadOnlyList<WeaponTechTreeItemDefinition> definitions,
@@ -61,10 +63,6 @@ public sealed class WeaponTechTreeProgress
                 children[requiredItem].Add(item);
             }
 
-            // Comprobamos si debe empezar desbloqueado por defecto
-            if (item.StartsUnlocked)
-                candidate.Unlock(item);
-
             remaining.Add(item, candidate.requirements[item].Count);
             if (remaining[item] == 0)
                 ready.Enqueue(item);
@@ -76,6 +74,7 @@ public sealed class WeaponTechTreeProgress
         {
             var item = ready.Dequeue();
             visited++;
+            if (item.StartsUnlocked) candidate.Unlock(item);
             foreach (var child in children[item])
                 if (--remaining[child] == 0)
                     ready.Enqueue(child);
@@ -111,6 +110,16 @@ public sealed class WeaponTechTreeProgress
                 return false;
 
         return true;
+    }
+
+    /// <summary>Missing direct dependencies from the configured snapshot, in tree order.</summary>
+    public List<WeaponTechTreeItemDefinition> GetMissingPrerequisites(WeaponTechTreeItemDefinition item)
+    {
+        var missing = new List<WeaponTechTreeItemDefinition>();
+        if (item == null || !requirements.TryGetValue(item, out var requiredItems)) return missing;
+        foreach (var candidate in items)
+            if (requiredItems.Contains(candidate) && !IsUnlocked(candidate)) missing.Add(candidate);
+        return missing;
     }
 
     /// <summary>Null or unregistered nodes are treated as locked and cannot be unlocked.</summary>

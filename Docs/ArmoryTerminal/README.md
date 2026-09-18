@@ -1,57 +1,55 @@
-# Armory: terminal de armamento
+# Armory: catálogo dinámico de armas FPS
 
-Diseño aplicado a `Assets/Scenes/SampleScene.unity` y a los prefabs existentes
-`WeaponCard.prefab` y `EquippedWeaponCard.prefab`. Se conservan sus GUID,
-componentes y referencias de compra. Se reutilizan la fuente, la paleta, los
-sprites técnicos y `WorkbenchTerminalFit` de Workbench.
+La escena `Assets/Scenes/GameScene.unity` referencia un único prefab
+`Assets/Prefabs/UI/Armory/WeaponCard.prefab` y el contenedor de la cuadrícula.
+No contiene tarjetas de armas manuales. Para añadir un arma basta con crear
+su `WeaponTechTreeItemDefinition`, asignarle la definición y los prerrequisitos,
+y añadir el nodo a `WeaponTechTreeDefinition.Items`.
 
-El terminal de 1680 × 900 se ajusta al Canvas. El arsenal usa una cuadrícula
-de dos columnas y la munición una lista vertical; ambas tienen viewport,
-máscara, scroll y ajuste de contenido. El saldo aparece en la cabecera y los
-botones muestran falta de fondos o inventario lleno. La munición baja se
-indica en ámbar y la ausencia de munición en rojo. Las transiciones duran 0,12 s.
+`ArmoryUI` genera una tarjeta por nodo registrado cuando el árbol se configura.
+Escucha `OnInstanceChanged`, `OnTreeConfigured` y `OnWeaponUnlocked`, incluso
+con el panel cerrado. Un desbloqueo refresca todas las dependencias sin recrear
+las tarjetas; reconfigurar el árbol reconstruye el catálogo. No consulta el
+progreso mediante `Update()`.
 
-## Responsabilidades y flujo
+`HandWeaponCard` es el componente del prefab `WeaponCard`. Recibe el nodo y
+consulta `GetItemState` y `GetMissingPrerequisites` del manager. Las reglas
+siguen en `WeaponTechTreeProgress`, compartidas con `ResearchConsole`:
 
-- `Armory` sigue abriendo la UI, comprando armas y añadiendo cargadores.
-  Comprar un arma sigue equipándola y cerrando la interfaz.
-- `ArmoryUI` conserva las cuatro tarjetas del catálogo y consulta
-  `PlayerInventory.GetInventoryWeapons()` al interactuar. Genera las tarjetas
-  equipadas, escucha el saldo mientras la interfaz está visible y muestra
-  el estado vacío y la cantidad de armas.
-- `HandWeaponCard` conserva el evento de compra y añade información de
-  modo de disparo, tamaño de cargador y disponibilidad.
-- `EquippedWeaponCard` recibe una instancia concreta de `HandWeapon`.
-  `RefreshAmmo()` muestra `GetAmmoInMagazine() / definition.magazineSize`
-  y, por separado, `GetAmmoInReserve()` de esa misma instancia.
-  Escucha `OnWeaponUpdated` y libera la suscripción al desactivarse.
-- `HandWeapon.AddMagazine()` actualmente no emite `OnWeaponUpdated`.
-  Tras confirmar el gasto y añadir la munición, `Armory` llama a
-  `ArmoryUI.RefreshPurchasedAmmo(weapon)`: solo se refresca la tarjeta
-  correspondiente y se muestra `MAGAZINE ADDED` durante 1,5 s de tiempo real.
+- **LOCKED**, rojo: muestra los nombres de los prerrequisitos todavía pendientes.
+- **BLUEPRINT REQUIRED**, azul: todos los requisitos están cumplidos; indica
+  que el plano puede obtenerse mediante Research Console.
+- **UNLOCKED**, verde/ámbar según disponibilidad: muestra precio y permite
+  comprar y equipar, o seleccionar una instancia ya poseída sin cobrar.
+  El arma en mano muestra **EQUIPPED**. Las armas bloqueadas conservan icono
+  y nombre, ocultan el precio y no permiten acciones.
 
-No se modifica el inventario, el sistema económico ni la lógica de armas.
-La reserva sigue siendo individual; la capacidad mostrada es la capacidad
-real del cargador, no un máximo inventado para la reserva.
+La selección de armas poseídas usa `PlayerInventory.TryEquipItem`; si hay
+varias copias, se prioriza la que está en mano. Equipar no requiere saldo ni
+espacio libre. El inventario y el saldo actualizan la UI mediante eventos
+mientras está abierta. Comprar conserva la interfaz abierta.
+
+La munición sigue siendo individual por instancia. `EquippedWeaponCard`
+escucha `OnWeaponUpdated`; comprar un cargador añade munición a la reserva,
+refresca esa tarjeta y muestra `MAGAZINE ADDED`. No cambia la capacidad del
+cargador ni la munición de otras copias.
 
 ## Validación
 
-En **Tools > Tower Foundry**:
+Con GameScene abierta, fuera de Play Mode: **Tools > Tower Foundry > Validate
+armory terminal**. Ejecuta comprobaciones en una escena de preview aislada y
+genera las capturas de esta carpeta. Incluye catálogo completo, inicialización
+tardía, incorporación de un nodo nuevo, requisitos múltiples, selección real
+de investigación con la armería cerrada, estados visuales, reapertura sin
+duplicados, saldo/inventario lleno, propiedad/equipado, cargadores por instancia,
+desuscripciones y encaje en 1920×1080, 1280×1024 y 1280×720.
 
-- **Apply armory terminal design** reaplica el diseño y guarda la escena abierta.
-- **Validate armory terminal** ejecuta las comprobaciones en una escena de
-  preview aislada y genera las capturas de esta carpeta. Usar fuera de Play Mode.
+**Apply armory terminal design** conserva el catálogo dinámico al reaplicar
+el diseño. Las capturas contienen datos de prueba, sin modificar las
+definiciones de armas.
 
-Comprobado: referencias de escena y prefabs; inventario vacío y nueve armas;
-dos instancias de la misma definición con munición independiente; débito y
-actualización inmediata tras comprar cargador; conservación de las tarjetas;
-eventos y desuscripción; saldo insuficiente y recuperación; scroll hasta el
-último slot; cierre con X y fondo; encaje en 1920×1080, 1280×1024 y 1280×720.
-
-También se ejecutó una comprobación en Play Mode con los botones reales:
-compra de arma, débito, incorporación al inventario, equipamiento y cierre;
-reapertura, compra de cargador, actualización del texto, cierre y reapertura
-sin tarjetas duplicadas. Los raycasts alcanzaron los botones de compra y
-cierre. Se salió de Play Mode, descartando el saldo e inventario de prueba.
-
-Las capturas contienen datos de prueba, sin alterar definiciones de armas.
+También se verificó en Play Mode con los botones reales: compra y débito,
+equipado inmediato, bloqueo de compras sin plano, transición tras desbloqueo,
+selección de un arma poseída con saldo cero sin duplicarla ni alterar su munición,
+compra de cargadores por instancia y tres reaperturas sin duplicar el catálogo.
+Se salió de Play Mode descartando el saldo, inventario y desbloqueos de prueba.

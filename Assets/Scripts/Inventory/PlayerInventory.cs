@@ -233,6 +233,26 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
         return weapons;
     }
 
+    /// <summary>Prefer the held copy when multiple instances share a definition.</summary>
+    public HandWeapon FindWeapon(HandWeaponDefinition definition)
+    {
+        HandWeapon found = null;
+        foreach (var slot in inventorySlots)
+        {
+            if (slot.GetSlotItem() is not HandWeapon weapon || weapon.GetHandWeaponDefinition() != definition) continue;
+            if (weapon.isHeld) return weapon;
+            if (found == null) found = weapon;
+        }
+        return found;
+    }
+
+    public bool TryEquipItem(Holdable item)
+    {
+        if (item == null || Player.Instance == null || !ContainsItem(item)) return false;
+        if (!item.isHeld) SelectSlot(GetIndexOfItem(item));
+        return true;
+    }
+
     #region Inputs
 
     private void BindInputs()

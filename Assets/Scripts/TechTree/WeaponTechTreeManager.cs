@@ -16,6 +16,7 @@ public class WeaponTechTreeManager : MonoBehaviour, IGameSystem
     private WeaponTechTreeProgress progress = new();
 
     public WeaponTechTreeDefinition Definition => techTreeDefinition;
+    public IReadOnlyList<WeaponTechTreeItemDefinition> Items => progress.Items;
 
     private void Awake()
     {
@@ -67,6 +68,8 @@ public class WeaponTechTreeManager : MonoBehaviour, IGameSystem
     public WeaponTechTreeItemState GetItemState(WeaponTechTreeItemDefinition item) => progress.GetState(item);
     public bool IsUnlocked(WeaponTechTreeItemDefinition item) => progress.IsUnlocked(item);
     public bool MeetsRequirements(WeaponTechTreeItemDefinition item) => progress.MeetsRequirements(item);
+    public List<WeaponTechTreeItemDefinition> GetMissingPrerequisites(WeaponTechTreeItemDefinition item) =>
+        progress.GetMissingPrerequisites(item);
 
     public bool TryGetItem(HandWeaponDefinition weapon, out WeaponTechTreeItemDefinition item) =>
         progress.TryGetItem(weapon, out item);

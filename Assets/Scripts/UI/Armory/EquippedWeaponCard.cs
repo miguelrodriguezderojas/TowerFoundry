@@ -45,6 +45,7 @@ public class EquippedWeaponCard : MonoBehaviour
         UnbindWeapon();
         this.weapon = weapon;
         purchaseFeedbackUntil = 0;
+        if (weapon == null) return;
         if (isActiveAndEnabled) BindWeapon();
 
         weaponIcon.sprite = weapon.GetHandWeaponDefinition().icon;
