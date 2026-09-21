@@ -10,7 +10,8 @@ public class CompassWarning : MonoBehaviour
         rectTransform = GetComponent<RectTransform>();
     }
 
-    private void Update()
+    // Run after CompassUI.Update, regardless of script execution order.
+    private void LateUpdate()
     {
         rectTransform.rotation = Quaternion.identity;
     }
