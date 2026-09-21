@@ -125,4 +125,9 @@ public class Player : MonoBehaviour, IWorldInitializable
     {
         return currentUI;
     }
+
+    public float GetPlayerVerticalRotation()
+    {
+        return transform.eulerAngles.y;
+    }
 }

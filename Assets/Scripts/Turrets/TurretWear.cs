@@ -5,7 +5,7 @@ public class TurretWear
 {
     Turret turret;
 
-    private float wearLossPerShot = 0.1f;
+    private float wearLossPerShot = 0.01f;
 
     public TurretWear(Turret turret)
     {
