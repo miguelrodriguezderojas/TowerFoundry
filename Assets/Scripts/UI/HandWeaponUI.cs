@@ -37,7 +37,8 @@ public class HandWeaponUI : CoordinatedUI, IWorldInitializable
 
         if (handWeapon != null)
         {
-            ammoString = $"{handWeapon.GetAmmoInMagazine()} / {handWeapon.GetAmmoInReserve()}";
+            ammoString = $"<b>{handWeapon.GetAmmoInMagazine()}</b>" +
+                $"<size=45%><color=#69959F> / </color></size><size=52%><color=#9BB1BC>{handWeapon.GetAmmoInReserve()}</color></size>";
         }
 
         ammoText.text = ammoString;
