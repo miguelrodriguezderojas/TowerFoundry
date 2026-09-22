@@ -48,7 +48,7 @@ public class EnemyManager : MonoBehaviour, IGameSystem
         return aliveEnemies;
     }
 
-    private int GetAliveCount(SpawnDirection direction)
+    public int GetAliveCount(SpawnDirection direction)
     {
         int count = 0;
 

@@ -5,6 +5,8 @@ public class CompassWarning : MonoBehaviour
 
     private RectTransform rectTransform;
 
+    public SpawnDirection direction;
+
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();

@@ -27,8 +27,8 @@ public class HordeSpawn : MonoBehaviour
 public enum SpawnDirection
 {
     North = 0,
-    West = 3,
-    East = 2,
     South = 1,
+    East = 2,
+    West = 3,
     Everything = 4
 }
