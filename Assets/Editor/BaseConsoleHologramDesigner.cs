@@ -26,6 +26,7 @@ public static class BaseConsoleHologramDesigner
         font = Object.FindAnyObjectByType<WorkBenchUI>(FindObjectsInactive.Include).GetComponentInChildren<TMP_Text>(true).font;
         panel = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/WorkbenchTerminal/TerminalPanel.png");
         Undo.RegisterFullObjectHierarchyUndo(ui.gameObject,"Design base console hologram");
+        ConfigureCloseButton(ui);
         var so = new SerializedObject(ui);
         var bindings = new[]{"layout","closeButton","startButton","startButtonText","currentRound"}.ToDictionary(n=>n,n=>so.FindProperty(n).objectReferenceValue);
         EditPrefab(EnemyPath,StyleEnemy);
@@ -56,7 +57,7 @@ public static class BaseConsoleHologramDesigner
         var round=(TextMeshProUGUI)bindings["currentRound"];StyleText(round,32,Cyan);Place(round.rectTransform,73,383,100,44);round.text="—";
         Label(surface,"NextWaveCaption","NEXT HORDE  /  DIRECTIONAL MANIFEST",13,Muted,0,343,540,24);
         Line(surface,"HeaderRule",0,318,1320,1,.26f);
-        Label(surface,"ProjectionStatus","LOCAL UPLINK  /  BASE CONSOLE",13,Cyan,433,431,490,24,TextAlignmentOptions.Right);
+        Label(surface,"ProjectionStatus","LOCAL UPLINK  /  BASE CONSOLE",13,Cyan,357,431,490,24,TextAlignmentOptions.Right);
         foreach(var entry in ui.GetComponentsInChildren<EntryDataUI>(true))
         {
             StyleEntry(entry);
@@ -91,6 +92,41 @@ public static class BaseConsoleHologramDesigner
         foreach(var c in ui.GetComponentsInChildren<Component>(true)) { EditorUtility.SetDirty(c);if(PrefabUtility.IsPartOfPrefabInstance(c))PrefabUtility.RecordPrefabInstancePropertyModifications(c); }
         Canvas.ForceUpdateCanvases();EditorSceneManager.MarkSceneDirty(ui.gameObject.scene);EditorSceneManager.SaveScene(ui.gameObject.scene);AssetDatabase.SaveAssets();
         Debug.Log("Console hologram applied. Existing console bindings, directions, enemy references and button events preserved.");
+    }
+    public static void ConfigureCloseButton(BaseConsoleUI ui)
+    {
+        var so = new SerializedObject(ui);
+        var backdrop = ((GameObject)so.FindProperty("layout").objectReferenceValue).transform;
+        var shell = backdrop.Find("Background");
+        font = ((TMP_Text)so.FindProperty("currentRound").objectReferenceValue).font;
+        panel = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/WorkbenchTerminal/TerminalPanel.png");
+        var close = Box(shell, "CloseButton", new Color32(39,49,58,255));
+        close.anchorMin = close.anchorMax = close.pivot = Vector2.one;
+        close.anchoredPosition = new Vector2(-32,-24);
+        close.sizeDelta = new Vector2(56,68);
+        close.localScale = Vector3.one;
+        close.gameObject.SetActive(true);
+        close.SetAsLastSibling();
+        var image = close.GetComponent<Image>();
+        Paint(image, Color.white);
+        image.raycastTarget = true;
+        var button = close.GetComponent<Button>() ?? Undo.AddComponent<Button>(close.gameObject);
+        button.targetGraphic = image;
+        button.transition = Selectable.Transition.ColorTint;
+        var colors = button.colors;
+        colors.normalColor = new Color32(39,49,58,255);
+        colors.highlightedColor = new Color32(65,88,99,255);
+        colors.selectedColor = colors.highlightedColor;
+        colors.pressedColor = new Color32(10,20,27,255);
+        colors.fadeDuration = .1f;
+        button.colors = colors;
+        var label = Label(close, "CloseLabel", "X", 24, Ink, 0, 0, 56, 68);
+        Stretch(label.rectTransform, 0, 0, 0, 0);
+        var status = shell.Find("WaveContent/ProjectionStatus") as RectTransform;
+        if (status != null) Place(status,357,431,490,24);
+        so.FindProperty("closeButton").objectReferenceValue = button;
+        so.FindProperty("backdropCloseButton").objectReferenceValue = backdrop.GetComponent<Button>();
+        so.ApplyModifiedProperties();
     }
     static void EditPrefab(string path,System.Action<GameObject> edit)
     {

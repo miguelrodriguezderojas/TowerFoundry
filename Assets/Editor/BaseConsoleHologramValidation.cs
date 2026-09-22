@@ -52,7 +52,7 @@ public static class BaseConsoleHologramValidation
             Check(ExecuteEvents.GetEventHandler<IPointerClickHandler>(Get<TextMeshProUGUI>(ui,"startButtonText").gameObject)==start.gameObject,"Start click routing changed");
             var surface=ui.transform.Find("ExteriorClose/Background").gameObject;
             Check(ExecuteEvents.GetEventHandler<IPointerClickHandler>(surface)==surface,"Blank map closes the console");
-            Check(ExecuteEvents.GetEventHandler<IPointerClickHandler>(Get<GameObject>(ui,"layout"))==ui.closeButton.gameObject,"Exterior close routing changed");
+            Check(ExecuteEvents.GetEventHandler<IPointerClickHandler>(Get<GameObject>(ui,"layout"))==Get<Button>(ui,"backdropCloseButton").gameObject,"Exterior close routing changed");
             Check(start.colors.highlightedColor!=start.colors.normalColor&&start.colors.pressedColor!=start.colors.highlightedColor,"Button states indistinguishable");
             Directory.CreateDirectory("Temp/BaseConsoleValidation");
             Capture(camera,ui,1920,1080,"actual-data-1920.png");

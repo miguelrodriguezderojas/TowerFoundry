@@ -13,6 +13,7 @@ public class BaseConsoleUI : CoordinatedUI, IWorldInitializable
     protected override GameObject UIRoot => layout;
     protected override bool ClosesOtherInterfaces => true;
     [SerializeField] public Button closeButton;
+    [SerializeField] private Button backdropCloseButton;
     [SerializeField] private List<EntryDataUI> entryDatasUI;
     [SerializeField] private Button startButton;
     [SerializeField] private TextMeshProUGUI startButtonText;
@@ -36,6 +37,7 @@ public class BaseConsoleUI : CoordinatedUI, IWorldInitializable
         hordeManager = HordeManager.Instance;
         rewards = hordeManager.Rewards;
         closeButton.onClick.AddListener(HandleCloseButton);
+        if (backdropCloseButton != null) backdropCloseButton.onClick.AddListener(HandleCloseButton);
         startButton.onClick.AddListener(HandleStartButtonClick);
         hordeManager.OnNewHorde += HandleNewHorde;
         hordeManager.OnHordeEnd += RefreshState;
@@ -119,6 +121,7 @@ public class BaseConsoleUI : CoordinatedUI, IWorldInitializable
     protected override void OnDestroy()
     {
         if (closeButton != null) closeButton.onClick.RemoveListener(HandleCloseButton);
+        if (backdropCloseButton != null) backdropCloseButton.onClick.RemoveListener(HandleCloseButton);
         if (startButton != null) startButton.onClick.RemoveListener(HandleStartButtonClick);
         if (hordeManager != null)
         {
