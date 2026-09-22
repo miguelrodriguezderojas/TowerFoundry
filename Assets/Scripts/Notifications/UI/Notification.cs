@@ -19,7 +19,17 @@ public class Notification : MonoBehaviour
     private Coroutine updateAnimation;
     private bool pendingUpdate;
 
-    public void SetHeader(string header)
+    [HideInInspector]
+    public NotificationData notificationData;
+
+    public void SetNotification(NotificationData notificationData)
+    {
+        this.notificationData = notificationData;
+        SetHeader(this.notificationData.Header);
+        SetContent(this.notificationData.Content);
+    }
+
+    private void SetHeader(string header)
     {
         if (this.header.text == (header ?? string.Empty)) return;
 
@@ -27,7 +37,7 @@ public class Notification : MonoBehaviour
         PlayUpdatedAnimation();
     }
 
-    public void SetContent(string content)
+    private void SetContent(string content)
     {
         if (this.content.text == (content ?? string.Empty)) return;
 

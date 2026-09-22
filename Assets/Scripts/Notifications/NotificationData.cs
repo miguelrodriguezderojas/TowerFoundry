@@ -4,7 +4,7 @@ public class NotificationData : MonoBehaviour
 {
     public NotificationType Type;
 
-    public string ID;
+    public string NotificationId;
 
     public string Header;
 

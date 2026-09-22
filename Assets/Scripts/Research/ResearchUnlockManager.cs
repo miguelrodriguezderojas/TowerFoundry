@@ -30,8 +30,25 @@ public sealed class ResearchUnlockManager : MonoBehaviour
 
     public void GrantFreeOpportunity()
     {
-        if (freeOpportunities < int.MaxValue) freeOpportunities++;
+
+        freeOpportunities++;
+
+        NotificationManager.Instance.Show(GetFreeResearchAddedNotification());
+
         NotifyStateChanged();
+    }
+
+    private NotificationData GetFreeResearchAddedNotification()
+    {
+        NotificationData notification = new NotificationData()
+        {
+            NotificationId = "free_research",
+            Type = NotificationType.Stay,
+            Header = $"{freeOpportunities} free researches available",
+            Content = "Claim your free researches through the lab console"
+        };
+
+        return notification;
     }
 
     public event Action OnStateChanged;
@@ -128,8 +145,23 @@ public sealed class ResearchUnlockManager : MonoBehaviour
         processing = true;
         try
         {
-            if (useFree) freeOpportunities--;
-            else if (!economy.TrySpend(ResearchPrice)) return false;
+            if (useFree)
+            {
+                freeOpportunities--;
+                if(freeOpportunities <= 0)
+                {
+                    NotificationManager.Instance.Hide("free_research");
+                }
+                else
+                {
+                    NotificationManager.Instance.Show(GetFreeResearchAddedNotification());
+                }
+            }
+            else if (!economy.TrySpend(ResearchPrice))
+            {
+                return false;
+            }
+
             currentOptions.AddRange(selected);
             OnOpportunityGenerated?.Invoke(CurrentOptions);
         }

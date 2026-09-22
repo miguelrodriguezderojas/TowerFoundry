@@ -7,8 +7,7 @@ public class StateContainerUI : MonoBehaviour
 
     public void Show(NotificationData notificationData)
     {
-        stateNotification.SetHeader(notificationData.Header);
-        stateNotification.SetContent(notificationData.Content);
+        stateNotification.SetNotification(notificationData);
         stateNotification.gameObject.SetActive(true);
     }
 }

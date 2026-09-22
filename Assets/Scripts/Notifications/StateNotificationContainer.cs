@@ -2,22 +2,24 @@ using UnityEngine;
 
 public class StateNotificationContainer : NotificationContainer
 {
-    private NotificationData currentStateNotification;
+    private StateContainerUI stateContainerUI;
 
-    public StateNotificationContainer()
+    public StateNotificationContainer(StateContainerUI stateContainerUI)
     {
         notificationType = NotificationType.State;
+        this.stateContainerUI = stateContainerUI;
     }
 
     public override void Hide(string id)
     {
-        currentStateNotification = null;
+        
     }
 
     public override void Show(NotificationData request)
     {
-        currentStateNotification = request;
+        activeNotifications.Clear();
+        activeNotifications.Add(request);
 
-        NotifyEventCreated(currentStateNotification);
+        stateContainerUI.Show(request);
     }
 }

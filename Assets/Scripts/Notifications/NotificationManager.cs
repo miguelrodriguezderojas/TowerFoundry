@@ -15,14 +15,11 @@ public class NotificationManager : MonoBehaviour
     {
         Instance = this;
 
-        StateNotificationContainer stateNotificationContainer = new StateNotificationContainer();
+        StateNotificationContainer stateNotificationContainer = new StateNotificationContainer(notificationUI.stateContainerUI);
+        StayNotificationContainer stayNotificationContainer = new StayNotificationContainer(notificationUI.stayContainerUI);
 
         notificationContainers.Add(stateNotificationContainer);
-        
-        foreach (var container in notificationContainers)
-        {
-            container.OnNotificationCreated += HandleNotificationCreated;
-        }
+        notificationContainers.Add(stayNotificationContainer);
     }
 
     public void Show(NotificationData notificationData)
@@ -35,13 +32,13 @@ public class NotificationManager : MonoBehaviour
         container.Show(notificationData);
     }
 
-    public void Hide()
+    public void Hide(string id)
     {
+        NotificationContainer container = notificationContainers.FirstOrDefault(x => x.activeNotifications.Any(y => y.NotificationId == id));
 
-    }
+        if (container == null)
+            return;
 
-    private void HandleNotificationCreated(NotificationData notificationData)
-    {
-        notificationUI.ShowNotification(notificationData);
+        container.Hide(id);
     }
 }
