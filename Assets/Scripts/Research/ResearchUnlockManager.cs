@@ -44,8 +44,9 @@ public sealed class ResearchUnlockManager : MonoBehaviour
         {
             NotificationId = "free_research",
             Type = NotificationType.Stay,
-            Header = $"{freeOpportunities} free researches available",
-            Content = "Claim your free researches through the lab console"
+            Header = "RESEARCH BLUEPRINTS",
+            Content = "Free to claim at the lab console",
+            Counter = freeOpportunities.ToString()
         };
 
         return notification;

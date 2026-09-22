@@ -10,6 +10,9 @@ public class Notification : MonoBehaviour
     [SerializeField]
     TextMeshProUGUI content;
 
+    [SerializeField, Tooltip("Optional primary value, used by stay notifications.")]
+    private TextMeshProUGUI counter;
+
     [SerializeField, Tooltip("Optional accent overlay; only this layer pulses, never the text.")]
     private CanvasGroup updateHighlight;
 
@@ -25,24 +28,22 @@ public class Notification : MonoBehaviour
     public void SetNotification(NotificationData notificationData)
     {
         this.notificationData = notificationData;
-        SetHeader(this.notificationData.Header);
-        SetContent(this.notificationData.Content);
+        bool changed = SetText(header, notificationData.Header);
+        changed |= SetText(content, notificationData.Content);
+        changed |= SetText(counter, notificationData.Counter);
+
+        // Compare rendered values, not the data reference: containers may mutate it in place.
+        // Refresh all fields before starting a single pulse.
+        if (changed) PlayUpdatedAnimation();
     }
 
-    private void SetHeader(string header)
+    private static bool SetText(TextMeshProUGUI target, string value)
     {
-        if (this.header.text == (header ?? string.Empty)) return;
+        value ??= string.Empty;
+        if (!target || target.text == value) return false;
 
-        this.header.text = header;
-        PlayUpdatedAnimation();
-    }
-
-    private void SetContent(string content)
-    {
-        if (this.content.text == (content ?? string.Empty)) return;
-
-        this.content.text = content;
-        PlayUpdatedAnimation();
+        target.text = value;
+        return true;
     }
 
     private void OnEnable()
@@ -64,7 +65,7 @@ public class Notification : MonoBehaviour
         pendingUpdate = true;
         if (!isActiveAndEnabled) return;
 
-        // Consecutive setters or rapid updates share a single, restarted pulse.
+        // Rapid updates share a single, restarted pulse.
         StopUpdatedAnimation();
         pendingUpdate = false;
         updateAnimation = StartCoroutine(AnimateUpdate());
