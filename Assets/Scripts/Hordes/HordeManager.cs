@@ -58,8 +58,27 @@ public class HordeManager : MonoBehaviour, IGameSystem
         IsWaveActive = true;
         spawningFinished = false;
         waveEnemies.Clear();
+
+        NotificationManager.Instance.Show(GetStartingHordeNotification(horde));
+
         OnHordeStart?.Invoke();
         currentHordeCoroutine = StartCoroutine(ExecuteHorde(horde));
+    }
+
+    private NotificationData GetStartingHordeNotification(HordeDefinition hordeDefinition)
+    {
+        List<SpawnDirection> directions = hordeDefinition.GetHordeDirections();
+
+        string directionsText = string.Join(", ", directions);
+
+        NotificationData notification = new NotificationData()
+        {
+            Type = NotificationType.State,
+            Header = $"Enemies incoming - {directionsText}",
+            Content = "Enemies detected in the area, defend the base"
+        };
+
+        return notification;
     }
 
     private IEnumerator ExecuteHorde(HordeDefinition horde)
@@ -99,7 +118,25 @@ public class HordeManager : MonoBehaviour, IGameSystem
         initialized = true;
         return Task.CompletedTask;
     }
-    public Task InitializeWorld() => Task.CompletedTask;
+
+    public Task InitializeWorld()
+    {
+        NotificationManager.Instance.Show(GetBetweenRoundsNotification());
+        return Task.CompletedTask;
+    }
+
+    private NotificationData GetBetweenRoundsNotification()
+    {
+        NotificationData notification = new NotificationData()
+        {
+            Type = NotificationType.State,
+            Header = "Prepare your defenses",
+            Content = "Get ready and call the next wave when you´r ready"
+        };
+
+        return notification;
+    }
+
     public Task StartGame()
     {
         PrepareCurrentHorde();
@@ -109,6 +146,9 @@ public class HordeManager : MonoBehaviour, IGameSystem
     {
         if (CurrentHorde == null) { OnCampaignCompleted?.Invoke(); return; }
         Rewards.PrepareWave(currentHordeIndex);
+
+        NotificationManager.Instance.Show(GetBetweenRoundsNotification());
+
         OnNewHorde?.Invoke(CurrentHorde, currentHordeIndex);
     }
     private void HandleEnemyKill(Enemy enemy)
@@ -123,6 +163,9 @@ public class HordeManager : MonoBehaviour, IGameSystem
         IsWaveActive = false;
         IsAwaitingReward = true;
         completing = true;
+
+        NotificationManager.Instance.Show(GetClaimRewardNotification());
+
         try
         {
             Rewards.CompleteWave(currentHordeIndex);
@@ -144,5 +187,17 @@ public class HordeManager : MonoBehaviour, IGameSystem
         if (enemyManager != null) enemyManager.OnEnemyUnregistered -= HandleEnemyKill;
         if (Rewards != null) Rewards.OnRewardClaimed -= AdvanceAfterReward;
         if (Instance == this) Instance = null;
+    }
+
+    private NotificationData GetClaimRewardNotification()
+    {
+        NotificationData notification = new NotificationData()
+        {
+            Type = NotificationType.State,
+            Header = "Horde completed",
+            Content = "Claim your horde reward in the console"
+        };
+
+        return notification;
     }
 }

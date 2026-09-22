@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
 using UnityEngine;
 
 [CreateAssetMenu(
@@ -31,5 +33,13 @@ public class CompoundAction : HordeAction
         {
             yield return coroutine;
         }
+    }
+
+    public override List<SpawnDirection> GetActionDirections()
+    {
+        return actions
+        .SelectMany(action => action.GetActionDirections())
+        .Distinct()
+        .ToList();
     }
 }

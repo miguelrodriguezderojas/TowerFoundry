@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 
 [CreateAssetMenu(
     menuName = "Tower Foundry/Hordes/Actions/Spawn",
@@ -49,5 +51,14 @@ public class SpawnAction : HordeAction
     public SpawnDirection GetSpawnDirection()
     {
         return direction;
+    }
+
+    public override List<SpawnDirection> GetActionDirections()
+    {
+        List<SpawnDirection> directions = new List<SpawnDirection>();
+
+        directions.Add(direction);
+
+        return directions;
     }
 }

@@ -72,8 +72,16 @@ public class HordeDefinition : ScriptableObject
 
         return amount;
     }
-}
 
+    public List<SpawnDirection> GetHordeDirections()
+    {
+        return actions
+            .SelectMany(x => x.GetActionDirections())
+            .Distinct()
+            .OrderBy(x => x)
+            .ToList();
+    }
+}
 
 public class EntryData
 {
