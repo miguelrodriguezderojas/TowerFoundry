@@ -42,4 +42,9 @@ public class CompoundAction : HordeAction
         .Distinct()
         .ToList();
     }
+
+    public override List<SpawnAction> GetSpawnActions()
+    {
+        return actions.OfType<SpawnAction>().ToList();
+    }
 }

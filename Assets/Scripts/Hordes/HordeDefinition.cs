@@ -36,18 +36,25 @@ public class HordeDefinition : ScriptableObject
 
     private void LoadEnemies()
     {
+        List<SpawnAction> hordeSpawnActions = new List<SpawnAction>();
+
         foreach(HordeAction action in actions)
         {
-            if(action is SpawnAction)
+            List<SpawnAction> actionSpawnActions = action.GetSpawnActions();
+
+            if(actionSpawnActions != null && actionSpawnActions.Count > 0)
             {
-                SpawnAction spawnAction = (SpawnAction)action;
-
-                SpawnDirection direction = spawnAction.GetSpawnDirection();
-                EnemyDefinition definition = spawnAction.GetEnemyDefinition();
-                int amount = spawnAction.GetEnemiesAmount();
-
-                RegisterEnemies(direction, definition, amount);
+                hordeSpawnActions.AddRange(actionSpawnActions);
             }
+        }
+
+        foreach(SpawnAction spawnAction in hordeSpawnActions)
+        {
+            SpawnDirection direction = spawnAction.GetSpawnDirection();
+            EnemyDefinition definition = spawnAction.GetEnemyDefinition();
+            int amount = spawnAction.GetEnemiesAmount();
+
+            RegisterEnemies(direction, definition, amount);
         }
     }
 

@@ -17,4 +17,9 @@ public class WaitAction : HordeAction
     {
         return new List<SpawnDirection>();
     }
+
+    public override List<SpawnAction> GetSpawnActions()
+    {
+        return null;
+    }
 }

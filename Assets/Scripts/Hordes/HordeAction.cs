@@ -7,4 +7,6 @@ public abstract class HordeAction : ScriptableObject
     public abstract IEnumerator Execute(HordeManager manager);
 
     public abstract List<SpawnDirection> GetActionDirections();
+
+    public abstract List<SpawnAction> GetSpawnActions();
 }

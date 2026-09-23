@@ -61,7 +61,8 @@ public class BaseConsoleUI : CoordinatedUI, IWorldInitializable
         foreach (var data in definition.GetEntryDatas())
         {
             var entry = entryDatasUI.FirstOrDefault(x => x.GetSpawnDirection() == data.direction);
-            if (entry != null) entry.LoadEntryData(data);
+            if (entry != null) 
+                entry.LoadEntryData(data);
         }
         currentRound.text = (index + 1).ToString();
     }

@@ -61,4 +61,11 @@ public class SpawnAction : HordeAction
 
         return directions;
     }
+
+    public override List<SpawnAction> GetSpawnActions()
+    {
+        List<SpawnAction> action = new List<SpawnAction>();
+        action.Add(this);
+        return action;
+    }
 }
