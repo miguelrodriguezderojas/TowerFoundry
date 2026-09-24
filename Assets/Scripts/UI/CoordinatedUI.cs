@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>Coordinates windows and HUD visibility without scene references.</summary>
 public abstract class CoordinatedUI : MonoBehaviour, IInterface
 {
     private static readonly HashSet<CoordinatedUI> interfaces = new HashSet<CoordinatedUI>();
+    private static readonly HashSet<CoordinatedUI> HUDInterfaces = new HashSet<CoordinatedUI>();
     private static CoordinatedUI exclusiveUI;
     private bool wantsVisible;
 
@@ -14,6 +16,8 @@ public abstract class CoordinatedUI : MonoBehaviour, IInterface
     protected bool IsSuppressed => exclusiveUI != null && exclusiveUI != this;
 
     public bool allowsEscClose = true;
+
+    protected List<CoordinatedUI> hudInterfaces => interfaces.Where(x => x.IsHUD).ToList();
 
     protected virtual void Awake()
     {
@@ -32,8 +36,13 @@ public abstract class CoordinatedUI : MonoBehaviour, IInterface
             // Closing can invoke callbacks, so iterate over a snapshot.
             foreach (var ui in new List<CoordinatedUI>(interfaces))
             {
-                if (ui == null || ui == this) continue;
-                if (!ui.IsHUD) ui.TryCloseUI();
+                if (ui == null || ui == this) 
+                    continue;
+
+                ////HUD elements won´t close when opening regular UIs
+                //if (!ui.IsHUD) 
+                //    ui.TryCloseUI();
+
                 ui.ApplyVisibility();
             }
         }
@@ -66,8 +75,13 @@ public abstract class CoordinatedUI : MonoBehaviour, IInterface
 
     private void ReleaseExclusivity()
     {
-        if (exclusiveUI != this) return;
+        if (exclusiveUI != this) 
+            return;
+
         exclusiveUI = null;
+
+        SetHUDVisibility(true);
+
         foreach (var ui in new List<CoordinatedUI>(interfaces))
             if (ui != null) ui.ApplyVisibility();
     }
@@ -76,5 +90,13 @@ public abstract class CoordinatedUI : MonoBehaviour, IInterface
     {
         interfaces.Remove(this);
         ReleaseExclusivity();
+    }
+
+    private void SetHUDVisibility(bool visible)
+    {
+        foreach(CoordinatedUI hud in hudInterfaces)
+        {
+            hud.SetUIVisible(visible);
+        }
     }
 }

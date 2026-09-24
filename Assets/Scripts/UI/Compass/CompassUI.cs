@@ -3,13 +3,20 @@ using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
-public class CompassUI : MonoBehaviour
+public class CompassUI : CoordinatedUI
 {
     [SerializeField]
     private RectTransform compassParent;
 
     [SerializeField]
     private List<CompassWarning> compassWarnings;
+
+    [SerializeField]
+    private GameObject parent;
+
+    protected override GameObject UIRoot => parent;
+
+    protected override bool IsHUD => true;
 
     private void Start()
     {

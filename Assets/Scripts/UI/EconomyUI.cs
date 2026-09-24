@@ -10,9 +10,9 @@ public class EconomyUI : CoordinatedUI
     private TextMeshProUGUI inventoryBalanceText;
 
     [SerializeField]
-    private GameObject layoutParent;
+    private GameObject parent;
 
-    protected override GameObject UIRoot => layoutParent;
+    protected override GameObject UIRoot => parent;
 
     protected override bool IsHUD => true;
 

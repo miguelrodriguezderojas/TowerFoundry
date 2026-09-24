@@ -5,7 +5,11 @@ using UnityEngine;
 
 public class HandWeaponUI : CoordinatedUI, IWorldInitializable
 {
-    protected override GameObject UIRoot => gameObject;
+    [SerializeField]
+    private GameObject parent;
+
+    protected override GameObject UIRoot => parent;
+
     protected override bool IsHUD => true;
 
     [SerializeField]

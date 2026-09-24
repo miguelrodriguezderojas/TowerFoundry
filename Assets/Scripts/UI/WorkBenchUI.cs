@@ -11,7 +11,7 @@ public class WorkBenchUI : CoordinatedUI, IWorldInitializable
     private GameObject layout;
 
     protected override GameObject UIRoot => layout;
-    protected override bool ClosesOtherInterfaces => false;
+    protected override bool ClosesOtherInterfaces => true;
 
     [SerializeField]
     public Button closeButton;

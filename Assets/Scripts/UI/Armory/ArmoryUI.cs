@@ -8,7 +8,7 @@ public class ArmoryUI : CoordinatedUI
 {
     [SerializeField] private GameObject layout;
     protected override GameObject UIRoot => layout;
-    protected override bool ClosesOtherInterfaces => false;
+    protected override bool ClosesOtherInterfaces => true;
 
     [SerializeField] private HandWeaponCard weaponCardPrefab;
     [SerializeField] private Transform weaponCardsParent;

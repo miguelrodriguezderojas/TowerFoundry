@@ -1,13 +1,15 @@
 # Árbol tecnológico horizontal de WorkbenchUI
 
-La escena `Assets/Scenes/SampleScene.unity` mantiene el monitor industrial, las cuatro tabs y las tres subcategorías de armas. Cada vista contiene ahora un árbol horizontal, en lugar de una rejilla.
+> Las herramientas de generación y validación del editor se retiraron. Editar la UI en la escena y sus prefabs; ver [mantenimiento de interfaces](../UI.md). Las capturas y pruebas descritas abajo son históricas.
+
+La escena `Assets/Scenes/GameScene.unity` mantiene el monitor industrial, las cuatro tabs y las tres subcategorías de armas. Cada vista contiene ahora un árbol horizontal, en lugar de una rejilla.
 
 ## Uso y generación
 
 1. Añade una `TechTreeItemDefinition` a la lista `Items` del `TechTreeDefinition` que utiliza TechTreeManager.
 2. Asigna su ModuleDefinition y sus Prerequisites, como hasta ahora.
 3. Al entrar en Play Mode se crean las tarjetas que faltan y se recalcula el árbol. No hay que colocar la tarjeta ni añadirla a WorkBenchUI.moduleCards manualmente.
-4. Para actualizar también la escena guardada fuera de Play Mode, usa **Tools > Tower Foundry > Apply horizontal workbench tech tree**.
+4. Para actualizar también la escena guardada fuera de Play Mode, usa el menú contextual **Rebuild technology tree** de TechTreeUI y guarda la escena.
 
 Los módulos existentes conservan su categoría. Un módulo nuevo hereda las ramas de sus requisitos del mismo tipo (ModuleSlot). Si es raíz o no tiene requisitos de su tipo, aparece en la primera rama de ese tipo: Foundations, Structures, Ballistic para Weapon, o Batteries. Las listas Category Seeds de TechTreeBranchUI permiten asignar explícitamente una categoría distinta a una nueva raíz. No definen tiers ni posiciones.
 
@@ -41,7 +43,7 @@ TechTreeManager valida el asset antes de inicializar el progreso. Un grafo invá
 
 ## Comprobaciones
 
-**Tools > Tower Foundry > Validate horizontal workbench tech tree** prueba en una escena temporal:
+El validador retirado comprobaba en una escena temporal:
 
 - Ejemplo A-F con tiers 0,1,1,2,2,3, varios padres y salto de tier.
 - Tamaño automático, espaciado y ausencia de solapamientos.
@@ -50,6 +52,6 @@ TechTreeManager valida el asset antes de inicializar el progreso. Un grafo invá
 - Scroll horizontal, generación de nuevas tarjetas, reconstrucción sin duplicados y conexiones entre categorías.
 - Desbloqueo con coste después de generar y reconstruir tarjetas, sin perder eventos ni duplicar cobros.
 
-**Validate workbench terminal** conserva las pruebas de compra, creación del módulo, saldo, estados, tabs y cierre. También renderiza el árbol real a 1920×1080 y 1280×1024. Las imágenes `tech-tree-fixture-*` corresponden a un grafo sintético de prueba, no a cambios en la progresión real.
+El antiguo validador del terminal comprobaba las pruebas de compra, creación del módulo, saldo, estados, tabs y cierre. También renderiza el árbol real a 1920×1080 y 1280×1024. Las imágenes `tech-tree-fixture-*` corresponden a un grafo sintético de prueba, no a cambios en la progresión real.
 
 Validado en Unity 6000.6.0f1: ambas suites de integración completadas, capturas del árbol real revisadas a dos resoluciones y grafo sintético de cinco tiers revisado en ambos extremos del scroll. Estas comprobaciones se ejecutan en copias temporales del editor; no sustituyen una sesión manual de juego.

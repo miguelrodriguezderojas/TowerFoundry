@@ -1,6 +1,8 @@
 # Research Console
 
-Implementado en `SampleScene`: el objeto de interacción `ResearchConsole` abre la UI y el objeto independiente `ResearchUnlockManager` conserva la oportunidad pagada.
+> Las herramientas de generación y validación del editor se retiraron. Editar la UI en la escena y sus prefabs; ver [mantenimiento de interfaces](../UI.md). Las capturas y pruebas descritas abajo son históricas.
+
+Implementado en `GameScene`: el objeto de interacción `ResearchConsole` abre la UI y el objeto independiente `ResearchUnlockManager` conserva la oportunidad pagada.
 
 ## Configuración
 
@@ -25,7 +27,7 @@ Los cambios de saldo, árboles, torretas y oportunidad actualizan la UI mediante
 
 ## Validación
 
-Menú **Tools > Tower Foundry > Validate research unlocks** (`ResearchUnlockValidation.Run`). Ejecuta pruebas aisladas y genera capturas en esta carpeta:
+El validador retirado ejecutaba pruebas aisladas y generaba las capturas históricas de esta carpeta:
 
 - Pago único, saldo insuficiente, llamada reentrante durante el cobro, compra bloqueada mientras hay una oportunidad.
 - Tres opciones únicas; ofertas de solo armas, solo módulos y solo torretas; pools de una, dos y cero opciones.
@@ -34,6 +36,6 @@ Menú **Tools > Tower Foundry > Validate research unlocks** (`ResearchUnlockVali
 - Callbacks reales de botones, cambios de saldo por eventos y cierre/reapertura conservando los mismos objetos e IDs.
 - Renderizado y comprobación de recortes/desbordamiento de texto a 1920×1080, 1280×720 y 1280×1024.
 
-También se probó en Play Mode con los sistemas reales de `SampleScene`: interacción, compra, cierre, reapertura y selección desde la tarjeta. La prueba se realiza sin guardar cambios de economía o progreso de la partida.
+También se probó en Play Mode con los sistemas reales de `GameScene`: interacción, compra, cierre, reapertura y selección desde la tarjeta. La prueba se realiza sin guardar cambios de economía o progreso de la partida.
 
-`ResearchConsoleDesigner.Apply` permite crear la UI en una escena con una consola sin configurar. Reutiliza un `ResearchConsoleUI` vacío si existe y evita sobrescribir uno ya configurado.
+La UI y sus referencias se editan directamente en GameScene y ResearchUnlockCard.prefab.

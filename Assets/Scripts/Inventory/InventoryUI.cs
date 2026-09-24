@@ -2,11 +2,8 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-public class InventoryUI : CoordinatedUI, IWorldInitializable
+public class InventoryUI : MonoBehaviour, IWorldInitializable
 {
-    protected override GameObject UIRoot => gameObject;
-    protected override bool IsHUD => true;
-
     [SerializeField]
     private List<InventorySlotUI> inventorySlotsUI = new List<InventorySlotUI>();
 

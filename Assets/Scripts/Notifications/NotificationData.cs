@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class NotificationData : MonoBehaviour
+public class NotificationData
 {
     public NotificationType Type;
 

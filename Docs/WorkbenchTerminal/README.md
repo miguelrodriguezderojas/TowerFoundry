@@ -1,8 +1,10 @@
 # Workbench industrial terminal
 
+> Las herramientas de generación y validación del editor se retiraron. Editar la UI en la escena y sus prefabs; ver [mantenimiento de interfaces](../UI.md). Las capturas y pruebas descritas abajo son históricas.
+
 The module grid has been replaced by an automatic horizontal technology tree. See [the current tree documentation](TECH-TREE.md) for generation, layout settings and validation.
 
-Open `Assets/Scenes/SampleScene.unity` and interact with the existing workbench in Play Mode.
+Open `Assets/Scenes/GameScene.unity` and interact with the existing workbench in Play Mode.
 The interface is authored under `UI/UI/Canvas/WorkbenchUI/Background/TerminalMonitor`.
 The monitor is a diegetic-style overlay with a hardware bezel; the existing interaction system still opens it. It does not add a world-space mesh or change the player's camera.
 
@@ -26,13 +28,11 @@ ModuleCard adds optional state text and an accent indicator. It disables unavail
 
 ## Iteration
 
-The palette and authored layout live in `Assets/Editor/WorkbenchTerminalDesigner.cs`. Use **Tools > Tower Foundry > Apply workbench terminal design** to regenerate art and apply the layout to the open scene. This saves that scene and the ModuleCard prefab. Existing modules and tab navigation are retained.
+Edit the saved scene and ModuleCard prefab in the Inspector. TerminalMonitor dimensions and scale are configured manually on its RectTransform; the automatic fitting component was removed while preserving the saved appearance. CanvasScaler still scales the Canvas for the screen resolution. TechTreeUI controls dynamic tree layout. Generated panel and grid textures remain in Assets/UI/WorkbenchTerminal.
 
-The monitor scale and outer margin are configurable on WorkbenchTerminalFit. Runtime code does not generate the hierarchy or textures. Panels, labels and card sections remain editable in the Inspector. Apply regenerates the authored styling, so preserve custom layout edits before rerunning it.
+## Historical validation
 
-## Validation
-
-Use **Tools > Tower Foundry > Validate workbench terminal** outside Play Mode. It works on a temporary copy and restores singleton references. It exercises the actual unlock and buy handlers, prerequisite states, dependent refresh, balance changes, unaffordable actions, module spawning, main tabs, subtabs and close control. Two rendered previews are written to this folder.
+The retired validator checked commerce, references, tabs and layout on an isolated copy. The existing previews are historical.
 
 For a final gameplay check, open the workbench, change all categories, unlock a blueprint, buy a module and confirm it appears at the existing spawn point. Also check click-outside and X closing, plus mouse-wheel scrolling when a category overflows.
 

@@ -1,5 +1,7 @@
 # Recompensas de oleada
 
+> Las herramientas de generación y validación del editor se retiraron. Editar la UI en la escena y sus prefabs; ver [mantenimiento de interfaces](UI.md). Las capturas y pruebas descritas abajo son históricas.
+
 ## Flujo y responsabilidades
 
 - `HordeManager` registra las instancias que crea para la oleada. Solo retira esas instancias al recibir `EnemyManager.OnEnemyUnregistered`, el evento emitido por `EnemyHealth` al morir. Espera también a que terminen las acciones de spawn: los intervalos entre grupos no completan la oleada.
@@ -11,7 +13,7 @@
 
 ## Configuración
 
-Seleccionar el objeto con `HordeManager` en `SampleScene` y editar su componente `RoundRewardManager`:
+Seleccionar el objeto con `HordeManager` en `GameScene` y editar su componente `RoundRewardManager`:
 
 - `Minimum Coins` / `Maximum Coins`: rango inclusivo, predeterminado 200–500.
 - `Research`: gestor existente de oportunidades de investigación.
@@ -36,13 +38,9 @@ Implementar `IRoundRewardSource` y registrar la fuente con `RoundRewardManager.R
 
 La escena ya está conectada y los componentes visuales reutilizables están en `Assets/Prefabs/UI/BaseConsole/RewardCard.prefab` y `RewardPreview.prefab`.
 
-Menús de Unity:
+Editar paneles y referencias directamente en GameScene y en los prefabs de recompensas. Las herramientas antiguas de generación, captura y validación se retiraron.
 
-- `Tools > Tower Foundry > Apply wave reward interface`: vuelve a crear los paneles conservando las referencias de oleada existentes.
-- `Tools > Tower Foundry > Render wave reward interface validation`: comprueba los textos y genera capturas en `Temp/WaveRewardValidation` a 1920×1080, 1280×720 y 1024×768.
-- `Tools > Tower Foundry > Validate wave rewards in Play Mode`: ejecutar en una sesión nueva de Play Mode. Completa dos oleadas reales y prueba selección, continuidad, último enemigo, bloqueo, doble reclamación, los cinco tipos, inventario lleno y Research gratuito. Modifica exclusivamente el estado de esa sesión de pruebas; salir de Play Mode lo restaura.
-
-### Resultado de la validación (15-09-2026)
+### Resultado histórico de la validación (15-09-2026)
 
 Compilado y probado en Unity 6000.6.0f1. Pasan las pruebas de dos oleadas reales (incluida la última), identidad de las ofertas, cierre/reapertura, bloqueo y doble reclamación, los cinco tipos de recompensa, inventario lleno, exclusiones de reparación, investigación gratuita con saldo cero, catálogos vacíos y conservación de ofertas tras un fallo de entrega. Las vistas de preview y selección pasan la comprobación de texto en las tres resoluciones indicadas.
 
