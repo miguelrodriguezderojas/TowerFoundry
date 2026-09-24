@@ -35,6 +35,16 @@ public sealed class RewardCardUI : MonoBehaviour
     }
 
     public void SetInteractable(bool value) => selectButton.interactable = value && Reward != null;
-    private void Select() { if (selectButton.interactable && Reward != null) select?.Invoke(Reward.Id); }
-    private void OnDestroy() { if (selectButton != null) selectButton.onClick.RemoveListener(Select); }
+
+    private void Select() 
+    { 
+        if (selectButton.interactable && Reward != null) 
+            select?.Invoke(Reward.Id); 
+    }
+
+    private void OnDestroy() 
+    { 
+        if (selectButton != null) 
+            selectButton.onClick.RemoveListener(Select); 
+    }
 }

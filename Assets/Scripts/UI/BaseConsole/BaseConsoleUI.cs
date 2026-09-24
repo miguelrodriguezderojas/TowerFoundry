@@ -103,12 +103,16 @@ public class BaseConsoleUI : CoordinatedUI, IWorldInitializable
 
     private void SelectReward(string id)
     {
-        foreach (var card in rewardCards) card.SetInteractable(false);
+        foreach (var card in rewardCards) 
+            card.SetInteractable(false);
+
         if (!rewards.SelectReward(id))
         {
             RefreshState();
             rewardStatus.text = "No se pudo entregar la recompensa. Tus opciones se conservan; inténtalo de nuevo.";
         }
+
+        Player.Instance.CloseUI();
     }
     private void HandleCloseButton()
     {
