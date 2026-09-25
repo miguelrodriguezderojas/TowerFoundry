@@ -87,7 +87,7 @@ public class TechTreeBranchUI : MonoBehaviour
         {
             var label = new GameObject("Tier" + tier, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             label.transform.SetParent(headings, false);
-            label.font = font; label.text = "TIER " + tier.ToString("00") + (tier == 0 ? "  /  BASIC SYSTEMS" : "  /  ADVANCED SYSTEMS");
+            label.font = font; label.text = "TIER " + tier.ToString("0") /*+ (tier == 0 ? "  /  BASIC SYSTEMS" : "  /  ADVANCED SYSTEMS")*/;
             label.fontSize = 14; label.color = new Color32(155, 177, 188, 255); label.raycastTarget = false;
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = label.rectTransform.pivot = new Vector2(0, 1);
             label.rectTransform.anchoredPosition = new Vector2(settings.padding.x + tier * (Mathf.Max(100, settings.nodeSize.x) + Mathf.Max(40, settings.columnGap)), -4);

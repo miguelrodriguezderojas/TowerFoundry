@@ -4,12 +4,12 @@ using UnityEngine.UI;
 
 public class ResearchConsoleUI : CoordinatedUI
 {
-    protected override GameObject UIRoot => uiRoot;
+    protected override GameObject UIRoot => parent;
 
     protected override bool ClosesOtherInterfaces => true;
 
     [SerializeField]
-    private GameObject uiRoot;
+    private GameObject parent;
     [SerializeField] private ResearchUnlockManager unlockManager;
     [SerializeField] private GameObject purchasePanel;
     [SerializeField] private GameObject selectionPanel;

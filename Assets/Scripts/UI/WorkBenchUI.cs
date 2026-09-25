@@ -89,7 +89,7 @@ public class WorkBenchUI : CoordinatedUI, IWorldInitializable
             card.OnClickModuleCard += ForwardModuleClick;
             card.SetBalance(balance);
         }
-        if (initialized) InitializeModuleCards();
+        if (Application.isPlaying && initialized) InitializeModuleCards();
     }
 
     private void ForwardModuleClick(TechTreeItemDefinition item) => OnModuleCardClicked?.Invoke(item);

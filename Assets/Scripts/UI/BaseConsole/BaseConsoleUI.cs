@@ -9,8 +9,8 @@ public enum BaseConsoleState { WavePreparation, WaveActive, RewardSelection }
 
 public class BaseConsoleUI : CoordinatedUI, IWorldInitializable
 {
-    [SerializeField] private GameObject layout;
-    protected override GameObject UIRoot => layout;
+    [SerializeField] private GameObject parent;
+    protected override GameObject UIRoot => parent;
     protected override bool ClosesOtherInterfaces => true;
     [SerializeField] public Button closeButton;
     [SerializeField] private Button backdropCloseButton;
