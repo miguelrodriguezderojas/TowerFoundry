@@ -45,6 +45,8 @@ public class Player : MonoBehaviour, IWorldInitializable
 
     private IInterface currentUI;
 
+    private PlayerRepairer repairer;
+
     private void Awake()
     {
         Instance = this;
@@ -59,6 +61,9 @@ public class Player : MonoBehaviour, IWorldInitializable
         playerInteraction = new PlayerInteraction(this, playerCamera, interactionDistance, interactionMask);
 
         heldController = new PlayerHeldController(this, holdParent, dropOrigin);
+
+        repairer = new PlayerRepairer();
+        repairer.BindInputs();
 
         return Task.CompletedTask;
     }

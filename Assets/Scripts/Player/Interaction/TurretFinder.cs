@@ -15,6 +15,8 @@ public class TurretFinder : MonoBehaviour, IWorldInitializable
 
     private Turret currentTurret;
 
+    public Turret CurrentTurret => currentTurret;
+
     public event Action<Turret> OnCurrentTurretChanged;
 
     public event Action<Turret> OnTurretSelected;

@@ -112,7 +112,6 @@ public class HordeManager : MonoBehaviour, IGameSystem
         if (initialized) return Task.CompletedTask;
         inputManager = InputManager.Instance;
         enemyManager = EnemyManager.Instance;
-        if (inputManager != null) inputManager.Actions.Player.StartWave.performed += TryStartHordeInput;
         if (enemyManager != null) enemyManager.OnEnemyUnregistered += HandleEnemyKill;
         Rewards.OnRewardClaimed += AdvanceAfterReward;
         initialized = true;
@@ -183,7 +182,6 @@ public class HordeManager : MonoBehaviour, IGameSystem
     }
     private void OnDestroy()
     {
-        if (inputManager != null) inputManager.Actions.Player.StartWave.performed -= TryStartHordeInput;
         if (enemyManager != null) enemyManager.OnEnemyUnregistered -= HandleEnemyKill;
         if (Rewards != null) Rewards.OnRewardClaimed -= AdvanceAfterReward;
         if (Instance == this) Instance = null;
