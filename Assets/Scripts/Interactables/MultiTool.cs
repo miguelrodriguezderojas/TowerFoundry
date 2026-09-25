@@ -4,7 +4,7 @@ public class MultiTool : Holdable, IInteractable, IPlayerCurrencyContainer
 {
     public int CurrentAmount => storage != null ? storage.CurrentAmount : 0;
     public event System.Action OnCurrencyChanged;
-    private MultiToolAttractor attractor;
+    private GearAttractor attractor;
 
     private MultiToolTransfer transfer;
 
@@ -38,7 +38,7 @@ public class MultiTool : Holdable, IInteractable, IPlayerCurrencyContainer
     [Header("Collector")]
 
     [SerializeField]
-    private MultiToolCollector collector;
+    private GearCollector collector;
 
     [Header("Storage")]
 
@@ -78,7 +78,7 @@ public class MultiTool : Holdable, IInteractable, IPlayerCurrencyContainer
     {
         base.Awake();
         transfer = new MultiToolTransfer(toolStorage, amountPerTick, interval);
-        attractor = new MultiToolAttractor(attractionPoint, radius, angle, searchInterval, gearLayer);
+        attractor = new GearAttractor(attractionPoint, radius, angle, searchInterval, gearLayer);
         storage.OnAmountChanged += HandleCurrencyChanged;
         if (attractParticles != null)
         {

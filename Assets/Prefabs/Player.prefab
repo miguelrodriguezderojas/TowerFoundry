@@ -106,6 +106,7 @@ GameObject:
   - component: {fileID: 6306645858064789488}
   - component: {fileID: 5075987541027405961}
   - component: {fileID: 2406942366000356071}
+  - component: {fileID: 147488564639339991}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -191,6 +192,25 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8192
   detectionRange: 10
+--- !u!114 &147488564639339991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4045028928168941063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8345b45fd066644b82920d7b95c2b74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerGearPicker
+  radius: 10
+  angle: 360
+  searchInterval: 0.1
+  gearLayer:
+    serializedVersion: 2
+    m_Bits: 1024
+  collector: {fileID: 3498623017649636037}
 --- !u!1 &6394797965944898675
 GameObject:
   m_ObjectHideFlags: 0
@@ -274,6 +294,7 @@ Transform:
   - {fileID: 3576769464709410014}
   - {fileID: 6722525455511855907}
   - {fileID: 4168737646697594862}
+  - {fileID: 849226346832748127}
   m_Father: {fileID: 2540118099829322841}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!20 &8545409864183391891
@@ -508,3 +529,69 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &8869664185655466854
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 849226346832748127}
+  - component: {fileID: 3498623017649636037}
+  - component: {fileID: 6448961942006645089}
+  m_Layer: 12
+  m_Name: GearCollector
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &849226346832748127
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8869664185655466854}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -1.198, z: 0}
+  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 3761945269196493014}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3498623017649636037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8869664185655466854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 666d8d5d81d7244489d70acec06d9a89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GearCollector
+--- !u!135 &6448961942006645089
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8869664185655466854}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.5
+  m_Center: {x: 0, y: 0, z: 0}

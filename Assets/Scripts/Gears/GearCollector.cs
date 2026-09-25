@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class MultiToolCollector : MonoBehaviour
+public class GearCollector : MonoBehaviour
 {
     public event Action<Gear> OnScrewCollected;
 

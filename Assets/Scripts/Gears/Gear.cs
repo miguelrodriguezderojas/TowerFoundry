@@ -11,6 +11,9 @@ public class Gear : MonoBehaviour
 
     [SerializeField] private float stopDistance = 0.1f;
 
+    [SerializeField]
+    private Collider worldCollider;
+
     private Transform target;
 
     private bool attracted;
@@ -46,6 +49,7 @@ public class Gear : MonoBehaviour
         target = attractionTarget;
 
         rb.useGravity = false;
+        worldCollider.enabled = false;
     }
 
     public void StopAttraction()
@@ -54,6 +58,7 @@ public class Gear : MonoBehaviour
         target = null;
 
         rb.useGravity = true;
+        worldCollider.enabled = true;
     }
 
     public void ResetRigidbody()

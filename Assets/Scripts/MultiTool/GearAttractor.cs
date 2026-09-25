@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class MultiToolAttractor
+public class GearAttractor
 {
     private Transform attractionPoint;
 
@@ -19,7 +19,7 @@ public class MultiToolAttractor
 
     private float nextSearch;
 
-    public MultiToolAttractor(Transform attractionPoint, float radius, float angle, float searchInterval, LayerMask screwLayer)
+    public GearAttractor(Transform attractionPoint, float radius, float angle, float searchInterval, LayerMask screwLayer)
     {
         this.attractionPoint = attractionPoint;
         this.radius = radius;
@@ -65,9 +65,9 @@ public class MultiToolAttractor
 
         foreach (Collider hit in hits)
         {
-            Gear screw = hit.GetComponentInParent<Gear>();
+            Gear gear = hit.GetComponentInParent<Gear>();
 
-            if (screw == null)
+            if (gear == null)
                 continue;
 
             Vector3 direction = hit.transform.position - Camera.main.transform.position;
@@ -79,11 +79,11 @@ public class MultiToolAttractor
             if (angle > this.angle)
                 continue;
 
-            if (!attracted.Contains(screw))
-                attracted.Add(screw);
+            if (!attracted.Contains(gear))
+                attracted.Add(gear);
 
             // El destino sigue siendo la punta del arma
-            screw.StartAttraction(attractionPoint);
+            gear.StartAttraction(attractionPoint);
         }
     }
 
