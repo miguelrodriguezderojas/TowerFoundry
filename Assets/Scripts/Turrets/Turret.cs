@@ -21,8 +21,6 @@ public class Turret : MonoBehaviour
 
     private TurretWear turretWear;
 
-    private ScrewStorage turretStorage;
-
     public event Action OnTurretUpdated;
     public event Action OnUnlockStateChanged;
 
@@ -47,8 +45,6 @@ public class Turret : MonoBehaviour
         turretBuilder = new TurretBuilder(this);
         turretStats = new TurretStats();
         turretWear = new TurretWear(this);
-
-        turretStorage = GetComponent<ScrewStorage>();
 
         if (StartsUnlocked)
             turretStatus = TurretStatus.Available;
@@ -223,10 +219,10 @@ public class Turret : MonoBehaviour
 
         int repairCost = turretBuilder.GetTotalRepairCost();
 
-        if (!turretStorage.CanAfford(repairCost))
+        if (!PlayerEconomy.Instance.CanAfford(repairCost))
             return;
 
-        turretStorage.Remove(repairCost);
+        PlayerEconomy.Instance.TrySpend(repairCost);
 
         turretBuilder.RepairBuiltModules();
 
