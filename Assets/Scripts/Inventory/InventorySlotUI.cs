@@ -8,6 +8,9 @@ public class InventorySlotUI : MonoBehaviour
     private Image slotIcon;
 
     [SerializeField]
+    private Image itemTypeIcon;
+
+    [SerializeField]
     private Image frame;
 
     [SerializeField] private Image background;
@@ -48,6 +51,7 @@ public class InventorySlotUI : MonoBehaviour
         UnbindDetails();
         currentItem = item;
         slotIcon.sprite = item != null ? item.GetItemSprite() : null;
+        itemTypeIcon.sprite = item != null ? item.InventoryTypeIcon : null;
         if (isActiveAndEnabled) BindDetails();
         RefreshOccupancy();
     }
@@ -57,6 +61,7 @@ public class InventorySlotUI : MonoBehaviour
         UnbindDetails();
         currentItem = null;
         slotIcon.sprite = null;
+        itemTypeIcon.sprite = null;
         RefreshDetails();
         RefreshOccupancy();
     }
@@ -73,6 +78,7 @@ public class InventorySlotUI : MonoBehaviour
     {
         bool occupied = slotIcon.sprite != null;
         slotIcon.enabled = occupied;
+        itemTypeIcon.enabled = occupied;
         if (emptyMarker != null) emptyMarker.enabled = !occupied;
         if (background != null)
             background.color = occupied

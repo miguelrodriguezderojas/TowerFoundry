@@ -33,6 +33,8 @@ public abstract class Holdable : MonoBehaviour
     [HideInInspector]
     public int inventorySlotIndex;
 
+    public Sprite InventoryTypeIcon;
+
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody>();
