@@ -1,4 +1,5 @@
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,7 +18,9 @@ public class ItemDetailsUI : MonoBehaviour
     {
         if(item == null)
         {
+            gameObject.SetActive(false);
             itemName.text = "";
+            itemTypeIcon.enabled = false;
             itemTypeIcon.sprite = null;
             itemTypeName.text = "";
         }
@@ -25,7 +28,9 @@ public class ItemDetailsUI : MonoBehaviour
         {
             HoldableTypeData typeData = item.GetTypeData();
 
+            gameObject.SetActive(true);
             itemName.text = item.InventoryName;
+            itemTypeIcon.enabled = true;
             itemTypeIcon.sprite = typeData.Icon;
             itemTypeName.text = typeData.DisplayName;
         }
