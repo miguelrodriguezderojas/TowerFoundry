@@ -7,9 +7,6 @@ public class EconomyUI : CoordinatedUI
     private TextMeshProUGUI globalBalanceText;
 
     [SerializeField]
-    private TextMeshProUGUI inventoryBalanceText;
-
-    [SerializeField]
     private GameObject parent;
 
     protected override GameObject UIRoot => parent;
@@ -26,7 +23,5 @@ public class EconomyUI : CoordinatedUI
     private void LoadBalance(int i)
     {
         globalBalanceText.text = PlayerEconomy.Instance.GlobalBalance.ToString();
-
-        inventoryBalanceText.text = PlayerEconomy.Instance.InventoryBalance.ToString();
     }
 }
