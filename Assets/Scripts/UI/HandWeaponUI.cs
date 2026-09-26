@@ -23,6 +23,9 @@ public class HandWeaponUI : CoordinatedUI, IWorldInitializable
 
     private bool reloading = false;
 
+    [SerializeField]
+    private GameObject ammoDisplay;
+
     public Task InitializeWorld()
     {
         HandWeaponManager.Instance.OnWeaponUpdate += LoadUI;
@@ -43,6 +46,12 @@ public class HandWeaponUI : CoordinatedUI, IWorldInitializable
         {
             ammoString = $"<b>{handWeapon.GetAmmoInMagazine()}</b>" +
                 $"<size=45%><color=#69959F> / </color></size><size=52%><color=#9BB1BC>{handWeapon.GetAmmoInReserve()}</color></size>";
+
+            ammoDisplay.SetActive(true);
+        }
+        else
+        {
+            ammoDisplay.SetActive(false);
         }
 
         ammoText.text = ammoString;
