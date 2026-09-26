@@ -106,10 +106,12 @@ public class InventorySlotUI : MonoBehaviour
         bool visible = currentItem != null && details != null;
         detailsPlate.gameObject.SetActive(visible);
         detailsText.text = visible ? details.Text : string.Empty;
+
         // Keep the icon above the footer, without changing the slot dimensions.
-        slotIcon.rectTransform.offsetMin = visible
-            ? new Vector2(originalIconOffsetMin.x, Mathf.Max(originalIconOffsetMin.y, 22))
-            : originalIconOffsetMin;
+        //slotIcon.rectTransform.offsetMin = visible
+        //    ? new Vector2(originalIconOffsetMin.x, Mathf.Max(originalIconOffsetMin.y, 22))
+        //    : originalIconOffsetMin;
+
         // The lower selection LED shares this space; the frame and top strip remain visible.
         if (selectionAccents != null && selectionAccents.Length > 1 && selectionAccents[1] != null)
             selectionAccents[1].enabled = !visible;
