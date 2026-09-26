@@ -194,6 +194,11 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
         return inventorySlots[index].GetSlotItem();
     }
 
+    public Holdable GetSelectedItem()
+    {
+        return GetItemAtSlot(currentSlotIndex);
+    }
+
     private int GetIndexOfItem(Holdable item)
     {
         return inventorySlots.FirstOrDefault(x => x.ContainsItem(item)).GetSlotIndex();

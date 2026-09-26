@@ -51,7 +51,7 @@ public class InventorySlotUI : MonoBehaviour
         UnbindDetails();
         currentItem = item;
         slotIcon.sprite = item != null ? item.GetItemSprite() : null;
-        itemTypeIcon.sprite = item != null ? item.InventoryTypeIcon : null;
+        itemTypeIcon.sprite = item != null ? item.GetTypeData().Icon : null;
         if (isActiveAndEnabled) BindDetails();
         RefreshOccupancy();
     }

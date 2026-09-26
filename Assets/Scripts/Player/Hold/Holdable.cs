@@ -33,7 +33,10 @@ public abstract class Holdable : MonoBehaviour
     [HideInInspector]
     public int inventorySlotIndex;
 
-    public Sprite InventoryTypeIcon;
+    [SerializeField]
+    private HoldableType holdableType;
+
+    public string InventoryName;
 
     protected virtual void Awake()
     {
@@ -170,4 +173,15 @@ public abstract class Holdable : MonoBehaviour
     {
 
     }
+
+    public HoldableTypeData GetTypeData()
+    {
+        return HoldableTypeDatabase.GetData(holdableType);
+    }
+}
+
+public enum HoldableType
+{
+    FPSWeapon,
+    TurretModule
 }

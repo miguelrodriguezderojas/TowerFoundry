@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using TMPro;
 using UnityEngine;
 
 public class InventoryUI : MonoBehaviour, IWorldInitializable
@@ -12,6 +13,9 @@ public class InventoryUI : MonoBehaviour, IWorldInitializable
 
     [SerializeField]
     private Color selectedColor;
+
+    [SerializeField]
+    private ItemDetailsUI itemDetailsUI;
 
     private void Initialize()
     {
@@ -33,6 +37,7 @@ public class InventoryUI : MonoBehaviour, IWorldInitializable
     private void SelectSlot(int index)
     {
         DisableAllSlots();
+        SetEquippedItem();
 
         inventorySlotsUI[index].SetFrameColor(selectedColor);
     }
@@ -50,5 +55,10 @@ public class InventoryUI : MonoBehaviour, IWorldInitializable
         {
             slotUI.SetFrameColor(defaultColor);
         }
+    }
+
+    private void SetEquippedItem()
+    {
+        itemDetailsUI.LoadItemDetails(PlayerInventory.Instance.GetSelectedItem());
     }
 }
