@@ -91,7 +91,7 @@ public class BaseConsoleUI : CoordinatedUI, IWorldInitializable
         startButtonText.text = State == BaseConsoleState.WaveActive ? "HORDE IN PROGRESS" :
             hordeManager.CurrentHorde == null ? "ALL WAVES COMPLETED" : "INITIATE HORDE";
         if (hordeManager.CurrentHorde == null) currentRound.text = "—";
-        rewardStatus.text = "Elige una recompensa. Las otras dos se descartarán.";
+        rewardStatus.text = "CHOOSE ONE REWARD, OTHERS WILL BE DISCARDED";
         for (int i = 0; i < rewardPreviews.Length; i++)
         {
             var reward = i < rewards.CurrentRewards.Count ? rewards.CurrentRewards[i] : null;
@@ -115,7 +115,7 @@ public class BaseConsoleUI : CoordinatedUI, IWorldInitializable
         if (!rewards.SelectReward(id))
         {
             RefreshState();
-            rewardStatus.text = "No se pudo entregar la recompensa. Tus opciones se conservan; inténtalo de nuevo.";
+            rewardStatus.text = "Reward deliver failed. Options will remain; try again.";
         }
 
         Player.Instance.CloseUI();

@@ -29,10 +29,13 @@ public sealed class RoundRewardManager : MonoBehaviour
 
     private Sprite researchSprite;
 
+    private Sprite repairSprite;
+
     private void Awake()
     {
         gearSprite = Resources.Load<Sprite>("HUD/hud_Gear");
         researchSprite = Resources.Load<Sprite>("HUD/hud_researchBlueprint");
+        repairSprite = Resources.Load<Sprite>("HUD/hud_RepairWrench");
     }
 
     public void RegisterSource(IRoundRewardSource source)
@@ -144,8 +147,8 @@ public sealed class RoundRewardManager : MonoBehaviour
     }
 
     private RoundReward CreateCoinReward(int amount) => new RoundReward("coins:" + amount, RoundRewardType.Coins,
-        $"{amount:N0} TUERCAS", "Se añaden directamente a tu saldo global.", gearSprite, "SUMINISTROS",
-        $"+{amount:N0}", $"Recibirás exactamente {amount:N0} tuercas.", "+",
+        $"{amount:N0} GEARS", "Additional gears.", gearSprite, "SUPPLYS",
+        $"+{amount:N0}", $"You will receive {amount:N0} gears.", "+",
         () => { if (PlayerEconomy.Instance == null) return false; PlayerEconomy.Instance.Add(amount); return true; });
 
     private IEnumerable<RoundReward> GenerateWeapons(int _)
@@ -158,9 +161,9 @@ public sealed class RoundRewardManager : MonoBehaviour
         {
             if (weapon == null || weapon.prefab == null) continue;
             yield return new RoundReward("weapon:" + weapon.GetEntityId(), RoundRewardType.Weapon,
-                weapon.weaponName, "Recibe esta arma con su munición inicial. No requiere desbloqueo.",
-                weapon.icon, "ARMA FPS", weapon.weaponName,
-                $"{weapon.fireMode}  /  Cargador: {weapon.magazineSize}\nDaño: {weapon.fireStats.directDamage:N0}  /  Alcance: {weapon.fireStats.range:N0}\nInventario lleno: se entrega junto a ti.", "W",
+                weapon.weaponName, "Receive this weapon for free. No unlock required to use.",
+                weapon.icon, "FPS Weapon", weapon.weaponName,
+                $"{weapon.fireMode}  /  Magazine: {weapon.magazineSize}\nDamage: {weapon.fireStats.directDamage:N0}  /  Range: {weapon.fireStats.range:N0}\nNo inventory slots free: receive it close to you.", "W",
                 () => weapon != null && PlayerInventory.Instance != null && PlayerInventory.Instance.TryGrantItem(weapon.prefab));
         }
     }
@@ -175,9 +178,9 @@ public sealed class RoundRewardManager : MonoBehaviour
         {
             if (module == null || module.modulePrefab == null) continue;
             yield return new RoundReward("module:" + module.GetEntityId(), RoundRewardType.TurretModule,
-                module.moduleName, "Recibe una unidad de este módulo, lista para instalar. No requiere desbloqueo.",
-                module.moduleIcon, "MÓDULO DE TORRETA", module.moduleName,
-                $"Slot: {module.slot}\nCantidad: 1\nInventario lleno: se entrega junto a ti.", "M",
+                module.moduleName, "Receive this turret module ready to install. No unlock required to use.",
+                module.moduleIcon, "TURRET MODULE", module.moduleName,
+                $"Slot: {module.slot}\nAmount: 1\nNo inventory slots free: receive it close to you.", "M",
                 () => module != null && PlayerInventory.Instance != null && PlayerInventory.Instance.TryGrantItem(module.modulePrefab));
         }
     }
@@ -185,9 +188,9 @@ public sealed class RoundRewardManager : MonoBehaviour
     private IEnumerable<RoundReward> GenerateResearch(int _)
     {
         if (research == null) yield break;
-        yield return new RoundReward("research:1", RoundRewardType.Research, "PLANO TECNOLÓGICO",
-            "Una oportunidad gratuita en la consola de investigación.", researchSprite, "INVESTIGACIÓN", "+1 PLANO",
-            "Se conserva hasta usarlo en Research. Allí elegirás entre las tecnologías disponibles.", "R",
+        yield return new RoundReward("research:1", RoundRewardType.Research, "RESEARCH BLUEPRINT",
+            "One free blueprint to use in the lab console.", researchSprite, "RESEARCH", "+1 BLUEPRINT",
+            "Remains available until used in the lab console.", "R",
             () => { if (research == null) return false; research.GrantFreeOpportunity(); return true; });
     }
 
@@ -195,9 +198,9 @@ public sealed class RoundRewardManager : MonoBehaviour
     {
         if (AttackableTargetManager.Instance == null) 
             yield break;
-        yield return new RoundReward("repair:base", RoundRewardType.BaseRepair, "REPARACIÓN COMPLETA",
-            "Restaura toda la vida de las estructuras reparables de la base.", null, "MANTENIMIENTO", "REPARAR BASE",
-            "Repara todas las estructuras de la base, incluidas las destruidas, y restaura sus elementos asociados.", "+",
+        yield return new RoundReward("repair:base", RoundRewardType.BaseRepair, "FULL BASE REPAIR",
+            "Restore everything damaged or destroyed in the base", repairSprite, "MAINTENANCE", "REPAIR BASE",
+            "Repair all structures in the base, destroyed included.", "+",
             () => { 
                 if (AttackableTargetManager.Instance == null) 
                     return false; 
