@@ -37,15 +37,18 @@ public class BaseConsoleUI : CoordinatedUI, IWorldInitializable
         hordeManager = HordeManager.Instance;
         rewards = hordeManager.Rewards;
         closeButton.onClick.AddListener(HandleCloseButton);
-        if (backdropCloseButton != null) backdropCloseButton.onClick.AddListener(HandleCloseButton);
+        if (backdropCloseButton != null) 
+            backdropCloseButton.onClick.AddListener(HandleCloseButton);
         startButton.onClick.AddListener(HandleStartButtonClick);
+
         hordeManager.OnNewHorde += HandleNewHorde;
         hordeManager.OnHordeEnd += RefreshState;
         hordeManager.OnHordeStart += RefreshState;
         hordeManager.OnCampaignCompleted += RefreshState;
         rewards.OnStateChanged += RefreshState;
         initialized = true;
-        if (hordeManager.CurrentHorde != null) LoadHordeData(hordeManager.CurrentHorde, hordeManager.CurrentHordeIndex);
+        if (hordeManager.CurrentHorde != null) 
+            LoadHordeData(hordeManager.CurrentHorde, hordeManager.CurrentHordeIndex);
         RefreshState();
         return Task.CompletedTask;
     }
@@ -78,7 +81,9 @@ public class BaseConsoleUI : CoordinatedUI, IWorldInitializable
         if (!initialized) return;
         State = rewards.HasPendingReward ? BaseConsoleState.RewardSelection :
             hordeManager.IsWaveActive ? BaseConsoleState.WaveActive : BaseConsoleState.WavePreparation;
+
         bool selecting = State == BaseConsoleState.RewardSelection;
+
         normalPanel.SetActive(!selecting);
         rewardSelectionPanel.SetActive(selecting);
         previewPanel.SetActive(!selecting && rewards.CurrentRewards.Count > 0);
@@ -90,6 +95,7 @@ public class BaseConsoleUI : CoordinatedUI, IWorldInitializable
         for (int i = 0; i < rewardPreviews.Length; i++)
         {
             var reward = i < rewards.CurrentRewards.Count ? rewards.CurrentRewards[i] : null;
+
             rewardPreviews[i].Setup(reward);
             rewardPreviews[i].gameObject.SetActive(reward != null);
         }

@@ -23,8 +23,15 @@ public sealed class RoundReward
     public RoundReward(string identity, RoundRewardType type, string name, string description,
         Sprite icon, string category, string preview, string details, string iconFallback, Func<bool> apply)
     {
-        Identity = identity; Type = type; Name = name; Description = description; Icon = icon;
-        Category = category; Preview = preview; Details = details; IconFallback = iconFallback;
+        Identity = identity; 
+        Type = type; 
+        Name = name; 
+        Description = description; 
+        Icon = icon;
+        Category = category; 
+        Preview = preview; 
+        Details = details; 
+        IconFallback = iconFallback;
         this.apply = apply ?? throw new ArgumentNullException(nameof(apply));
     }
 

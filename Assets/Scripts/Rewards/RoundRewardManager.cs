@@ -25,6 +25,16 @@ public sealed class RoundRewardManager : MonoBehaviour
     public event Action OnStateChanged;
     public event Action<RoundReward> OnRewardClaimed;
 
+    private Sprite gearSprite;
+
+    private Sprite researchSprite;
+
+    private void Awake()
+    {
+        gearSprite = Resources.Load<Sprite>("HUD/hud_Gear");
+        researchSprite = Resources.Load<Sprite>("HUD/hud_researchBlueprint");
+    }
+
     public void RegisterSource(IRoundRewardSource source)
     {
         if (source != null && !sources.Contains(source)) sources.Add(source);
@@ -38,9 +48,12 @@ public sealed class RoundRewardManager : MonoBehaviour
         foreach (var source in sources)
         {
             if (source.Weight <= 0) continue;
+
             var candidates = new List<RoundReward>();
+
             foreach (var reward in source.Generate(waveIndex))
                 if (reward != null && !string.IsNullOrEmpty(reward.Identity)) candidates.Add(reward);
+
             if (candidates.Count > 0) pools.Add((source.Weight, candidates));
         }
         var generated = new List<RoundReward>();
@@ -131,7 +144,7 @@ public sealed class RoundRewardManager : MonoBehaviour
     }
 
     private RoundReward CreateCoinReward(int amount) => new RoundReward("coins:" + amount, RoundRewardType.Coins,
-        $"{amount:N0} TUERCAS", "Se añaden directamente a tu saldo global.", null, "SUMINISTROS",
+        $"{amount:N0} TUERCAS", "Se añaden directamente a tu saldo global.", gearSprite, "SUMINISTROS",
         $"+{amount:N0}", $"Recibirás exactamente {amount:N0} tuercas.", "+",
         () => { if (PlayerEconomy.Instance == null) return false; PlayerEconomy.Instance.Add(amount); return true; });
 
@@ -173,7 +186,7 @@ public sealed class RoundRewardManager : MonoBehaviour
     {
         if (research == null) yield break;
         yield return new RoundReward("research:1", RoundRewardType.Research, "PLANO TECNOLÓGICO",
-            "Una oportunidad gratuita en la consola de investigación.", null, "INVESTIGACIÓN", "+1 PLANO",
+            "Una oportunidad gratuita en la consola de investigación.", researchSprite, "INVESTIGACIÓN", "+1 PLANO",
             "Se conserva hasta usarlo en Research. Allí elegirás entre las tecnologías disponibles.", "R",
             () => { if (research == null) return false; research.GrantFreeOpportunity(); return true; });
     }
