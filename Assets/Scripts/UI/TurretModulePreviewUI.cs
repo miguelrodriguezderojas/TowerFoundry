@@ -15,6 +15,49 @@ public class TurretModulePreviewUI : MonoBehaviour
     private BuiltModule module;
     private TurretUI.ViewState state;
     private float fade;
+    private TextMeshProUGUI validationMessage;
+    private Vector2 changesPosition;
+
+    private void EnsureValidationMessage()
+    {
+        if (validationMessage != null) return;
+        changesPosition = changes.rectTransform.anchoredPosition;
+        validationMessage = Instantiate(moduleName, transform);
+        validationMessage.name = "ValidationMessage";
+        validationMessage.fontSize = 16;
+        validationMessage.enableAutoSizing = false;
+        validationMessage.fontStyle = FontStyles.Normal;
+        validationMessage.alignment = TextAlignmentOptions.TopLeft;
+        validationMessage.textWrappingMode = TextWrappingModes.Normal;
+        validationMessage.overflowMode = TextOverflowModes.Overflow;
+        validationMessage.color = new Color32(255, 184, 89, 255);
+        validationMessage.raycastTarget = false;
+        var rect = validationMessage.rectTransform;
+        rect.anchorMin = changes.rectTransform.anchorMin;
+        rect.anchorMax = changes.rectTransform.anchorMax;
+        rect.pivot = changes.rectTransform.pivot;
+        rect.anchoredPosition = changesPosition;
+        rect.sizeDelta = changes.rectTransform.sizeDelta;
+    }
+
+    private float UpdateValidationMessage()
+    {
+        EnsureValidationMessage();
+        validationMessage.text = turret.GetModulePreviewValidationResult() switch
+        {
+            ModuleValidationResult.NotEnoughWeightCapacity => "Not enough weight capacity",
+            ModuleValidationResult.NotEnoughAvailablePower => "Not enough available power",
+            ModuleValidationResult.NoCompatibleAttachmentPoint => "No compatible attachment point",
+            _ => string.Empty
+        };
+        bool hasMessage = validationMessage.text.Length > 0;
+        validationMessage.gameObject.SetActive(hasMessage);
+        float height = hasMessage ? validationMessage.preferredHeight : 0;
+        validationMessage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+        float offset = hasMessage ? height + 8 : 0;
+        changes.rectTransform.anchoredPosition = changesPosition + Vector2.down * offset;
+        return offset;
+    }
 
     public void SetContext(Turret target, TurretUI.ViewState viewState)
     {
@@ -27,12 +70,13 @@ public class TurretModulePreviewUI : MonoBehaviour
         moduleName.text = module.GetModuleDefinition().moduleName;
         icon.sprite = module.GetModuleDefinition().moduleIcon;
         iconPlate.SetActive(icon.sprite != null);
+        float headerOffset = UpdateValidationMessage();
         changes.text = FormatChanges(turret.turretStats.GetPreviewChanges());
         int rows = 0;
         foreach (var change in turret.turretStats.GetPreviewChanges()) rows++;
         float bodyHeight = Mathf.Clamp(rows * 23, 30, 260);
         changes.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, bodyHeight);
-        ((RectTransform)transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 116 + bodyHeight);
+        ((RectTransform)transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 116 + headerOffset + bodyHeight);
         group.interactable = group.blocksRaycasts = false;
         group.alpha = fade;
         gameObject.SetActive(true);

@@ -103,11 +103,13 @@ public class Turret : MonoBehaviour
         return true;
     }
 
-    private bool HasEnoughPower()
+    private bool HasEnoughPower(bool preview = false)
     {
-        int powerConsumption = turretStats.GetStatOfType(TurretStatType.PowerConsumption).GetCurrentValue();
+        var consumption = turretStats.GetStatOfType(TurretStatType.PowerConsumption);
+        int powerConsumption = preview ? consumption.GetCurrentPreviewValue() : consumption.GetCurrentValue();
 
-        int powerGeneration = turretStats.GetStatOfType(TurretStatType.PowerGeneration).GetCurrentValue();
+        var generation = turretStats.GetStatOfType(TurretStatType.PowerGeneration);
+        int powerGeneration = preview ? generation.GetCurrentPreviewValue() : generation.GetCurrentValue();
 
         return powerConsumption <= powerGeneration;
     }
@@ -166,6 +168,16 @@ public class Turret : MonoBehaviour
     public PreviewData GetPreviewData(BuiltModule module)
     {
         return turretBuilder.GetPreviewData(module);
+    }
+
+    public ModuleValidationResult GetModulePreviewValidationResult()
+    {
+        if (PreviewModule == null) return ModuleValidationResult.Valid;
+        var result = turretBuilder.ValidateModule(PreviewModule);
+        if (result != ModuleValidationResult.Valid) return result;
+
+        // Power affects operation, not mounting. Only the preview reports this warning.
+        return HasEnoughPower(preview: true) ? ModuleValidationResult.Valid : ModuleValidationResult.NotEnoughAvailablePower;
     }
 
     public void SetTurretRotators(List<TurretRotator> rotators)

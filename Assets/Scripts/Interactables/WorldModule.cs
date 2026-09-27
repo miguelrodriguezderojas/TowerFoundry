@@ -62,10 +62,7 @@ public class WorldModule : Holdable, IInteractable
 
         if (currentPointedTurret != null)
         {
-            if (turret.AcceptsModuleSlot(definition.slot))
-            {
-                currentPointedTurret.PreviewApplyModuleStats(Built);
-            }
+            currentPointedTurret.PreviewApplyModuleStats(Built);
             TryPlacePreview();
         }
     }

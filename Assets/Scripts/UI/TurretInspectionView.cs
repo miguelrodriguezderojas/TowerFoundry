@@ -69,19 +69,35 @@ public class TurretInspectionView : MonoBehaviour
     public void Load(Turret turret)
     {
         loadedTurret = turret;
-        if (modulePreview != null) modulePreview.SetContext(turret, state);
+
+        if (modulePreview != null) 
+            modulePreview.SetContext(turret, state);
+
         var stats = turret.turretStats;
+
         var types = new HashSet<HitTypeType>(turret.CombatCapabilities.HitTypes.Select(t => t.Type));
+
         var applied = new HashSet<HitEffectType>(turret.CombatCapabilities.HitEffects.Select(e => e.Type));
+
         LoadCombat(stats);
+
         damage.text = types.Count == 0 ? "NO DAMAGE SYSTEM" : string.Join("   /   ", types.Select(t => t.ToString().ToUpperInvariant()));
+
         effects.text = applied.Count == 0 ? "NO ADDITIONAL EFFECTS" : string.Join("   /   ", applied);
+
         float value = Mathf.Clamp(turret.GetCurrentCondition(), 0, 100);
-        condition.text = $"CONDITION  {value:0}%  /  WEAR  {100 - value:0}%";
+
+        condition.text = $"CONDITION  {value:0}%";
+
         conditionFill.rectTransform.anchorMax = new Vector2(value / 100, 1);
+
         conditionFill.color = ConditionColor(value);
-        if (previewRepairCost != null) previewRepairCost.text = turret.GetTotalRepairCost().ToString();
+
+        if (previewRepairCost != null) 
+            previewRepairCost.text = turret.GetTotalRepairCost().ToString();
+
         statistics.text = FormatStatistics(stats, types, applied);
+
         statistics.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, statistics.preferredHeight + 16);
     }
 

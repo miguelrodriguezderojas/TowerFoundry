@@ -20,13 +20,18 @@ public class TurretBuilder
 
     public bool AcceptsModule(BuiltModule builtModule)
     {
+        return ValidateModule(builtModule) == ModuleValidationResult.Valid;
+    }
+
+    public ModuleValidationResult ValidateModule(BuiltModule builtModule)
+    {
         if (!AcceptsModuleSlot(builtModule.GetModuleDefinition().slot))
-            return false;
+            return ModuleValidationResult.NoCompatibleAttachmentPoint;
 
         if (!AcceptsModuleWeight(builtModule.GetModuleWeight()))
-            return false;
+            return ModuleValidationResult.NotEnoughWeightCapacity;
 
-        return true;
+        return ModuleValidationResult.Valid;
     }
 
     public bool AcceptsModuleSlot(ModuleSlot moduleSlot)
@@ -193,4 +198,12 @@ public class TurretBuilder
         if (PlayerInventory.Instance != null)
             PlayerInventory.Instance.TryStoreItem(module.GetComponent<WorldModule>());
     }
+}
+
+public enum ModuleValidationResult
+{
+    Valid,
+    NoCompatibleAttachmentPoint,
+    NotEnoughWeightCapacity,
+    NotEnoughAvailablePower
 }

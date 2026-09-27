@@ -110,8 +110,12 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
 
     private void LoadUIData()
     {
-        if (currentTurret == null) return;
-        if (inspectionView != null) inspectionView.Load(currentTurret);
+        if (currentTurret == null) 
+            return;
+
+        if (inspectionView != null) 
+            inspectionView.Load(currentTurret);
+
         turretName.text = currentTurret.turretDefinition.turretName;
 
         LoadRangeData();
