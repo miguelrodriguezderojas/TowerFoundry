@@ -13,15 +13,6 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
 
     protected override GameObject UIRoot => layout;
 
-    //[SerializeField]
-    //private Button rotateLeftButton;
-
-    //[SerializeField]
-    //private Button rotateRightButton;
-
-    //[SerializeField]
-    //private List<ModuleStatus> moduleStatus;
-
     private Turret currentTurret;
 
     private TurretRangeVisualizer rangeVisualizer;
@@ -32,8 +23,8 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
 
     private bool interactionOpen => State == ViewState.Inspect;
 
-    //[SerializeField] 
-    //private TurretInspectionView inspectionView;
+    [SerializeField] 
+    private TurretInspectionUI inspectionUI;
 
     [SerializeField]
     private TurretPreviewUI turretPreviewUI;
@@ -41,15 +32,21 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
     [SerializeField]
     private ModulePreviewUI modulePreviewUI;
 
+    [SerializeField]
+    private Button closeButton;
+
     public Task InitializeWorld()
     {
+        // Include inactive panels when the inspector reference has not been assigned yet.
+        if (inspectionUI == null && layout != null)
+            inspectionUI = layout.GetComponentInChildren<TurretInspectionUI>(true);
+
         rangeVisualizer = GetComponent<TurretRangeVisualizer>();
         if (rangeVisualizer == null) rangeVisualizer = gameObject.AddComponent<TurretRangeVisualizer>();
         TurretFinder.Instance.OnCurrentTurretChanged += HandleCurrentTurret;
         TurretFinder.Instance.OnTurretSelected += SelectTurret;
 
-        //rotateLeftButton.onClick.AddListener(OnRotateLeftClicked);
-        //rotateRightButton.onClick.AddListener(OnRotateRightClicked);
+        closeButton.onClick.AddListener(HandleCloseButton);
 
         DisableUI();
 
@@ -85,9 +82,8 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
     private void ChangeState(ViewState state)
     {
         State = state;
-        //if (inspectionView != null) 
-        //    inspectionView.SetState(state);
         //rotateLeftButton.interactable = rotateRightButton.interactable = interactionOpen;
+        UpdatePanelVisibility();
         SetUIVisible(state != ViewState.Hidden);
     }
 
@@ -98,39 +94,37 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
 
     private void LoadUIData()
     {
+        if (currentTurret == null)
+        {
+            DisableUI();
+            return;
+        }
+
         turretPreviewUI.LoadPreviewData(currentTurret);
 
-        CheckModulePreview();
-    }
-
-    private void CheckModulePreview()
-    {
-        if (currentTurret.PreviewModule != null)
+        if (interactionOpen)
+        {
+            if (inspectionUI != null)
+                inspectionUI.LoadData(currentTurret);
+        }
+        else if (State == ViewState.Preview && currentTurret.PreviewModule != null)
         {
             modulePreviewUI.LoadData(currentTurret);
-            modulePreviewUI.gameObject.SetActive(true);
         }
-        else
-        {
-            modulePreviewUI.gameObject.SetActive(false);
-        }
+
+        UpdatePanelVisibility();
     }
 
-    //private void OnRotateLeftClicked()
-    //{
-    //    if (currentTurret == null || !interactionOpen || IsSuppressed)
-    //        return;
+    private void UpdatePanelVisibility()
+    {
+        bool showTurret = State != ViewState.Hidden && currentTurret != null;
+        bool showModule = showTurret && State == ViewState.Preview && currentTurret.PreviewModule != null;
 
-    //    currentTurret.RotateTurretAngle(-15);
-    //}
-
-    //private void OnRotateRightClicked()
-    //{
-    //    if (currentTurret == null || !interactionOpen || IsSuppressed)
-    //        return;
-
-    //    currentTurret.RotateTurretAngle(15);
-    //}
+        turretPreviewUI.gameObject.SetActive(showTurret);
+        modulePreviewUI.gameObject.SetActive(showModule);
+        if (inspectionUI != null)
+            inspectionUI.gameObject.SetActive(showTurret && interactionOpen);
+    }
 
     private void SelectTurret(Turret turret)
     {
@@ -168,13 +162,8 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
         if (rangeVisualizer != null) rangeVisualizer.Show(null);
     }
 
-    //private void LoadModuleStatus()
-    //{
-    //    foreach(ModuleStatus status in moduleStatus)
-    //    {
-    //        BuiltModule module = currentTurret.GetBuiltModuleOfSlot(status.GetModuleSlot());
-
-    //        status.LoadStatus(module);
-    //    }
-    //}
+    private void HandleCloseButton()
+    {
+        Player.Instance.CloseUI();
+    }
 }
