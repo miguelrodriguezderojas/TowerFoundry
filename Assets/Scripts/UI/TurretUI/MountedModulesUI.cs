@@ -12,9 +12,12 @@ public class MountedModulesUI : MonoBehaviour
     [SerializeField]
     private GameObject horizontalDivider;
 
-    public void LoadMountedModules(List<BuiltModule> builtModules)
+    private List<MountedModuleUI> mountedModuleList = new List<MountedModuleUI>();
+
+    public void LoadMountedModules(List<BuiltModule> builtModules, System.Action<BuiltModule> removeModule)
     {
         GameObjectUtilities.DestroyAllChildren(mountedModulesParent);
+        mountedModuleList.Clear();
 
         bool firstSkip = false;
 
@@ -30,9 +33,8 @@ public class MountedModulesUI : MonoBehaviour
             }
 
             MountedModuleUI mountedModuleUI = Instantiate(mountedModulePrefab, mountedModulesParent);
-            mountedModuleUI.LoadModuleData(module);
-
-            
+            mountedModuleUI.LoadModuleData(module, removeModule);
+            mountedModuleList.Add(mountedModuleUI);
         }
     }
 }

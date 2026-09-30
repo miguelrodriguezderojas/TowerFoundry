@@ -85,6 +85,6 @@ public class TurretInspectionUI : MonoBehaviour
 
     private void LoadMountedModules(Turret turret)
     {
-        mountedModulesUI.LoadMountedModules(turret.GetBuiltModules());
+        mountedModulesUI.LoadMountedModules(turret.GetBuiltModules(), turret.RemoveModule);
     }
 }

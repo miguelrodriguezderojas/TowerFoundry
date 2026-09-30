@@ -42,7 +42,10 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
             inspectionUI = layout.GetComponentInChildren<TurretInspectionUI>(true);
 
         rangeVisualizer = GetComponent<TurretRangeVisualizer>();
-        if (rangeVisualizer == null) rangeVisualizer = gameObject.AddComponent<TurretRangeVisualizer>();
+
+        if (rangeVisualizer == null) 
+            rangeVisualizer = gameObject.AddComponent<TurretRangeVisualizer>();
+
         TurretFinder.Instance.OnCurrentTurretChanged += HandleCurrentTurret;
         TurretFinder.Instance.OnTurretSelected += SelectTurret;
 
@@ -55,8 +58,11 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
 
     private void HandleCurrentTurret(Turret turret)
     {
-        if (interactionOpen) return;
-        if (currentTurret != null) currentTurret.OnTurretUpdated -= LoadUIData;
+        if (interactionOpen) 
+            return;
+
+        if (currentTurret != null) 
+            currentTurret.OnTurretUpdated -= LoadUIData;
             
         currentTurret = turret;
         if (currentTurret == null) DisableUI();
@@ -82,14 +88,14 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
     private void ChangeState(ViewState state)
     {
         State = state;
-        //rotateLeftButton.interactable = rotateRightButton.interactable = interactionOpen;
         UpdatePanelVisibility();
         SetUIVisible(state != ViewState.Hidden);
     }
 
     protected override void OnVisibilityChanged(bool visible)
     {
-        if (rangeVisualizer != null) rangeVisualizer.Show(visible ? currentTurret : null);
+        if (rangeVisualizer != null) 
+            rangeVisualizer.Show(visible ? currentTurret : null);
     }
 
     private void LoadUIData()
@@ -122,22 +128,31 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
 
         turretPreviewUI.gameObject.SetActive(showTurret);
         modulePreviewUI.gameObject.SetActive(showModule);
+
         if (inspectionUI != null)
             inspectionUI.gameObject.SetActive(showTurret && interactionOpen);
     }
 
     private void SelectTurret(Turret turret)
     {
-        if (interactionOpen || IsSuppressed) return;
+        if (interactionOpen || IsSuppressed) 
+            return;
+
         HandleCurrentTurret(turret);
+
         Player.Instance.OpenUI(this);
     }
 
     public override bool TryOpenUI()
     {
-        if (currentTurret == null) return false;
-        if (!base.TryOpenUI()) return false;
+        if (currentTurret == null) 
+            return false;
+
+        if (!base.TryOpenUI()) 
+            return false;
+
         ChangeState(ViewState.Inspect);
+
         LoadUIData();
 
         return true;
