@@ -172,12 +172,7 @@ public class Turret : MonoBehaviour
 
     public ModuleValidationResult GetModulePreviewValidationResult()
     {
-        if (PreviewModule == null) return ModuleValidationResult.Valid;
-        var result = turretBuilder.ValidateModule(PreviewModule);
-        if (result != ModuleValidationResult.Valid) return result;
-
-        // Power affects operation, not mounting. Only the preview reports this warning.
-        return HasEnoughPower(preview: true) ? ModuleValidationResult.Valid : ModuleValidationResult.NotEnoughAvailablePower;
+        return turretBuilder.ValidateModule(PreviewModule);
     }
 
     public void SetTurretRotators(List<TurretRotator> rotators)

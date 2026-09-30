@@ -36,7 +36,10 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
     //private TurretInspectionView inspectionView;
 
     [SerializeField]
-    private TurretPreviewUI previewUI;
+    private TurretPreviewUI turretPreviewUI;
+
+    [SerializeField]
+    private ModulePreviewUI modulePreviewUI;
 
     public Task InitializeWorld()
     {
@@ -95,7 +98,22 @@ public class TurretUI : CoordinatedUI, IWorldInitializable
 
     private void LoadUIData()
     {
-        previewUI.LoadPreviewData(currentTurret);
+        turretPreviewUI.LoadPreviewData(currentTurret);
+
+        CheckModulePreview();
+    }
+
+    private void CheckModulePreview()
+    {
+        if (currentTurret.PreviewModule != null)
+        {
+            modulePreviewUI.LoadData(currentTurret);
+            modulePreviewUI.gameObject.SetActive(true);
+        }
+        else
+        {
+            modulePreviewUI.gameObject.SetActive(false);
+        }
     }
 
     //private void OnRotateLeftClicked()

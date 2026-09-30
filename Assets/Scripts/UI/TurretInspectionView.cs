@@ -16,7 +16,7 @@ public class TurretInspectionView : MonoBehaviour
     public Image conditionFill;
     public ScrollRect statisticsScroll;
     public Button closeButton;
-    public TurretModulePreviewUI modulePreview;
+    public ModulePreviewUI modulePreview;
     private Turret loadedTurret;
     private TurretUI.ViewState state;
     private float expansion;
@@ -29,7 +29,8 @@ public class TurretInspectionView : MonoBehaviour
     {
         this.state = state;
         inspecting = state == TurretUI.ViewState.Inspect;
-        if (modulePreview != null) modulePreview.SetContext(loadedTurret, state);
+        //if (modulePreview != null) 
+        //    modulePreview.SetContext(loadedTurret, state);
         if (loadedTurret != null) LoadCombat(loadedTurret.turretStats);
         previewGroup.blocksRaycasts = inspecting;
         detailGroup.interactable = detailGroup.blocksRaycasts = inspecting;
@@ -70,8 +71,8 @@ public class TurretInspectionView : MonoBehaviour
     {
         loadedTurret = turret;
 
-        if (modulePreview != null) 
-            modulePreview.SetContext(turret, state);
+        //if (modulePreview != null) 
+        //    modulePreview.SetContext(turret, state);
 
         var stats = turret.turretStats;
 

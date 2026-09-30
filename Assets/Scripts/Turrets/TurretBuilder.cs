@@ -20,18 +20,19 @@ public class TurretBuilder
 
     public bool AcceptsModule(BuiltModule builtModule)
     {
-        return ValidateModule(builtModule) == ModuleValidationResult.Valid;
+        return ValidateModule(builtModule).Valid;
     }
 
     public ModuleValidationResult ValidateModule(BuiltModule builtModule)
     {
-        if (!AcceptsModuleSlot(builtModule.GetModuleDefinition().slot))
-            return ModuleValidationResult.NoCompatibleAttachmentPoint;
+        ModuleValidationResult validationResult = new ModuleValidationResult
+        {
+            AvailableMountPoint = AcceptsModuleSlot(builtModule.GetModuleDefinition().slot),
+            AcceptsWeight = AcceptsModuleWeight(builtModule.GetModuleWeight()),
+            AcceptsPower = AcceptsModulePower(builtModule.GetModulePowerConsumption())
+        };
 
-        if (!AcceptsModuleWeight(builtModule.GetModuleWeight()))
-            return ModuleValidationResult.NotEnoughWeightCapacity;
-
-        return ModuleValidationResult.Valid;
+        return validationResult;
     }
 
     public bool AcceptsModuleSlot(ModuleSlot moduleSlot)
@@ -42,6 +43,11 @@ public class TurretBuilder
     public bool AcceptsModuleWeight(int weight)
     {
         return turret.turretStats.GetStatOfType(TurretStatType.Weight).GetCurrentValue() + weight <= turret.turretStats.GetStatOfType(TurretStatType.MaxWeight).GetCurrentValue();
+    }
+
+    public bool AcceptsModulePower(int power)
+    {
+        return turret.turretStats.GetStatOfType(TurretStatType.PowerConsumption).GetCurrentValue() + power <= turret.turretStats.GetStatOfType(TurretStatType.PowerGeneration).GetCurrentValue();
     }
 
     public BuiltModule GetModule(ModuleSlot slot)
@@ -205,10 +211,11 @@ public class TurretBuilder
     }
 }
 
-public enum ModuleValidationResult
+public struct ModuleValidationResult
 {
-    Valid,
-    NoCompatibleAttachmentPoint,
-    NotEnoughWeightCapacity,
-    NotEnoughAvailablePower
+    public bool AvailableMountPoint;
+    public bool AcceptsWeight;
+    public bool AcceptsPower;
+
+    public bool Valid => AvailableMountPoint && AcceptsWeight && AcceptsPower;
 }
