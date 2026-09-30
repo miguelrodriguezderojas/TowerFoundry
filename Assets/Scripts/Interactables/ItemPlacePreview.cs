@@ -79,5 +79,5 @@ public class ItemPlacePreview : MonoBehaviour
 public struct PreviewData
 {
     public Anchorage Anchorage;
-    public bool ValidWeight;
+    public ModuleValidationResult ValidationResult;
 }

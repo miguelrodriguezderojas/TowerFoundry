@@ -100,13 +100,9 @@ public class TurretBuilder
     {
         PreviewData previewData = new PreviewData
         {
-            Anchorage = null,
-            ValidWeight = false
+            Anchorage = GetAnchorageForModuleSlot(module.GetModuleType()),
+            ValidationResult = ValidateModule(module)
         };
-
-        previewData.Anchorage = GetAnchorageForModuleSlot(module.GetModuleType());
-
-        previewData.ValidWeight = AcceptsModuleWeight(module.GetModuleWeight());
 
         return previewData;
     }

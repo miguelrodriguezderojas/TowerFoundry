@@ -103,7 +103,7 @@ public class WorldModule : Holdable, IInteractable
         if (previewData.Anchorage == null)
             return;
 
-        if (!previewData.ValidWeight || turretStatus == TurretStatus.Blocked)
+        if (!previewData.ValidationResult.Valid || turretStatus == TurretStatus.Blocked)
         {
             preview.PlaceWrongPreview(previewData.Anchorage.transform);
         }
