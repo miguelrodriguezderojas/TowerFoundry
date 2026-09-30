@@ -10,6 +10,9 @@ public class PreviewProgressBar : MonoBehaviour
     [SerializeField]
     private ProgressBar backProgressBar;
 
+    [SerializeField]
+    private GameObject frontBackgroundArea;
+
     public void SetValue(PreviewProgressBarValues values)
     {
         if(values.PreviewValue == values.CurrentValue && values.PreviewMaxValue == values.CurrentMaxValue)
@@ -35,6 +38,7 @@ public class PreviewProgressBar : MonoBehaviour
     private void SetSingleProgressBar(PreviewProgressBarValues values)
     {
         backProgressBar.gameObject.SetActive(false);
+        frontBackgroundArea.SetActive(true);
 
         frontProgressBar.MaxValue = values.CurrentMaxValue == 0 ? 0.5f : values.CurrentMaxValue;
         frontProgressBar.CurrentValue = values.CurrentValue;
@@ -43,6 +47,7 @@ public class PreviewProgressBar : MonoBehaviour
     private void SetFrontAsCurrent(PreviewProgressBarValues values)
     {
         backProgressBar.gameObject.SetActive(true);
+        frontBackgroundArea.SetActive(false);
 
         float maxValue = values.CurrentMaxValue >= values.PreviewMaxValue ? values.CurrentMaxValue : values.PreviewMaxValue;
 
@@ -59,6 +64,7 @@ public class PreviewProgressBar : MonoBehaviour
     private void SetBackAsCurrent(PreviewProgressBarValues values)
     {
         backProgressBar.gameObject.SetActive(true);
+        frontBackgroundArea.SetActive(false);
 
         float maxValue = values.CurrentMaxValue >= values.PreviewMaxValue ? values.CurrentMaxValue : values.PreviewMaxValue;
 

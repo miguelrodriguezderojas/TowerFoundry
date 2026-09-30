@@ -291,6 +291,11 @@ public class Turret : MonoBehaviour
     {
         return spawnDirections;
     }
+
+    public List<Anchorage> GetEmptyAnchorages()
+    {
+        return turretBuilder.GetEmptyAnchorages();
+    }
 }
 
 public enum TurretStatus

@@ -198,6 +198,11 @@ public class TurretBuilder
         if (PlayerInventory.Instance != null)
             PlayerInventory.Instance.TryStoreItem(module.GetComponent<WorldModule>());
     }
+
+    public List<Anchorage> GetEmptyAnchorages()
+    {
+        return turretAnchorages.Where(x => !x.Occupied).ToList();
+    }
 }
 
 public enum ModuleValidationResult

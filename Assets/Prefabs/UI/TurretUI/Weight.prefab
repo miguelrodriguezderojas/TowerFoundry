@@ -536,6 +536,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1906193454729644733}
   - component: {fileID: 2331093583964751093}
+  - component: {fileID: 7972445541420383995}
   m_Layer: 0
   m_Name: Weight
   m_TagString: Untagged
@@ -590,6 +591,23 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &7972445541420383995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5639071912303277914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bab8a0e71a26c9e4aa4dc08c6bbb1a9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CompoundStatUI
+  currentFirstStat: {fileID: 3074054621571389681}
+  modifierFirstStat: {fileID: 8495060597239928274}
+  currentSecondStat: {fileID: 8298664643680351689}
+  modifierSecondStat: {fileID: 2155993337992317267}
+  progressBar: {fileID: 3413496704394823783}
 --- !u!1 &6360739772748637739
 GameObject:
   m_ObjectHideFlags: 0
@@ -1210,10 +1228,38 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1906193454729644733}
     m_Modifications:
+    - target: {fileID: 3430448403226963286, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3818973102776615890, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
+      propertyPath: m_Color.a
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3818973102776615890, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
+      propertyPath: m_Color.b
+      value: 0.3882353
+      objectReference: {fileID: 0}
+    - target: {fileID: 3818973102776615890, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
+      propertyPath: m_Color.g
+      value: 0.34509805
+      objectReference: {fileID: 0}
+    - target: {fileID: 3818973102776615890, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
+      propertyPath: m_Color.r
+      value: 0.25490198
+      objectReference: {fileID: 0}
+    - target: {fileID: 3818973102776615890, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4144652760929400447, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
       propertyPath: m_Name
       value: WeightProgressBar
       objectReference: {fileID: 0}
+    - target: {fileID: 6251848529220352436, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
+      propertyPath: frontBackgroundArea
+      value: 
+      objectReference: {fileID: 6199007603666164869}
     - target: {fileID: 8377606472565359772, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1295,6 +1341,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8567986312196943643, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
+      propertyPath: m_Color.a
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8567986312196943643, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
       propertyPath: m_Color.b
       value: 0.3882353
       objectReference: {fileID: 0}
@@ -1314,5 +1364,21 @@ PrefabInstance:
 --- !u!224 &999542401034106191 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8377606472565359772, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
+  m_PrefabInstance: {fileID: 8762925394405994963}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3413496704394823783 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6251848529220352436, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
+  m_PrefabInstance: {fileID: 8762925394405994963}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e4dedacb62dd6f4fa68fc417f8fcf98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!1 &6199007603666164869 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3430448403226963286, guid: bc19dff2525c8d744b9a9c0567181cd3, type: 3}
   m_PrefabInstance: {fileID: 8762925394405994963}
   m_PrefabAsset: {fileID: 0}
