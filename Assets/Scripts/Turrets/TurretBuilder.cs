@@ -86,6 +86,13 @@ public class TurretBuilder
         turretAnchorages.AddRange(builtModule.GetAnchorages());
 
         anchorage.installedModule = builtModule;
+
+        SoundDefinition assemblySfx = builtModule.GetModuleDefinition().assemblySfx;
+
+        if (assemblySfx != null)
+        {
+            AudioManager.Instance.Play(assemblySfx, anchorage.transform.position);
+        }
     }
 
     private BuiltModule GetParentModule(Anchorage anchorage)
