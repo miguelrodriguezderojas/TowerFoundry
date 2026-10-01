@@ -50,6 +50,8 @@ public class RocketLauncherBuiltModule : WeaponBuiltModule
                 instanceMuzzleFlash.transform.SetPositionAndRotation(muzzleOrigins[i].position, muzzleOrigins[i].rotation);
             }
 
+            PlayShotSfx(muzzleOrigins[i]);
+
             if (i < muzzleOrigins.Count - 1)
                 yield return new WaitForSeconds(delay);
         }

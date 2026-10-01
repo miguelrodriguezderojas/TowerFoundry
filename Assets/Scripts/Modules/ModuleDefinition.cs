@@ -25,4 +25,6 @@ public class ModuleDefinition : ScriptableObject
     public int price;
 
     public float wearRepairCostPerUnit;
+
+    public SoundDefinition shotSfx;
 }

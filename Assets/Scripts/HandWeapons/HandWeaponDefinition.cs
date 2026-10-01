@@ -21,4 +21,6 @@ public class HandWeaponDefinition : ScriptableObject
     public List<HitType> hitTypes = new();
     public List<HitEffect> hitEffects = new();
     public LayerMask targetLayers = 1 << 8;
+
+    public SoundDefinition shotSfx;
 }

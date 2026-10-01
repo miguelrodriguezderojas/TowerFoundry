@@ -88,4 +88,14 @@ public abstract class WeaponBuiltModule : BuiltModule
         Vector2 point = UnityEngine.Random.insideUnitCircle;
         return Quaternion.AngleAxis(point.magnitude * deviationAngle, new Vector3(-point.y, point.x, 0f).normalized);
     }
+
+    protected void PlayShotSfx(Transform muzzle)
+    {
+        SoundDefinition shotSfx = GetModuleDefinition().shotSfx;
+
+        if (shotSfx != null)
+        {
+            AudioManager.Instance.Play(shotSfx, muzzle.position);
+        }
+    }
 }

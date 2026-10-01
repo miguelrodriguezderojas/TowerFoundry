@@ -8,6 +8,9 @@ public sealed class ExplosiveHitType : HitType
     [SerializeField] private GameObject explosionPrefab;
     public override HitTypeType Type => HitTypeType.Explosive;
 
+    [SerializeField]
+    private SoundDefinition explosionSfx;
+
     public override void Apply(Enemy target, Vector3 position, ProjectileRuntimeData data)
     {
         float radius = Mathf.Max(0f, data.Stats.explosionRadius);
@@ -25,6 +28,11 @@ public sealed class ExplosiveHitType : HitType
         {
             var vfx = Instantiate(explosionPrefab, position, Quaternion.identity);
             vfx.transform.localScale *= radius * 2f;
+        }
+
+        if (explosionSfx != null)
+        {
+            AudioManager.Instance.Play(explosionSfx, position);
         }
     }
 }

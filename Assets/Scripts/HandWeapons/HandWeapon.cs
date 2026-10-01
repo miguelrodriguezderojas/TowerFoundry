@@ -166,7 +166,11 @@ public abstract class HandWeapon : Holdable, IInteractable
         if (currentAmmoInMagazine <= 0 || !definition.fireStats.CanFire)
             return false;
 
-        if (!Shoot(player)) return false;
+        if (!Shoot(player)) 
+            return false;
+
+        if(definition.shotSfx != null)
+            AudioManager.Instance.Play(definition.shotSfx, muzzle.position);
 
         nextShotTime = Time.time + ShotInterval;
 

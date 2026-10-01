@@ -20,6 +20,8 @@ public class MachineGunBuiltModule : WeaponBuiltModule
                 PooledMuzzleFlash instanceMuzzleFlash = muzzleFlashPool.GetMuzzleFlashVFX();
                 instanceMuzzleFlash.transform.SetPositionAndRotation(muzzle.position, muzzle.rotation);
             }
+
+            PlayShotSfx(muzzle);
         }
 
         return true;
