@@ -27,6 +27,9 @@ public class TurretPreviewUI : MonoBehaviour
     [SerializeField]
     private ConditionUI conditionUI;
 
+    [SerializeField]
+    private TextMeshProUGUI repairCost;
+
     public void LoadPreviewData(Turret turret)
     {
         LoadName(turret.turretDefinition.turretName);
@@ -40,6 +43,8 @@ public class TurretPreviewUI : MonoBehaviour
         LoadMountPoints(turret.GetEmptyAnchorages(), turret.PreviewModule);
 
         LoadCondition(turret.GetCurrentCondition());
+
+        LoadRepairCost(turret);
     }
 
     private void LoadName(string turretName)
@@ -145,5 +150,10 @@ public class TurretPreviewUI : MonoBehaviour
     private void LoadCondition(float condition)
     {
         conditionUI.LoadCondition(condition);
+    }
+
+    private void LoadRepairCost(Turret turret)
+    {
+        repairCost.text = turret.GetTotalRepairCost().ToString();
     }
 }
