@@ -15,6 +15,7 @@ public class PlayerController
     private PlayerLookConfig playerLookConfig;
 
     private bool canMove = true;
+    private bool cinematicLook;
 
     public PlayerController(
         Player player, 
@@ -52,7 +53,8 @@ public class PlayerController
         if(!canMove) 
             return;
         playerMovement.Tick(deltaTime);
-        playerLook.Tick(deltaTime);
+        if (!cinematicLook)
+            playerLook.Tick(deltaTime);
     }
 
     private void OnMove(InputAction.CallbackContext ctx)
@@ -72,7 +74,13 @@ public class PlayerController
 
     private void OnLook(InputAction.CallbackContext ctx)
     {
-        playerLook.SetLookInput(ctx.ReadValue<Vector2>());
+        playerLook.SetLookInput(cinematicLook ? Vector2.zero : ctx.ReadValue<Vector2>());
+    }
+
+    public void SetCinematicLook(bool active)
+    {
+        cinematicLook = active;
+        playerLook.SetLookInput(Vector2.zero);
     }
 
     private void SetCursor(bool available)

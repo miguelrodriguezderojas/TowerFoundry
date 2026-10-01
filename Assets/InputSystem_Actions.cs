@@ -301,6 +301,26 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""HideHUD"",
+                    ""type"": ""Button"",
+                    ""id"": ""b515fd6e-9561-498a-b8ed-4b93b06c17c0"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""CinemachineCamera"",
+                    ""type"": ""Button"",
+                    ""id"": ""77f1c4fc-d81b-42f1-a5a6-f99eabdb1853"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -477,6 +497,28 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": ""Keyboard&Mouse"",
                     ""action"": ""Screenshot"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""9e4d5f8b-cfa9-47a4-ba24-74f6585f4edb"",
+                    ""path"": ""<Keyboard>/u"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""HideHUD"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""601afea8-deed-46c8-bfae-fd9797fdefc0"",
+                    ""path"": ""<Keyboard>/y"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""CinemachineCamera"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1249,6 +1291,8 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         m_Player_InventorySlot8 = m_Player.FindAction("InventorySlot8", throwIfNotFound: true);
         m_Player_InventorySlot9 = m_Player.FindAction("InventorySlot9", throwIfNotFound: true);
         m_Player_Screenshot = m_Player.FindAction("Screenshot", throwIfNotFound: true);
+        m_Player_HideHUD = m_Player.FindAction("HideHUD", throwIfNotFound: true);
+        m_Player_CinemachineCamera = m_Player.FindAction("CinemachineCamera", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
         m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
@@ -1363,6 +1407,8 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_InventorySlot8;
     private readonly InputAction m_Player_InventorySlot9;
     private readonly InputAction m_Player_Screenshot;
+    private readonly InputAction m_Player_HideHUD;
+    private readonly InputAction m_Player_CinemachineCamera;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -1459,6 +1505,14 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Screenshot => m_Wrapper.m_Player_Screenshot;
         /// <summary>
+        /// Provides access to the underlying input action "Player/HideHUD".
+        /// </summary>
+        public InputAction @HideHUD => m_Wrapper.m_Player_HideHUD;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/CinemachineCamera".
+        /// </summary>
+        public InputAction @CinemachineCamera => m_Wrapper.m_Player_CinemachineCamera;
+        /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
         public InputActionMap Get() { return m_Wrapper.m_Player; }
@@ -1547,6 +1601,12 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @Screenshot.started += instance.OnScreenshot;
             @Screenshot.performed += instance.OnScreenshot;
             @Screenshot.canceled += instance.OnScreenshot;
+            @HideHUD.started += instance.OnHideHUD;
+            @HideHUD.performed += instance.OnHideHUD;
+            @HideHUD.canceled += instance.OnHideHUD;
+            @CinemachineCamera.started += instance.OnCinemachineCamera;
+            @CinemachineCamera.performed += instance.OnCinemachineCamera;
+            @CinemachineCamera.canceled += instance.OnCinemachineCamera;
         }
 
         /// <summary>
@@ -1621,6 +1681,12 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @Screenshot.started -= instance.OnScreenshot;
             @Screenshot.performed -= instance.OnScreenshot;
             @Screenshot.canceled -= instance.OnScreenshot;
+            @HideHUD.started -= instance.OnHideHUD;
+            @HideHUD.performed -= instance.OnHideHUD;
+            @HideHUD.canceled -= instance.OnHideHUD;
+            @CinemachineCamera.started -= instance.OnCinemachineCamera;
+            @CinemachineCamera.performed -= instance.OnCinemachineCamera;
+            @CinemachineCamera.canceled -= instance.OnCinemachineCamera;
         }
 
         /// <summary>
@@ -2068,6 +2134,20 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnScreenshot(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "HideHUD" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnHideHUD(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "CinemachineCamera" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnCinemachineCamera(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.
