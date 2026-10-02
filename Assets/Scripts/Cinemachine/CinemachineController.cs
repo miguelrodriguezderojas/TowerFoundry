@@ -1,6 +1,7 @@
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Playables;
 
 [DefaultExecutionOrder(-100)]
 public class CinemachineController : MonoBehaviour
@@ -12,6 +13,7 @@ public class CinemachineController : MonoBehaviour
     private Camera gameplayCamera;
     private Player gameplayPlayer;
     private PlayerController suspendedController;
+    private PlayableDirector cinematicDirector;
     private Vector3 gameplayLocalPosition;
     private Quaternion gameplayLocalRotation;
     private float gameplayFieldOfView;
@@ -34,6 +36,12 @@ public class CinemachineController : MonoBehaviour
 
         cinemachineBrain.enabled = false;
         teaserCamera.enabled = false;
+        cinematicDirector = teaserCamera.GetComponent<PlayableDirector>();
+        if (cinematicDirector != null)
+        {
+            cinematicDirector.playOnAwake = false;
+            cinematicDirector.Stop();
+        }
         gameplayCamera = cinemachineBrain.ControlledObject.GetComponent<Camera>();
         gameplayPlayer = cinemachineBrain.ControlledObject.GetComponentInParent<Player>();
 
@@ -47,12 +55,14 @@ public class CinemachineController : MonoBehaviour
     private void OnEnable()
     {
         Actions.Player.CinemachineCamera.performed += HandleCinemachineCamera;
+        Actions.Player.StartTimeline.performed += HandleStartTimeline;
         Actions.Enable();
     }
 
     private void OnDisable()
     {
         Actions.Player.CinemachineCamera.performed -= HandleCinemachineCamera;
+        Actions.Player.StartTimeline.performed -= HandleStartTimeline;
         Actions.Disable();
         if (usingCinemachine)
             SetGameplayCamera();
@@ -75,6 +85,8 @@ public class CinemachineController : MonoBehaviour
     {
         usingCinemachine = false;
 
+        // Stop animation/Timeline overrides before restoring the gameplay pose.
+        cinematicDirector?.Stop();
         cinemachineBrain.enabled = false;
         teaserCamera.enabled = false;
 
@@ -89,6 +101,16 @@ public class CinemachineController : MonoBehaviour
 
         suspendedController?.SetCinematicLook(false);
         suspendedController = null;
+    }
+
+    private void HandleStartTimeline(InputAction.CallbackContext context)
+    {
+        if (!usingCinemachine || cinematicDirector == null || cinematicDirector.playableAsset == null)
+            return;
+
+        cinematicDirector.Stop();
+        cinematicDirector.time = 0;
+        cinematicDirector.Play();
     }
 
     private void SetCinemachineCamera()

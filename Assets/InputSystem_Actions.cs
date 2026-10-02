@@ -321,6 +321,16 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""StartTimeline"",
+                    ""type"": ""Button"",
+                    ""id"": ""b8a25ddc-c7cb-4048-a8a2-ac0fcc7cd5ba"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -519,6 +529,17 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": ""Keyboard&Mouse"",
                     ""action"": ""CinemachineCamera"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""17769ce0-143f-4d81-9e46-e6fd4bb897fb"",
+                    ""path"": ""<Keyboard>/t"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""StartTimeline"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1293,6 +1314,7 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         m_Player_Screenshot = m_Player.FindAction("Screenshot", throwIfNotFound: true);
         m_Player_HideHUD = m_Player.FindAction("HideHUD", throwIfNotFound: true);
         m_Player_CinemachineCamera = m_Player.FindAction("CinemachineCamera", throwIfNotFound: true);
+        m_Player_StartTimeline = m_Player.FindAction("StartTimeline", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
         m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
@@ -1409,6 +1431,7 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Screenshot;
     private readonly InputAction m_Player_HideHUD;
     private readonly InputAction m_Player_CinemachineCamera;
+    private readonly InputAction m_Player_StartTimeline;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -1513,6 +1536,10 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @CinemachineCamera => m_Wrapper.m_Player_CinemachineCamera;
         /// <summary>
+        /// Provides access to the underlying input action "Player/StartTimeline".
+        /// </summary>
+        public InputAction @StartTimeline => m_Wrapper.m_Player_StartTimeline;
+        /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
         public InputActionMap Get() { return m_Wrapper.m_Player; }
@@ -1607,6 +1634,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @CinemachineCamera.started += instance.OnCinemachineCamera;
             @CinemachineCamera.performed += instance.OnCinemachineCamera;
             @CinemachineCamera.canceled += instance.OnCinemachineCamera;
+            @StartTimeline.started += instance.OnStartTimeline;
+            @StartTimeline.performed += instance.OnStartTimeline;
+            @StartTimeline.canceled += instance.OnStartTimeline;
         }
 
         /// <summary>
@@ -1687,6 +1717,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @CinemachineCamera.started -= instance.OnCinemachineCamera;
             @CinemachineCamera.performed -= instance.OnCinemachineCamera;
             @CinemachineCamera.canceled -= instance.OnCinemachineCamera;
+            @StartTimeline.started -= instance.OnStartTimeline;
+            @StartTimeline.performed -= instance.OnStartTimeline;
+            @StartTimeline.canceled -= instance.OnStartTimeline;
         }
 
         /// <summary>
@@ -2148,6 +2181,13 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnCinemachineCamera(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "StartTimeline" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnStartTimeline(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.
