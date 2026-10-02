@@ -23,20 +23,44 @@ public class CinemachineController : MonoBehaviour
 
     public InputSystem_Actions Actions { get; private set; }
 
+    public CinemachineCamera CurrentCinemachineCamera => teaserCamera;
+
+    public void AssignCinemachineCamera(CinemachineCamera camera)
+    {
+        if (camera == null || camera == teaserCamera)
+            return;
+
+        cinematicDirector?.Stop();
+        if (teaserCamera != null)
+            teaserCamera.enabled = false;
+
+        teaserCamera = camera;
+        cinematicDirector = teaserCamera.GetComponent<PlayableDirector>();
+        if (cinematicDirector != null)
+        {
+            cinematicDirector.playOnAwake = false;
+            cinematicDirector.Stop();
+        }
+
+        // Preserve the current view and the saved gameplay pose when replacing a shot.
+        teaserCamera.enabled = usingCinemachine;
+    }
+
     private void Awake()
     {
         Actions = new InputSystem_Actions();
 
-        if (cinemachineBrain == null || teaserCamera == null)
+        if (cinemachineBrain == null)
         {
-            Debug.LogError("Assign the Cinemachine Brain and teaser camera.", this);
+            Debug.LogError("Assign the Cinemachine Brain.", this);
             enabled = false;
             return;
         }
 
         cinemachineBrain.enabled = false;
-        teaserCamera.enabled = false;
-        cinematicDirector = teaserCamera.GetComponent<PlayableDirector>();
+        if (teaserCamera != null)
+            teaserCamera.enabled = false;
+        cinematicDirector = teaserCamera != null ? teaserCamera.GetComponent<PlayableDirector>() : null;
         if (cinematicDirector != null)
         {
             cinematicDirector.playOnAwake = false;
@@ -88,7 +112,8 @@ public class CinemachineController : MonoBehaviour
         // Stop animation/Timeline overrides before restoring the gameplay pose.
         cinematicDirector?.Stop();
         cinemachineBrain.enabled = false;
-        teaserCamera.enabled = false;
+        if (teaserCamera != null)
+            teaserCamera.enabled = false;
 
         if (gameplayCamera != null)
         {
@@ -116,7 +141,7 @@ public class CinemachineController : MonoBehaviour
     private void SetCinemachineCamera()
     {
         // The player controller is created by world initialization, after Awake.
-        if (gameplayPlayer == null || gameplayPlayer.PlayerController == null)
+        if (teaserCamera == null || gameplayPlayer == null || gameplayPlayer.PlayerController == null)
             return;
 
         gameplayLocalPosition = gameplayCamera.transform.localPosition;
