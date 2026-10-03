@@ -3,6 +3,11 @@ using UnityEngine;
 
 public class Gear : MonoBehaviour
 {
+    [SerializeField]
+    private int gearMaxValue = 10;
+
+    private int currentValue = 0;
+
     [SerializeField] private Rigidbody rb;
 
     [SerializeField] private float acceleration = 35f;
@@ -65,5 +70,20 @@ public class Gear : MonoBehaviour
     {
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
+    }
+
+    public int GetGearMaxValue()
+    {
+        return gearMaxValue;
+    }
+
+    public int GetGearCurrentValue()
+    {
+        return currentValue;
+    }
+
+    public void SetGearValue(int gearValue)
+    {
+        currentValue = gearValue;
     }
 }

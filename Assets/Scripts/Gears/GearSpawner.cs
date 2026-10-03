@@ -17,13 +17,24 @@ public class GearSpawner : MonoBehaviour
 
     public void Spawn(Vector3 position, int amount)
     {
-        for (int i = 0; i < amount; i++)
+        int gearMaxValue = gearPrefab.GetGearMaxValue();
+
+        while(amount > 0)
         {
-            SpawnSingle(position);
+            int gearValue = gearMaxValue;
+
+            if (amount < gearMaxValue)
+            {
+                gearValue = amount;
+            }
+
+            SpawnGear(position, gearValue);
+
+            amount -= gearValue;
         }
     }
 
-    private void SpawnSingle(Vector3 position)
+    private void SpawnGear(Vector3 position, int value)
     {
         Gear gear = GearsPool.instance.GetGear();
 
@@ -47,5 +58,7 @@ public class GearSpawner : MonoBehaviour
         rb.AddTorque(
             Random.insideUnitSphere * 5f,
             ForceMode.Impulse);
+
+        gear.SetGearValue(value);
     }
 }

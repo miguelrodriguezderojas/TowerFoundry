@@ -42,7 +42,7 @@ public class PlayerGearPicker : MonoBehaviour
     {
         attractor.TryRemoveAttractedGear(gear);
 
-        PlayerEconomy.Instance.Add(1);
+        PlayerEconomy.Instance.Add(gear.GetGearCurrentValue());
 
         GearsPool.instance.ReturnGear(gear);
     }
