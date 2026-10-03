@@ -25,6 +25,7 @@ public class Enemy : MonoBehaviour, IDamageable
     private EnemyHealth health;
     private EnemyAttack attack;
     public event Action OnHpModified;
+    public event Action OnDead;
 
     [SerializeField]
     private Animator animator;
@@ -41,6 +42,9 @@ public class Enemy : MonoBehaviour, IDamageable
     private float runAnimationSpeed = 1f;
 
     private static readonly int MovementSpeedMultiplierHash = Animator.StringToHash("MovementSpeedMultiplier");
+
+    private float nextLogicUpdate;
+    private const float LogicInterval = 0.2f;
 
     public void Initialize(EnemyDefinition definition, SpawnDirection spawnDirection)
     {
@@ -83,27 +87,34 @@ public class Enemy : MonoBehaviour, IDamageable
         if (health == null)
             return;
 
-        health.Update(Time.deltaTime);
+        float deltaTime = Time.deltaTime;
+
+        health.Update(deltaTime);
 
         if (!health.IsAlive)
             return;
 
+        // Cosas que sí quieres suaves cada frame
         movement.Update(Time.time);
+
+        if (attackTimer > 0f)
+        {
+            attackTimer -= deltaTime;
+
+            if (attackTimer < 0f)
+                attackTimer = 0f;
+        }
+
+        // IA/decisiones a menor frecuencia
+        if (Time.time < nextLogicUpdate)
+            return;
+
+        nextLogicUpdate = Time.time + LogicInterval;
 
         if (currentTarget == null || !currentTarget.IsAvailable)
         {
             FindTarget();
             return;
-        }
-
-        if(attackTimer > 0f)
-        {
-            attackTimer -= Time.deltaTime;
-
-            if (attackTimer < 0f)
-            {
-                attackTimer = 0f;
-            }     
         }
 
         switch (State)
@@ -327,8 +338,12 @@ public class Enemy : MonoBehaviour, IDamageable
     {
         attack?.Cancel();
         currentTarget = null;
-        if (AttackableTargetManager.Instance != null) AttackableTargetManager.Instance.OnTargetsChanged -= HandleTargetsChanged;
-        if (health != null) health.OnHpModified -= HandleHealthModified;
+        if (AttackableTargetManager.Instance != null) 
+            AttackableTargetManager.Instance.OnTargetsChanged -= HandleTargetsChanged;
+        if (health != null) 
+            health.OnHpModified -= HandleHealthModified;
+
+        OnDead?.Invoke();
     }
 
     private void OnDisable()

@@ -41,7 +41,8 @@ public sealed class EnemyHealth
 
     public void Update(float deltaTime)
     {
-        if (!IsAlive) return;
+        if (!IsAlive) 
+            return;
         for (int i = damageOverTimeEffects.Count - 1; i >= 0; i--)
         {
             DamageOverTime effect = damageOverTimeEffects[i];

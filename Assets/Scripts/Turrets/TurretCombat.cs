@@ -25,12 +25,23 @@ public class TurretCombat
 
     public bool combatActive => turret.GetTurretStatus() == TurretStatus.Active;
 
+    private Enemy currentTarget;
+
+    private TurretAttackCoverage coverage;
+
+    private float nextEnemySearch;
+    private const float EnemySearchInterval = 0.2f;
+
     public TurretCombat(Turret turret)
     {
         this.turret = turret;
 
         targetFinder = new TurretTargetFinder(TargetFinderMode.ClosestEnemy, turret.transform);
         turretAimer = new TurretAimer();
+
+        coverage = turret.GetAttackCoverage();
+
+        this.turret.OnTurretUpdated += HandleTurretUpdated;
     }
 
     public void Tick()
@@ -38,14 +49,25 @@ public class TurretCombat
         if (!combatActive || weaponBuiltModule == null || fireBattery == null)
             return;
 
-        TurretAttackCoverage coverage = turret.GetAttackCoverage();
-        Enemy target = targetFinder.AcquireNewTarget(coverage.Range, coverage.Angle);
+        if (Time.time >= nextEnemySearch)
+        {
+            nextEnemySearch = Time.time + EnemySearchInterval;
 
+            if (currentTarget == null)
+            {
+                currentTarget = targetFinder.AcquireNewTarget(coverage.Range, coverage.Angle);
+                if (currentTarget != null)
+                {
+                    currentTarget.OnDead += HandleCurrentTargetDeath;
+                }
+            }
+        } 
+            
         bool targetAcquired = false;
 
-        if (target != null)
+        if (currentTarget != null)
         {
-            Vector3 aimPoint = target.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.CurrentFireStats.projectileSpeed, weaponBuiltModule.aimFloor);
+            Vector3 aimPoint = currentTarget.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.CurrentFireStats.projectileSpeed, weaponBuiltModule.aimFloor);
 
             turretAimer.SetAimPoint(aimPoint, turret.turretStats.GetStatOfType(TurretStatType.RotationSpeed).GetCurrentValue());
             turretAimer.Tick();
@@ -100,6 +122,17 @@ public class TurretCombat
         turretAimer.ClearAimPoint();
         turretAimer.SetAimOrigin(null);
         turretAimer.SetRotators(new List<TurretRotator>());
+    }
+
+    private void HandleCurrentTargetDeath()
+    {
+        currentTarget.OnDead -= HandleCurrentTargetDeath;
+        currentTarget = null;
+    }
+
+    private void HandleTurretUpdated()
+    {
+        coverage = turret.GetAttackCoverage();
     }
 
     public void OnDrawGizmos()
