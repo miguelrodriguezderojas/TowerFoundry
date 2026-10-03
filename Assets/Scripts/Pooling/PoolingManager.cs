@@ -10,6 +10,9 @@ public class PoolingManager : MonoBehaviour
     [SerializeField]
     private GameObject muzzleFlashVFXPoolsParent;
 
+    [SerializeField]
+    private GameObject impactAndExplosionVFXPoolsParent;
+
     private void Awake()
     {
         Instance = this;
@@ -23,5 +26,10 @@ public class PoolingManager : MonoBehaviour
     public Transform GetMuzzleFlashVFXPoolsParent()
     {
         return muzzleFlashVFXPoolsParent.transform;
+    }
+
+    public Transform GetImpactAndExplosionVFXPoolsParent()
+    {
+        return impactAndExplosionVFXPoolsParent.transform;
     }
 }

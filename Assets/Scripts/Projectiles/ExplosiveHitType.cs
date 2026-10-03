@@ -24,11 +24,7 @@ public sealed class ExplosiveHitType : HitType
             if (enemy != null) targets.Add(enemy);
         }
         foreach (var enemy in targets) data.ApplyDamage(enemy, data.Stats.explosionDamage, position);
-        if (explosionPrefab != null)
-        {
-            var vfx = Instantiate(explosionPrefab, position, Quaternion.identity);
-            vfx.transform.localScale *= radius * 2f;
-        }
+        ParticleEffectPool.Play(explosionPrefab, position, Quaternion.identity, radius * 2f);
 
         if (explosionSfx != null)
         {

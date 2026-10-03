@@ -77,9 +77,8 @@ public sealed class EnemyHealth
 
         if (deathParticlesPrefab != null && deathParticlesOrigin != null)
         {
-            GameObject particles = UnityEngine.Object.Instantiate(
-                deathParticlesPrefab, deathParticlesOrigin.position, deathParticlesOrigin.rotation);
-            particles.transform.localScale = deathParticlesOrigin.localScale;
+            ParticleEffectPool.Play(deathParticlesPrefab, deathParticlesOrigin.position,
+                deathParticlesOrigin.rotation, deathParticlesOrigin.localScale);
         }
 
         damageOverTimeEffects.Clear();

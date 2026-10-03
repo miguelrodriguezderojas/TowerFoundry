@@ -89,7 +89,7 @@ public class Projectile : MonoBehaviour
     {
         if (!IsFlying || (enemy != null && !hitTargets.Add(enemy))) return;
         foreach (var type in data.HitTypes) type.Apply(enemy, impactPoint, data);
-        if (data.ImpactPrefab != null) Instantiate(data.ImpactPrefab, impactPoint, Quaternion.identity);
+        ParticleEffectPool.Play(data.ImpactPrefab, impactPoint, Quaternion.identity);
         remainingPiercings--;
         if (remainingPiercings < 0) ReturnProjectile();
     }
