@@ -20,7 +20,7 @@ public sealed class EnemyMovement
     public Vector3 Velocity => agent == null ? Vector3.zero : agent.velocity;
 
     private bool isStunned = false;
-    public bool IsStunned { get; }
+    public bool IsStunned => isStunned;
 
     public EnemyMovement(NavMeshAgent agent, EnemyDefinition definition)
     {
@@ -33,9 +33,15 @@ public sealed class EnemyMovement
     {
         slows.Clear();
         stunnedUntil = 0f;
+        isStunned = false;
         if (agent == null || definition == null) return;
         agent.speed = definition.moveSpeed;
-        agent.isStopped = false;
+        if (agent.isActiveAndEnabled && agent.isOnNavMesh)
+        {
+            agent.ResetPath();
+            agent.velocity = Vector3.zero;
+            agent.isStopped = false;
+        }
     }
 
     public void Update(float time)
@@ -71,14 +77,14 @@ public sealed class EnemyMovement
 
     public void Stop()
     {
-        if (agent == null) return;
+        if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh) return;
         agent.isStopped = true;
         agent.ResetPath();
     }
 
     public void Resume()
     {
-        if (agent != null) agent.isStopped = false;
+        if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh) agent.isStopped = false;
     }
 
     public bool IsWithinRange(Vector3 targetPosition, float range)

@@ -31,6 +31,8 @@ public class SpawnAction : HordeAction
             for (int i = 0; i < amountPerInterval; i++)
             {
                 manager.Spawn(enemyDefinition, direction);
+
+                yield return null;
             }
 
             if (iteration < iterations - 1)

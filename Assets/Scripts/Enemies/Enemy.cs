@@ -24,6 +24,9 @@ public class Enemy : MonoBehaviour, IDamageable
     private EnemyMovement movement;
     private EnemyHealth health;
     private EnemyAttack attack;
+    private EnemyPool pool;
+    private AttackableTargetManager targetManager;
+    private bool spawned;
     public event Action OnHpModified;
     public event Action OnDead;
 
@@ -48,37 +51,51 @@ public class Enemy : MonoBehaviour, IDamageable
 
     public void Initialize(EnemyDefinition definition, SpawnDirection spawnDirection)
     {
+        Cleanup();
+        bool reuseState = this.definition == definition && health != null;
         this.definition = definition;
 
         this.spawnDirection = spawnDirection;
 
         agent = GetComponent<NavMeshAgent>();
+        currentTarget = null;
+        currentAttackPoint = Vector3.zero;
+        attackTimer = 0f;
+        nextLogicUpdate = 0f;
+        State = EnemyState.Idle;
+        gameObject.SetActive(true);
         
         agent.speed = definition.moveSpeed;
         
-        movement = new EnemyMovement(agent, definition);
+        if (reuseState) movement.Reset();
+        else movement = new EnemyMovement(agent, definition);
         
-        health = new EnemyHealth(this, definition, EnemyManager.Instance, gearSpawner, deathParticlesPrefab, deathParticlesOrigin);
+        if (reuseState) health.Reset();
+        else health = new EnemyHealth(this, definition, EnemyManager.Instance, gearSpawner, deathParticlesPrefab, deathParticlesOrigin);
         
-        attack = Create(definition.attackType, transform, definition.attackStats);
+        if (!reuseState) attack = Create(definition.attackType, transform, definition.attackStats);
         attack.SetEnemy(this);
         
         health.OnHpModified += HandleHealthModified;
         
         health.OnDied += HandleDied;
         
-        if (AttackableTargetManager.Instance != null) 
-            AttackableTargetManager.Instance.OnTargetsChanged += HandleTargetsChanged;
+        targetManager = AttackableTargetManager.Instance;
+        if (targetManager != null)
+            targetManager.OnTargetsChanged += HandleTargetsChanged;
 
         State = EnemyState.Idle;
         movement.Stop();
 
+        animator.Rebind();
+        animator.Update(0f);
         animator.ResetTrigger(MoveHash);
         animator.ResetTrigger(AttackHash);
         animator.ResetTrigger(StopHash);
 
         OnHpModified?.Invoke();
         
+        spawned = true;
         EnemyManager.Instance?.Register(this);
     }
 
@@ -307,7 +324,7 @@ public class Enemy : MonoBehaviour, IDamageable
         if (target == null)
             currentAttackPoint = Vector3.zero;
 
-        if (currentTarget == target && target.IsAvailable) 
+        if (currentTarget == target && target != null && target.IsAvailable)
             return;
 
         currentTarget = target;
@@ -343,12 +360,56 @@ public class Enemy : MonoBehaviour, IDamageable
         if (health != null) 
             health.OnHpModified -= HandleHealthModified;
 
-        OnDead?.Invoke();
+        NotifyDespawned();
     }
 
     private void OnDisable()
     {
-        if (AttackableTargetManager.Instance != null) AttackableTargetManager.Instance.OnTargetsChanged -= HandleTargetsChanged;
+        NotifyDespawned();
+        Cleanup();
+        EnemyManager.Instance?.Unregister(this);
+        if (pool != null) pool.ReturnEnemy(this);
+    }
+
+    public void SetPool(EnemyPool value) => pool = value;
+
+    public void Despawn()
+    {
+        if (pool != null) pool.ReturnEnemy(this);
+        else ResetForPool();
+    }
+
+    public void ResetForPool()
+    {
+        NotifyDespawned();
+        Cleanup();
+        movement?.Stop();
+        currentTarget = null;
+        currentAttackPoint = Vector3.zero;
+        attackTimer = 0f;
+        nextLogicUpdate = 0f;
+        State = EnemyState.Idle;
+        EnemyManager.Instance?.Unregister(this);
+        gameObject.SetActive(false);
+    }
+
+    private void NotifyDespawned()
+    {
+        if (!spawned) return;
+        spawned = false;
+        OnDead?.Invoke();
+    }
+
+    private void Cleanup()
+    {
+        attack?.Cancel();
+        if (targetManager != null) targetManager.OnTargetsChanged -= HandleTargetsChanged;
+        targetManager = null;
+        if (health != null)
+        {
+            health.OnHpModified -= HandleHealthModified;
+            health.OnDied -= HandleDied;
+        }
     }
 
     public EnemyAttack Create(EnemyAttackType type, Transform owner, EnemyAttackStats stats)

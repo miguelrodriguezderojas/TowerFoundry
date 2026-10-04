@@ -84,6 +84,6 @@ public sealed class EnemyHealth
 
         damageOverTimeEffects.Clear();
         OnDied?.Invoke();
-        owner.gameObject.SetActive(false);
+        owner.Despawn();
     }
 }

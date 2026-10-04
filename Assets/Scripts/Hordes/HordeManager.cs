@@ -17,6 +17,7 @@ public class HordeManager : MonoBehaviour, IGameSystem
     private int currentHordeIndex;
     private Coroutine currentHordeCoroutine;
     private readonly HashSet<Enemy> waveEnemies = new();
+    private readonly Dictionary<Enemy, EnemyPool> enemyPools = new();
     private bool spawningFinished;
     private bool initialized;
     private bool completing;
@@ -87,7 +88,8 @@ public class HordeManager : MonoBehaviour, IGameSystem
         yield return null;
         if (horde.Actions != null)
             foreach (var action in horde.Actions)
-                if (action != null) yield return action.Execute(this);
+                if (action != null)
+                    yield return action.Execute(this);
         currentHordeCoroutine = null;
         spawningFinished = true;
         TryCompleteWave();
@@ -102,7 +104,12 @@ public class HordeManager : MonoBehaviour, IGameSystem
             Debug.LogWarning("Skipped an invalid wave spawn.", this);
             return;
         }
-        var enemy = Instantiate(definition.prefab, spawn.GetSpawnPoint(), Quaternion.identity, EnemiesParent);
+        if (!enemyPools.TryGetValue(definition.prefab, out var pool) || pool == null)
+        {
+            pool = EnemyPool.Create(definition.prefab, EnemiesParent != null ? EnemiesParent : transform);
+            enemyPools[definition.prefab] = pool;
+        }
+        var enemy = pool.GetEnemy(spawn.GetSpawnPoint(), Quaternion.identity);
         waveEnemies.Add(enemy);
         enemy.Initialize(definition, direction);
     }
