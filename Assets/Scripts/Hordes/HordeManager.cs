@@ -9,6 +9,10 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(RoundRewardManager))]
 public class HordeManager : MonoBehaviour, IGameSystem
 {
+    [Header("MAX ENEMIES")]
+    [SerializeField]
+    private int maxAliveEnemies = 0;
+
     public static HordeManager Instance;
     [Header("SPAWNS")]
     [SerializeField] private List<HordeSpawn> spawns = new();
@@ -97,8 +101,10 @@ public class HordeManager : MonoBehaviour, IGameSystem
 
     public void Spawn(EnemyDefinition definition, SpawnDirection direction)
     {
-        if (!IsWaveActive) return;
+        if (!IsWaveActive) 
+            return;
         var spawn = spawns.FirstOrDefault(x => x != null && x.direction == direction);
+
         if (spawn == null || definition == null || definition.prefab == null)
         {
             Debug.LogWarning("Skipped an invalid wave spawn.", this);
@@ -109,8 +115,11 @@ public class HordeManager : MonoBehaviour, IGameSystem
             pool = EnemyPool.Create(definition.prefab, EnemiesParent != null ? EnemiesParent : transform);
             enemyPools[definition.prefab] = pool;
         }
+
         var enemy = pool.GetEnemy(spawn.GetSpawnPoint(), Quaternion.identity);
+
         waveEnemies.Add(enemy);
+        
         enemy.Initialize(definition, direction);
     }
 
@@ -204,5 +213,11 @@ public class HordeManager : MonoBehaviour, IGameSystem
         };
 
         return notification;
+    }
+
+    public IEnumerator WaitForEnemySlot()
+    {
+        while (IsWaveActive && maxAliveEnemies > 0 && enemyManager.AliveCount >= maxAliveEnemies)
+            yield return null;
     }
 }

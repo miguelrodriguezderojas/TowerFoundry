@@ -30,6 +30,8 @@ public class SpawnAction : HordeAction
         {
             for (int i = 0; i < amountPerInterval; i++)
             {
+                yield return manager.WaitForEnemySlot();
+
                 manager.Spawn(enemyDefinition, direction);
 
                 yield return null;

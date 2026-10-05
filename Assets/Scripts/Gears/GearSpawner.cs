@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class GearSpawner : MonoBehaviour
 {
+    [SerializeField]
+    private bool generateMeshes = true;
+
     [SerializeField] 
     private Gear gearPrefab;
 
@@ -17,9 +20,26 @@ public class GearSpawner : MonoBehaviour
 
     public void Spawn(Vector3 position, int amount)
     {
+        if (generateMeshes)
+        {
+            SpawnMeshes(position, amount);
+        }
+        else
+        {
+            AutoGetGears(amount);
+        }
+    }
+
+    private void AutoGetGears(int amount)
+    {
+        PlayerEconomy.Instance.Add(amount);
+    }
+
+    private void SpawnMeshes(Vector3 position, int amount)
+    {
         int gearMaxValue = gearPrefab.GetGearMaxValue();
 
-        while(amount > 0)
+        while (amount > 0)
         {
             int gearValue = gearMaxValue;
 

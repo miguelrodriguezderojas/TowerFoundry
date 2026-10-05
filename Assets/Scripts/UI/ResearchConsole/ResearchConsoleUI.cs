@@ -73,7 +73,7 @@ public class ResearchConsoleUI : CoordinatedUI
         priceText.text = unlockManager.FreeOpportunities > 0
             ? $"FREE RESEARCH  /  {unlockManager.FreeOpportunities} AVAILABLE"
             : $"RESEARCH COST  /  {unlockManager.ResearchPrice:N0}";
-        balanceText.text = $"AVAILABLE BALANCE  /  {unlockManager.AvailableBalance:N0}";
+        balanceText.text = PlayerEconomy.Instance.AvailableBalance.ToString();
         purchaseButton.interactable = unlockManager.CanPurchase;
         statusText.text = pending ? "Choose one technology. The other options will be discarded." :
             !unlockManager.HasAvailableUnlocks ? "No research available." :
