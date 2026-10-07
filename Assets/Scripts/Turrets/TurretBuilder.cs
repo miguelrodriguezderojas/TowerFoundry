@@ -7,7 +7,7 @@ public class TurretBuilder
 {
     private Turret turret;
 
-    private List<BuiltModule> builtModules = new List<BuiltModule>();
+    private List<TurretModule> turretModules = new List<TurretModule>();
 
     private List<Anchorage> turretAnchorages = new List<Anchorage>();
 
@@ -18,24 +18,23 @@ public class TurretBuilder
         turretAnchorages.Add(turret.foundationAnchorage);
     }
 
-    public bool AcceptsModule(BuiltModule builtModule)
+    public bool AcceptsModule(TurretModule turretModule)
     {
-        return ValidateModule(builtModule).Valid;
+        return ValidateModule(turretModule).Valid;
     }
 
-    public ModuleValidationResult ValidateModule(BuiltModule builtModule)
+    public ModuleValidationResult ValidateModule(TurretModule turretModule)
     {
         ModuleValidationResult validationResult = new ModuleValidationResult
         {
-            AvailableMountPoint = AcceptsModuleSlot(builtModule.GetModuleDefinition().slot),
-            AcceptsWeight = AcceptsModuleWeight(builtModule.GetModuleWeight()),
-            AcceptsPower = AcceptsModulePower(builtModule.GetModulePowerConsumption())
+            AvailableMountPoint = AcceptsModuleSlot(turretModule.ModuleDefinition.ModuleType),
+            AcceptsWeight = AcceptsModuleWeight(turretModule.GetModuleWeight()),
         };
 
         return validationResult;
     }
 
-    public bool AcceptsModuleSlot(ModuleSlot moduleSlot)
+    public bool AcceptsModuleSlot(ModuleType moduleSlot)
     {
         return turretAnchorages.Where(x => x.fittingModule == moduleSlot && !x.Occupied).Any();
     }
@@ -50,44 +49,44 @@ public class TurretBuilder
         return turret.turretStats.GetStatOfType(TurretStatType.PowerConsumption).GetCurrentValue() + power <= turret.turretStats.GetStatOfType(TurretStatType.PowerGeneration).GetCurrentValue();
     }
 
-    public BuiltModule GetModule(ModuleSlot slot)
+    public TurretModule GetModule(ModuleType slot)
     {
-        return builtModules.FirstOrDefault(m => m.GetModuleDefinition().slot == slot);
+        return turretModules.FirstOrDefault(m => m.ModuleDefinition.ModuleType == slot);
     }
 
-    public Anchorage GetAnchorageForModuleSlot(ModuleSlot slot)
+    public Anchorage GetAnchorageForModuleSlot(ModuleType slot)
     {
         return turretAnchorages.Where(x => x.fittingModule == slot && !x.Occupied).FirstOrDefault();
     }
 
-    public void PlaceModule(BuiltModule builtModule)
+    public void PlaceModule(TurretModule turretModule)
     {
-        Anchorage anchorage = GetAnchorageForModuleSlot(builtModule.GetModuleType());
+        Anchorage anchorage = GetAnchorageForModuleSlot(turretModule.GetModuleType());
 
         if (anchorage == null)
             return;
 
-        BuiltModule parentModule = GetParentModule(anchorage);
+        TurretModule parentModule = GetParentModule(anchorage);
 
-        builtModule.gameObject.SetActive(true);
-        builtModule.transform.parent = anchorage.transform;
-        builtModule.ResetTransform();
-        builtModule.PlaySpawnParticles();
+        //turretModule.gameObject.SetActive(true);
+        turretModule.transform.parent = anchorage.transform;
+        turretModule.ResetTransform();
+        turretModule.PlaySpawnParticles();
 
-        builtModule.SetParentModule(parentModule);
+        turretModule.SetParentModule(parentModule);
 
         if (parentModule != null)
         {
-            parentModule.AddChildModule(builtModule);
+            parentModule.AddChildModule(turretModule);
         }
 
-        builtModules.Add(builtModule);
+        turretModules.Add(turretModule);
 
-        turretAnchorages.AddRange(builtModule.GetAnchorages());
+        turretAnchorages.AddRange(turretModule.GetAnchorages());
 
-        anchorage.installedModule = builtModule;
+        anchorage.installedModule = turretModule;
 
-        SoundDefinition assemblySfx = builtModule.GetModuleDefinition().assemblySfx;
+        SoundDefinition assemblySfx = turretModule.ModuleDefinition.assemblySfx;
 
         if (assemblySfx != null)
         {
@@ -95,20 +94,20 @@ public class TurretBuilder
         }
     }
 
-    private BuiltModule GetParentModule(Anchorage anchorage)
+    private TurretModule GetParentModule(Anchorage anchorage)
     {
         if (anchorage.transform == turret.foundationAnchorage.transform)
             return null;
 
-        return anchorage.GetComponentInParent<BuiltModule>();
+        return anchorage.GetComponentInParent<TurretModule>();
     }
 
-    public PreviewData GetPreviewData(BuiltModule module)
+    public PreviewData GetPreviewData(TurretModule turretModule)
     {
         PreviewData previewData = new PreviewData
         {
-            Anchorage = GetAnchorageForModuleSlot(module.GetModuleType()),
-            ValidationResult = ValidateModule(module)
+            Anchorage = GetAnchorageForModuleSlot(turretModule.GetModuleType()),
+            ValidationResult = ValidateModule(turretModule)
         };
 
         return previewData;
@@ -119,21 +118,21 @@ public class TurretBuilder
         return turret.turretDefinition.requiredSlots.All(slot => GetModule(slot) != null);
     }
 
-    public List<BuiltModule> GetBuiltModules()
+    public List<TurretModule> GetTurretModules()
     {
-        return builtModules;
+        return turretModules;
     }
 
-    public BuiltModule GetBuiltModuleOfSlot(ModuleSlot slot)
+    public TurretModule GetBuiltModuleOfSlot(ModuleType slot)
     {
-        return builtModules.FirstOrDefault(x => x.GetModuleDefinition().slot == slot);
+        return turretModules.FirstOrDefault(x => x.ModuleDefinition.ModuleType == slot);
     }
 
     public int GetTotalRepairCost()
     {
         float repairCost = 0;
 
-        foreach(BuiltModule module in builtModules)
+        foreach(TurretModule module in turretModules)
         {
             repairCost += module.GetModuleRepairCost();
         }
@@ -143,69 +142,69 @@ public class TurretBuilder
 
     public void RepairBuiltModules()
     {
-        foreach (BuiltModule module in builtModules)
+        foreach (TurretModule module in turretModules)
         {
             module.RepairModule();
         }
     }
 
-    public void RemoveModule(BuiltModule module)
+    public void RemoveModule(TurretModule module)
     {
-        List<BuiltModule> modulesToRemove = new List<BuiltModule>();
+        List<TurretModule> modulesToRemove = new List<TurretModule>();
 
         AddModuleAndChildren(module, modulesToRemove);
 
         modulesToRemove.Reverse();
 
-        foreach (BuiltModule moduleToRemove in modulesToRemove)
+        foreach (TurretModule moduleToRemove in modulesToRemove)
         {
             RemoveSingleModule(moduleToRemove);
         }
     }
 
-    private void AddModuleAndChildren(BuiltModule module, List<BuiltModule> result)
+    private void AddModuleAndChildren(TurretModule module, List<TurretModule> result)
     {
         result.Add(module);
 
-        foreach (BuiltModule child in module.GetChildModules())
+        foreach (TurretModule child in module.GetChildModules())
         {
             AddModuleAndChildren(child, result);
         }
     }
 
-    private void RemoveSingleModule(BuiltModule module)
+    private void RemoveSingleModule(TurretModule turretModule)
     {
-        BuiltModule parent = module.GetParentModule();
+        TurretModule parent = turretModule.GetPArentModule();
 
         if (parent != null)
         {
-            parent.RemoveChildModule(module);
+            parent.RemoveChildModule(turretModule);
         }
 
-        builtModules.Remove(module);
+        turretModules.Remove(turretModule);
 
-        foreach (Anchorage anchorage in module.GetAnchorages())
+        foreach (Anchorage anchorage in turretModule.GetAnchorages())
         {
             turretAnchorages.Remove(anchorage);
         }
 
-        Anchorage parentAnchorage = module.transform.parent?.GetComponent<Anchorage>();
+        Anchorage parentAnchorage = turretModule.transform.parent?.GetComponent<Anchorage>();
 
         if (parentAnchorage != null)
         {
             parentAnchorage.installedModule = null;
         }
 
-        module.SetParentModule(null);
+        turretModule.SetParentModule(null);
 
-        turret.turretStats.RemoveModule(module);
-        module.DetachFromTurret();
-        module.transform.SetParent(null, true);
-        module.Instance.SetState(ModuleState.World);
-        module.gameObject.SetActive(true);
+        turret.turretStats.RemoveModule(turretModule);
+        //turretModule.DetachFromTurret();
+        turretModule.transform.SetParent(null, true);
+        turretModule.SetState(ModuleState.World);
+        turretModule.gameObject.SetActive(true);
 
         if (PlayerInventory.Instance != null)
-            PlayerInventory.Instance.TryStoreItem(module.GetComponent<WorldModule>());
+            PlayerInventory.Instance.TryStoreItem(turretModule);
     }
 
     public List<Anchorage> GetEmptyAnchorages()
@@ -218,7 +217,5 @@ public struct ModuleValidationResult
 {
     public bool AvailableMountPoint;
     public bool AcceptsWeight;
-    public bool AcceptsPower;
-
-    public bool Valid => AvailableMountPoint && AcceptsWeight && AcceptsPower;
+    public bool Valid => AvailableMountPoint && AcceptsWeight;
 }

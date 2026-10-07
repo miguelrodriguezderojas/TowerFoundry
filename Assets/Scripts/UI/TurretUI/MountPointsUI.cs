@@ -15,7 +15,7 @@ public class MountPointsUI : MonoBehaviour
 
     private List<MountPointUI> mountPointList = new List<MountPointUI>();
 
-    public void LoadMountPoints(List<Anchorage> emptyAnchorages, BuiltModule previewModule)
+    public void LoadMountPoints(List<Anchorage> emptyAnchorages, TurretModule previewModule)
     {
         LoadMountPointsList(emptyAnchorages);
         SelectPreviewMountPoint(previewModule);
@@ -48,12 +48,12 @@ public class MountPointsUI : MonoBehaviour
         mountPointList.Clear();
     }
 
-    private void SelectPreviewMountPoint(BuiltModule previewModule)
+    private void SelectPreviewMountPoint(TurretModule previewModule)
     {
         if (previewModule == null)
             return;
 
-        ModuleSlot previewType = previewModule.GetModuleType();
+        ModuleType previewType = previewModule.GetModuleType();
 
         MountPointUI selectedMountPoint = mountPointList.FirstOrDefault(x => x.GetMountPointType() == previewType);
 

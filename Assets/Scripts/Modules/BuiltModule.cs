@@ -3,129 +3,65 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public abstract class BuiltModule : MonoBehaviour
+public class BuiltModule
 {
-    private BuiltModule parentModule;
+    /// <summary>
+    /// Manages logic of a module when placed in a turret
+    /// </summary>
 
-    private List<BuiltModule> childModules = new List<BuiltModule>();
+    private TurretModule turretModule;
 
-    [SerializeField]
+    private TurretModule parentModule;
+    public TurretModule ParentModule => parentModule;
+
+    private Turret mountedTurret;
+    public Turret MountedTurret => mountedTurret;
+
+    private List<TurretModule> childModules = new List<TurretModule>();
+    public List<TurretModule> ChildModules => childModules;
+
     private List<Anchorage> anchorages = new List<Anchorage>();
+    public List<Anchorage> Anchorages => anchorages;
 
-    [SerializeField]
-    private Transform meshParent;
-
-    [SerializeField]
     private ParticleSystem spawnParticles;
 
-    public ModuleInstance Instance => GetComponent<ModuleInstance>();
-
-    public virtual void DetachFromTurret() { }
-
-    public BuiltModule GetParentModule()
+    public BuiltModule(TurretModule turretModule, List<Anchorage> anchorages, ParticleSystem spawnParticles)
     {
-        return parentModule;
+        this.turretModule = turretModule;
+        this.anchorages = anchorages;
+        this.spawnParticles = spawnParticles;
     }
 
-    public void SetParentModule(BuiltModule parentModule)
+    public void SetParentModule(TurretModule parentModule)
     {
         this.parentModule = parentModule;
     }
 
-    public List<BuiltModule> GetChildModules()
+    public void SetMountedTurret(Turret turret)
     {
-        return childModules;
+        mountedTurret = turret;
     }
 
-    public void AddChildModule(BuiltModule module)
+    public void AddChildModule(TurretModule turretModule)
     {
-        childModules.Add(module);
+        childModules.Add(turretModule);
     }
 
-    public void RemoveChildModule(BuiltModule module)
+    public void RemoveChildModule(TurretModule turretModule)
     {
-        childModules.Remove(module);
-    }
-
-    public ModuleSlot GetModuleType()
-    {
-        return GetModuleDefinition().slot;
+        childModules.Remove(turretModule);
     }
 
     public void ResetTransform()
     {
-        transform.localPosition = Vector3.zero;
-        transform.localRotation = Quaternion.identity;
-        transform.localScale = Vector3.one;
-    }
-
-    public abstract void InitializeTurret(Turret turret);
-
-    public List<Anchorage> GetAnchorages()
-    {
-        return anchorages;
-    }
-
-    public Transform GetMeshParentTransform()
-    {
-        return meshParent;
-    }
-
-    public ModuleDefinition GetModuleDefinition()
-    {
-        return Instance.Definition;
-    }
-
-    public int GetModuleWeight()
-    {
-        int weight = 0;
-
-        StatContribution weightStat = GetModuleDefinition().statsContributions.FirstOrDefault(x => x.statType == TurretStatType.Weight);
-
-        if (weightStat != null)
-            weight = weightStat.GetCurrentFlatValue(this);
-
-        return weight;
-    }
-
-    public int GetModulePowerConsumption()
-    {
-        int powerConsumption = 0;
-
-        StatContribution powerStat = GetModuleDefinition().statsContributions.FirstOrDefault(x => x.statType == TurretStatType.PowerConsumption);
-
-        if (powerStat != null)
-            powerConsumption = powerStat.GetCurrentFlatValue(this);
-
-        return powerConsumption;
+        turretModule.transform.localPosition = Vector3.zero;
+        turretModule.transform.localRotation = Quaternion.identity;
+        turretModule.transform.localScale = Vector3.one;
     }
 
     public void PlaySpawnParticles()
     {
-        if (spawnParticles != null) spawnParticles.Play();
-    }
-
-    public float GetModuleWear()
-    {
-        return Instance.CurrentWear;
-    }
-
-    public void SetModuleWear(float wear)
-    {
-        Instance.SetWear(wear);
-    }
-
-    public float GetModuleRepairCost()
-    {
-        float repairedWear = 100f - GetModuleWear();
-
-        float repairCost = repairedWear * GetModuleDefinition().wearRepairCostPerUnit;
-
-        return repairCost;
-    }
-
-    public void RepairModule()
-    {
-        Instance.SetWear(100f);
+        if (spawnParticles != null) 
+            spawnParticles.Play();
     }
 }

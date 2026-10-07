@@ -238,11 +238,6 @@ public abstract class HandWeapon : Holdable, IInteractable
         isReloading = false;
     }
 
-    public override Sprite GetItemSprite()
-    {
-        return definition.icon;
-    }
-
     public HandWeaponDefinition GetHandWeaponDefinition()
     {
         return definition;

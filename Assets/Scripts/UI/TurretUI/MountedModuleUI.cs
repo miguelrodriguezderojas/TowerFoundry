@@ -16,30 +16,30 @@ public class MountedModuleUI : MonoBehaviour
     [SerializeField]
     private Button removeButton;
 
-    private BuiltModule builtModule;
-    private System.Action<BuiltModule> removeModule;
+    private TurretModule turretModule;
+    private System.Action<TurretModule> removeModule;
 
-    public void LoadModuleData(BuiltModule builtModule, System.Action<BuiltModule> removeModule)
+    public void LoadModuleData(TurretModule turretModule, System.Action<TurretModule> removeModule)
     {
-        this.builtModule = builtModule;
+        this.turretModule = turretModule;
         this.removeModule = removeModule;
 
         removeButton.onClick.RemoveListener(RemoveModule);
         removeButton.onClick.AddListener(RemoveModule);
         removeButton.interactable = removeModule != null;
 
-        moduleIcon.sprite = builtModule.GetModuleDefinition().moduleIcon;
-        moduleName.text = builtModule.GetModuleDefinition().moduleName;
-        conditionUI.LoadCondition(builtModule.Instance.CurrentWear);
+        moduleIcon.sprite = turretModule.ModuleDefinition.HoldableSprite;
+        moduleName.text = turretModule.ModuleDefinition.HoldableName;
+        conditionUI.LoadCondition(turretModule.GetModuleWear());
     }
 
     private void RemoveModule()
     {
-        if (builtModule == null || removeModule == null || !removeButton.interactable)
+        if (turretModule == null || removeModule == null || !removeButton.interactable)
             return;
 
         removeButton.interactable = false;
-        removeModule(builtModule);
+        removeModule(turretModule);
     }
 
     private void OnDestroy()
@@ -48,8 +48,8 @@ public class MountedModuleUI : MonoBehaviour
             removeButton.onClick.RemoveListener(RemoveModule);
     }
 
-    public BuiltModule GetCurrentBuiltModule()
+    public TurretModule GetCurrentBuiltModule()
     {
-        return builtModule;
+        return turretModule;
     }
 }

@@ -131,15 +131,23 @@ public class PlayerInventory : MonoBehaviour, IGameSystem
         DropItem(GetIndexOfItem(item));
     }
 
-    public bool RemoveForMount(WorldModule item)
+    public bool RemoveForMount(TurretModule turretModule)
     {
-        if (item == null || !ContainsItem(item) || !item.isHeld) return false;
-        int index = GetIndexOfItem(item);
+        if (turretModule == null || !ContainsItem(turretModule) || !turretModule.isHeld) 
+            return false;
+
+        int index = GetIndexOfItem(turretModule);
+
         Player.Instance.UnequipItem(false);
+
         Holdable mountedItem = inventorySlots[index].DropItem();
+
         UnregisterCurrencyContainer(mountedItem);
+
         mountedItem.inventorySlotIndex = -1;
+
         OnDroppedItem?.Invoke(index);
+
         return true;
     }
 

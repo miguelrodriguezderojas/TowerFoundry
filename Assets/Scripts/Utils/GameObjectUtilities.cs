@@ -9,4 +9,9 @@ public static class GameObjectUtilities
             Object.Destroy(child.gameObject);
         }
     }
+
+    public static void DestroyObject(GameObject gameObject)
+    {
+        Object.Destroy(gameObject);
+    }
 }

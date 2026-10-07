@@ -13,7 +13,7 @@ public class Turret : MonoBehaviour
 
     public TurretStats turretStats;
     public TurretCombatCapabilities CombatCapabilities { get; } = new();
-    public BuiltModule PreviewModule { get; private set; }
+    public TurretModule PreviewModule { get; private set; }
 
     private TurretCombat turretCombat;
 
@@ -60,23 +60,23 @@ public class Turret : MonoBehaviour
         turretCombat.Tick();
     }
 
-    private void ApplyModuleStats(BuiltModule module)
+    private void ApplyModuleStats(TurretModule turretModule)
     {
-        foreach(StatContribution statContribution in module.GetModuleDefinition().statsContributions)
+        foreach(StatContribution statContribution in turretModule.ModuleDefinition.statsContributions)
         {
-            turretStats.AddContribution(statContribution, module);
+            turretStats.AddContribution(statContribution, turretModule);
         }
     }
 
-    public void PreviewApplyModuleStats(BuiltModule module)
+    public void PreviewApplyModuleStats(TurretModule module)
     {
         turretStats.ResetPreviews();
         PreviewModule = module;
-        ModuleDefinition definition = module.GetModuleDefinition();
+        ModuleDefinition definition = module.ModuleDefinition;
 
-        List<StatContribution> stats = module.GetModuleDefinition().statsContributions;
+        List<StatContribution> stats = definition.statsContributions;
 
-        foreach (StatContribution statContribution in module.GetModuleDefinition().statsContributions)
+        foreach (StatContribution statContribution in definition.statsContributions)
         {
             turretStats.AddPreviewContribution(statContribution, module);
         }
@@ -94,24 +94,10 @@ public class Turret : MonoBehaviour
 
     private bool IsTurretCompleted()
     {
-        if (!HasEnoughPower())
-            return false;
-
         if (!turretBuilder.HasAllRequiredModules())
             return false;
 
         return true;
-    }
-
-    private bool HasEnoughPower(bool preview = false)
-    {
-        var consumption = turretStats.GetStatOfType(TurretStatType.PowerConsumption);
-        int powerConsumption = preview ? consumption.GetCurrentPreviewValue() : consumption.GetCurrentValue();
-
-        var generation = turretStats.GetStatOfType(TurretStatType.PowerGeneration);
-        int powerGeneration = preview ? generation.GetCurrentPreviewValue() : generation.GetCurrentValue();
-
-        return powerConsumption <= powerGeneration;
     }
 
     public bool IsTowerActive()
@@ -131,25 +117,43 @@ public class Turret : MonoBehaviour
             turretStats.GetStatOfType(TurretStatType.RotationAngle).GetCurrentValue());
     }
 
-    public bool TryBuildModule(WorldModule module)
+    public bool TryBuildModule(TurretModule turretModule)
     {
-        if (module == null || module.Instance.State != ModuleState.Equipped) 
+        if (turretModule == null || turretModule.ModuleState != ModuleState.Equipped) 
             return false;
 
         if (turretStatus == TurretStatus.Blocked)
             return false;
 
-        if (turretBuilder.AcceptsModule(module.Built))
+        if (turretBuilder.AcceptsModule(turretModule))
         {
-            if (!PlayerInventory.Instance.RemoveForMount(module)) return false;
-            BuiltModule builtModule = module.Built;
-            module.Instance.SetState(ModuleState.Mounted, this);
+            if (!PlayerInventory.Instance.RemoveForMount(turretModule)) 
+                return false;
 
-            turretBuilder.PlaceModule(builtModule);
+            turretModule.SetState(ModuleState.Mounted, this);
 
-            ApplyModuleStats(builtModule);
-            CombatCapabilities.Rebuild(GetBuiltModules());
-            builtModule.InitializeTurret(this);
+            turretBuilder.PlaceModule(turretModule);
+
+            if(turretModule.ModuleDefinition is WeaponModuleDefinition)
+            {
+                WeaponModuleDefinition weaponModuleDefinition = turretModule.ModuleDefinition as WeaponModuleDefinition;
+
+                turretCombat.SetProjectile(weaponModuleDefinition.ProjectileVisual);
+
+                turretCombat.SetAimFloor(weaponModuleDefinition.AimFloor);
+            }
+
+            List<Transform> muzzleOrigins = turretModule.GetMuzzleOrigins();
+
+            if(muzzleOrigins != null && muzzleOrigins.Count > 0)
+            {
+                turretCombat.AddMuzzleOrigins(muzzleOrigins);
+            }
+
+            ApplyModuleStats(turretModule);
+
+            CombatCapabilities.Rebuild(GetTurretModules());
+
             ClearPreviewModuleStats();
 
             if (IsTurretCompleted())
@@ -165,9 +169,9 @@ public class Turret : MonoBehaviour
         return false;
     }
 
-    public PreviewData GetPreviewData(BuiltModule module)
+    public PreviewData GetPreviewData(TurretModule turretModule)
     {
-        return turretBuilder.GetPreviewData(module);
+        return turretBuilder.GetPreviewData(turretModule);
     }
 
     public ModuleValidationResult GetModulePreviewValidationResult()
@@ -175,23 +179,23 @@ public class Turret : MonoBehaviour
         return turretBuilder.ValidateModule(PreviewModule);
     }
 
-    public void SetTurretRotators(List<TurretRotator> rotators)
-    {
-        turretCombat.SetTurretRotators(rotators);
-    }
+    //public void SetTurretRotators(List<TurretRotator> rotators)
+    //{
+    //    turretCombat.SetTurretRotators(rotators);
+    //}
 
-    public void SetWeaponModule(WeaponBuiltModule weaponBuiltModule)
-    {
-        turretCombat.SetWeaponBuiltModule(weaponBuiltModule);
+    //public void SetWeaponModule(WeaponBuiltModule weaponBuiltModule)
+    //{
+    //    turretCombat.SetWeaponBuiltModule(weaponBuiltModule);
 
-        weaponBuiltModule.OnWeaponFire -= turretWear.ProcessWeaponShot;
-        weaponBuiltModule.OnWeaponFire += turretWear.ProcessWeaponShot;
-    }
+    //    weaponBuiltModule.OnWeaponFire -= turretWear.ProcessWeaponShot;
+    //    weaponBuiltModule.OnWeaponFire += turretWear.ProcessWeaponShot;
+    //}
 
-    public void SetFireBattery(FireBattery fireBattery)
-    {
-        turretCombat.SetFireBattery(fireBattery);
-    }
+    //public void SetFireBattery(FireBattery fireBattery)
+    //{
+    //    turretCombat.SetFireBattery(fireBattery);
+    //}
 
     private void OnDrawGizmos()
     {
@@ -199,12 +203,12 @@ public class Turret : MonoBehaviour
             turretCombat.OnDrawGizmos();
     }
 
-    public List<BuiltModule> GetBuiltModules()
+    public List<TurretModule> GetTurretModules()
     {
-        return turretBuilder.GetBuiltModules();
+        return turretBuilder.GetTurretModules();
     }
 
-    public bool AcceptsModuleSlot(ModuleSlot moduleSlot)
+    public bool AcceptsModuleSlot(ModuleType moduleSlot)
     {
         return turretBuilder.AcceptsModuleSlot(moduleSlot);
     }
@@ -214,7 +218,7 @@ public class Turret : MonoBehaviour
         OnTurretUpdated?.Invoke();
     }
 
-    public BuiltModule GetBuiltModuleOfSlot(ModuleSlot slot)
+    public TurretModule GetBuiltModuleOfSlot(ModuleType slot)
     {
         return turretBuilder.GetBuiltModuleOfSlot(slot);
     }
@@ -236,25 +240,34 @@ public class Turret : MonoBehaviour
         OnTurretUpdated?.Invoke();
     }
 
-    public void RemoveModule(BuiltModule module)
+    public void RemoveModule(TurretModule turretModule)
     {
-        if (module == null || !GetBuiltModules().Contains(module)) return;
+        if (turretModule == null || !GetTurretModules().Contains(turretModule)) 
+            return;
+
         turretCombat.ResetModules();
-        turretBuilder.RemoveModule(module);
-        CombatCapabilities.Rebuild(GetBuiltModules());
-        foreach (var remaining in GetBuiltModules()) remaining.InitializeTurret(this);
+
+        turretBuilder.RemoveModule(turretModule);
+
+        CombatCapabilities.Rebuild(GetTurretModules());
+
+        //foreach (var remaining in GetTurretModules()) 
+        //    remaining.InitializeTurret(this);
+
         ClearPreviewModuleStats();
+
         if (!IsTurretCompleted())
         {
             turretStatus = TurretStatus.Available;
         }
+
         OnTurretUpdated?.Invoke();
     }
 
-    public void UnregisterWeapon(WeaponBuiltModule weapon)
-    {
-        weapon.OnWeaponFire -= turretWear.ProcessWeaponShot;
-    }
+    //public void UnregisterWeapon(WeaponBuiltModule weapon)
+    //{
+    //    weapon.OnWeaponFire -= turretWear.ProcessWeaponShot;
+    //}
 
     public int GetTotalRepairCost()
     {

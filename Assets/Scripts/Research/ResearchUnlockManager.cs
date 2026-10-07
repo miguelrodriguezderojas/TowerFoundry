@@ -229,8 +229,8 @@ public sealed class ResearchUnlockManager : MonoBehaviour
             {
                 var module = item.Module;
                 Add(new ResearchUnlockOption(Identity(module, ResearchUnlockType.TurretModule), ResearchUnlockType.TurretModule,
-                    module.moduleName, "Unlock this module for purchase at the workbench.", module.moduleIcon,
-                    $"Module slot: {module.slot}",
+                    module.HoldableName, "Unlock this module for purchase at the workbench.", module.HoldableSprite,
+                    $"Module slot: {module.ModuleType}",
                     () => moduleTechTree != null && item != null && moduleTechTree.GetAvailableUnlocks().Contains(item),
                     () => moduleTechTree.TryUnlockAvailableItem(item)));
             }

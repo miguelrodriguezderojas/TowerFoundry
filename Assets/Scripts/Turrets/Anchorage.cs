@@ -2,9 +2,10 @@ using UnityEngine;
 
 public class Anchorage : MonoBehaviour
 {
-    public ModuleSlot fittingModule;
+    public ModuleType fittingModule;
 
-    public BuiltModule installedModule;
+    [HideInInspector]
+    public TurretModule installedModule;
 
     public bool Occupied => installedModule != null;
 }

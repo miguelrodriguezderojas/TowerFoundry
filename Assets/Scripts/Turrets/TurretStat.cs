@@ -68,10 +68,10 @@ public class TurretStat
         return result;
     }
 
-    public void RemoveContributions(BuiltModule module)
+    public void RemoveContributions(TurretModule turretModule)
     {
-        contributions.RemoveAll(c => c.Source == module);
-        previewContributions.RemoveAll(c => c.Source == module);
+        contributions.RemoveAll(c => c.Source == turretModule);
+        previewContributions.RemoveAll(c => c.Source == turretModule);
     }
 
     public void ClearPreviewContributions()

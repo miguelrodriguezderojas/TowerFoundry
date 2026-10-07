@@ -1,16 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(menuName = "Tower Foundry/ModuleDefinition")]
-public class ModuleDefinition : ScriptableObject
+[CreateAssetMenu(menuName = "Tower Foundry/Modules/Module Definition")]
+public class ModuleDefinition : HoldableDefinition
 {
-    public string moduleName;
+    public ModuleType ModuleType;
 
-    public Sprite moduleIcon;
-
-    public ModuleSlot slot;
-
-    public WorldModule modulePrefab;
+    public TurretModule ModulePrefab;
 
     public List<StatContribution> statsContributions;
 
@@ -18,15 +14,9 @@ public class ModuleDefinition : ScriptableObject
 
     public List<HitEffect> hitEffects = new();
 
-    public List<ModuleSlot> requiredModules;
-
-    public List<ModuleSlot> parentModule;
-
     public int price;
 
     public float wearRepairCostPerUnit;
-
-    public SoundDefinition shotSfx;
 
     public SoundDefinition assemblySfx;
 }

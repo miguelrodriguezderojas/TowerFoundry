@@ -29,7 +29,7 @@ public class ItemDetailsUI : MonoBehaviour
             HoldableTypeData typeData = item.GetTypeData();
 
             gameObject.SetActive(true);
-            itemName.text = item.InventoryName;
+            itemName.text = item.GetItemName();
             itemTypeIcon.enabled = true;
             itemTypeIcon.sprite = typeData.Icon;
             itemTypeName.text = typeData.DisplayName;

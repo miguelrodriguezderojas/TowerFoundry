@@ -6,18 +6,20 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Rigidbody))]
 public abstract class Holdable : MonoBehaviour
 {
+    /// <summary>
+    /// Manages logic for items that can be pickedup
+    /// </summary>
+
     [SerializeField]
-    private Sprite itemIcon;
+    protected HoldableDefinition holdableDefinition;
 
     protected Rigidbody rb;
 
     public Transform holdOffset;
 
-    [SerializeField]
-    private LayerMask holdableMask;
+    protected int holdableLayer;
 
-    [SerializeField]
-    private LayerMask defaultMask;
+    protected int defaultLayer;
 
     [SerializeField]
     private GameObject meshParent;
@@ -33,18 +35,18 @@ public abstract class Holdable : MonoBehaviour
     [HideInInspector]
     public int inventorySlotIndex;
 
-    [SerializeField]
-    private HoldableType holdableType;
-
-    public string InventoryName;
-
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody>();
         RegisterMeshesRecursively(meshParent);
 
-        SetMeshLayer(defaultMask);
+        holdableLayer = LayerMask.NameToLayer("Holdable");
+        defaultLayer = LayerMask.NameToLayer("Default");
+
+        SetMeshLayer(defaultLayer);
     }
+
+    #region HOLD ACTIONS
 
     public virtual void PickUpItem(Player player)
     {
@@ -56,7 +58,7 @@ public abstract class Holdable : MonoBehaviour
         rb.useGravity = false;
         ResetTransform();
 
-        SetMeshLayer(holdableMask);
+        SetMeshLayer(holdableLayer);
 
         if(interactionCollider != null)
         {
@@ -74,7 +76,7 @@ public abstract class Holdable : MonoBehaviour
 
         rb.AddForce(dropOrigin.forward * 3f, ForceMode.Impulse);
 
-        SetMeshLayer(defaultMask);
+        SetMeshLayer(defaultLayer);
 
         if (interactionCollider != null)
         {
@@ -89,7 +91,7 @@ public abstract class Holdable : MonoBehaviour
         rb.isKinematic = true;
         rb.useGravity = false;
         ResetTransform();
-        SetMeshLayer(holdableMask);
+        SetMeshLayer(holdableLayer);
         UnequipItem();
     }
 
@@ -113,7 +115,28 @@ public abstract class Holdable : MonoBehaviour
 
     }
 
-    protected virtual void ResetTransform()
+    #endregion
+
+    #region DATA
+
+    public Sprite GetItemSprite()
+    {
+        return holdableDefinition.HoldableSprite;
+    }
+
+    public HoldableTypeData GetTypeData()
+    {
+        return HoldableTypeDatabase.GetData(holdableDefinition.HoldableType);
+    }
+
+    public string GetItemName()
+    {
+        return holdableDefinition.HoldableName;
+    }
+
+    #endregion
+
+    public virtual void ResetTransform()
     {
         transform.localPosition = Vector3.zero;
         transform.localRotation = Quaternion.identity;
@@ -133,19 +156,18 @@ public abstract class Holdable : MonoBehaviour
         }
     }
 
-    private void SetMeshLayer(LayerMask layer)
+    protected void SetMeshLayer(int layerIndex)
     {
-        int layerIndex = Mathf.RoundToInt(Mathf.Log(layer.value, 2));
+        if (layerIndex < 0 || layerIndex > 31)
+        {
+            Debug.LogError($"Cannot assign invalid layer index {layerIndex} to holdable meshes.", this);
+            return;
+        }
 
         foreach (GameObject go in meshList)
         {
             go.layer = layerIndex;
         }
-    }
-
-    public virtual Sprite GetItemSprite()
-    {
-        return itemIcon;
     }
 
     public virtual void UnequipItem()
@@ -174,10 +196,7 @@ public abstract class Holdable : MonoBehaviour
 
     }
 
-    public HoldableTypeData GetTypeData()
-    {
-        return HoldableTypeDatabase.GetData(holdableType);
-    }
+
 }
 
 public enum HoldableType

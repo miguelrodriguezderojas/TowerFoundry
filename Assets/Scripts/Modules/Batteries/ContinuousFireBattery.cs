@@ -1,33 +1,33 @@
 using UnityEngine;
 
-public class ContinuousFireBattery : FireBattery
+public class ContinuousFireBattery : MonoBehaviour
 {
-    private float nextShotTime;
+    //private float nextShotTime;
 
-    public override void Initialize(WeaponBuiltModule weapon)
-    {
-        base.Initialize(weapon);
-        nextShotTime = 0f;
-    }
+    //public override void Initialize(WeaponBuiltModule weapon)
+    //{
+    //    base.Initialize(weapon);
+    //    nextShotTime = 0f;
+    //}
 
-    public override void Tick(bool targetAcquired, float precision, float maxDeviationAngle)
-    {
-        if (!targetAcquired)
-        {
-            weapon.SetAttackingTarget(false);
-            return;
-        }
+    //public override void Tick(bool targetAcquired, float precision, float maxDeviationAngle)
+    //{
+    //    if (!targetAcquired)
+    //    {
+    //        weapon.SetAttackingTarget(false);
+    //        return;
+    //    }
 
-        weapon.SetAttackingTarget(true);
+    //    weapon.SetAttackingTarget(true);
 
-        if (Time.time < nextShotTime)
-        {
-            return;
-        }
+    //    if (Time.time < nextShotTime)
+    //    {
+    //        return;
+    //    }
 
-        if (!weapon.Fire(precision, maxDeviationAngle))
-            return;
+    //    if (!weapon.Fire(precision, maxDeviationAngle))
+    //        return;
 
-        nextShotTime = Time.time + weapon.CurrentShotInterval;
-    }
+    //    nextShotTime = Time.time + weapon.CurrentShotInterval;
+    //}
 }

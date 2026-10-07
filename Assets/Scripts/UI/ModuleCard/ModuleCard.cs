@@ -58,8 +58,8 @@ public class ModuleCard : MonoBehaviour
     private void LoadContent()
     {
         if (moduleTechTreeDefinition == null || moduleTechTreeDefinition.Module == null) return;
-        moduleIcon.sprite = moduleTechTreeDefinition.Module.moduleIcon;
-        moduleName.text = moduleTechTreeDefinition.Module.moduleName;
+        moduleIcon.sprite = moduleTechTreeDefinition.Module.HoldableSprite;
+        moduleName.text = moduleTechTreeDefinition.Module.HoldableName;
         moduleBuyPrice.text = moduleTechTreeDefinition.Module.price.ToString();
         // Keep legacy serialized sections hidden in existing scene cards and prefabs.
         moduleUnlockPrice.gameObject.SetActive(false);
@@ -129,7 +129,7 @@ public class ModuleCard : MonoBehaviour
             foreach (var prerequisite in moduleTechTreeDefinition.Prerequisites)
                 if (prerequisite != null && prerequisite.Module != null &&
                     (TechTreeManager.Instance == null || TechTreeManager.Instance.GetItemState(prerequisite) != TechTreeItemState.Unlocked))
-                    required.Add(prerequisite.Module.moduleName);
+                    required.Add(prerequisite.Module.HoldableName);
             statusLabel.text = "LOCKED / Requires: " + string.Join(", ", required);
         }
         else

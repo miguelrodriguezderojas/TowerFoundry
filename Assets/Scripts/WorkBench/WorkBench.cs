@@ -47,15 +47,13 @@ public class WorkBench : MonoBehaviour, IInteractable
         BuyModule(module);
     }
 
-    private void BuyModule(ModuleDefinition module)
+    private void BuyModule(ModuleDefinition moduleDefinition)
     {
-        PlayerEconomy.Instance.TrySpend(module.price);
+        PlayerEconomy.Instance.TrySpend(moduleDefinition.price);
 
-        WorldModule worldModule = Instantiate(module.modulePrefab, null);
+        TurretModule turretModule = Instantiate(moduleDefinition.ModulePrefab, null);
 
-        worldModule.PickUpItem(Player.Instance);
-
-        //Player.Instance.CloseUI();
+        turretModule.PickUpItem(Player.Instance);
     }
 
     private void UpdateCurrentBalance(int _ = 0)

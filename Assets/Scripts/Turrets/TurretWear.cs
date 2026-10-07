@@ -14,9 +14,9 @@ public class TurretWear
 
     public void ProcessWeaponShot()
     {
-        List<BuiltModule> builtModules = turret.GetBuiltModules();
+        List<TurretModule> turretModules = turret.GetTurretModules();
 
-        foreach(BuiltModule module in builtModules)
+        foreach(TurretModule module in turretModules)
         {
             float wear = module.GetModuleWear() - wearLossPerShot;
 
@@ -28,11 +28,11 @@ public class TurretWear
 
     public float GetCurrentTurretWear()
     {
-        List<BuiltModule> builtModules = turret.GetBuiltModules();
+        List<TurretModule> builtModules = turret.GetTurretModules();
 
         float totalWear = 0f;
 
-        foreach (BuiltModule module in builtModules)
+        foreach (TurretModule module in builtModules)
         {
             totalWear += module.GetModuleWear();
         }

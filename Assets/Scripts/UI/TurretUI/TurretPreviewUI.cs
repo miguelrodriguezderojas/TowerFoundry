@@ -142,7 +142,7 @@ public class TurretPreviewUI : MonoBehaviour
         powerStat.LoadCompoundStatData(power, maxPower);
     }
 
-    private void LoadMountPoints(List<Anchorage> anchorages, BuiltModule previewModule)
+    private void LoadMountPoints(List<Anchorage> anchorages, TurretModule previewModule)
     {
         mountPoints.LoadMountPoints(anchorages, previewModule);
     }

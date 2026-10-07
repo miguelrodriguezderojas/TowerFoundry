@@ -1,37 +1,39 @@
 using UnityEngine;
 
-public enum ModuleState { World, Inventory, Equipped, Mounted }
-
-// Per-item data. This component survives every inventory and turret transfer.
-[DisallowMultipleComponent]
-public class ModuleInstance : MonoBehaviour
+public class ModuleInstance
 {
-    [SerializeField] private ModuleDefinition definition;
-    [SerializeField, Range(0f, 100f)] private float currentWear = 100f;
-    [SerializeField] private Transform[] worldObjects = new Transform[0];
-    [SerializeField] private Transform[] builtObjects = new Transform[0];
+    /// <summary>
+    /// Manages runtime variable data of a turret module
+    /// Should only be accesed from TurretModule
+    /// </summary>
 
-    public ModuleDefinition Definition => definition;
+    private TurretModule turretModule;
+
+    private float currentWear;
     public float CurrentWear => currentWear;
-    public ModuleState State { get; private set; }
-    public Turret MountedTurret { get; private set; }
 
-    private void Awake()
+    public ModuleInstance(TurretModule turretModule)
     {
-        if (State == ModuleState.World) SetState(ModuleState.World);
+        this.turretModule = turretModule;
+        SetWear(100f);
     }
 
-    public void SetWear(float value) => currentWear = Mathf.Clamp(value, 0f, 100f);
-
-    public void SetState(ModuleState state, Turret turret = null)
+    public void SetWear(float value)
     {
-        State = state;
-        MountedTurret = turret;
-        bool mounted = state == ModuleState.Mounted;
-        foreach (var obj in worldObjects) if (obj != null) obj.gameObject.SetActive(!mounted);
-        foreach (var obj in builtObjects) if (obj != null) obj.gameObject.SetActive(mounted);
-        var body = GetComponent<Rigidbody>();
-        body.isKinematic = state != ModuleState.World;
-        body.useGravity = state == ModuleState.World;
+        currentWear = Mathf.Clamp(value, 0f, 100f);
+    }
+
+    public float GetModuleRepairCost()
+    {
+        float repairedWear = 100f - currentWear;
+
+        float repairCost = repairedWear * turretModule.ModuleDefinition.wearRepairCostPerUnit;
+
+        return repairCost;
+    }
+
+    public void RepairModule()
+    {
+        SetWear(100f);
     }
 }

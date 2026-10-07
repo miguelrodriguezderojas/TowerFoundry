@@ -1,36 +1,42 @@
 using UnityEngine;
 
-public class WorldModule : Holdable, IInteractable
+public class WorldModule
 {
-    public ModuleInstance Instance => GetComponent<ModuleInstance>();
-    public BuiltModule Built => GetComponent<BuiltModule>();
-    public bool CanInteract => Instance.State == ModuleState.World;
+    /// <summary>
+    /// Manages logic when a module is in the world, not placed in a turret
+    /// </summary>
+
+    private TurretModule turretModule;
 
     private Turret currentPointedTurret;
 
-    private ModuleDefinition definition => Instance.Definition;
+    //Flag to ensure correct events bindings
     private bool eventsBound;
 
     [SerializeField]
-    private ItemPlacePreview preview;
+    private ItemPlacePreview itemPlacePreview;
 
-    protected override void Awake()
+    public WorldModule(TurretModule turretModule, ItemPlacePreview itemPlacePreview)
     {
-        base.Awake();
+        this.turretModule = turretModule;
+        this.itemPlacePreview = itemPlacePreview;
         AdjustPreviewMesh();
     }
 
-    public override void BindEvents()
+    #region EVENTS
+
+    public void BindEvents()
     {
-        if (eventsBound) return;
+        if (eventsBound) 
+            return;
         // Recover a preview hidden by an external deactivation, now that activation has finished.
-        preview.DisablePreview();
+        itemPlacePreview.DisablePreview();
         eventsBound = true;
         TurretFinder.Instance.OnCurrentTurretChanged += HandleCurrentTurret;
         TryPlacePreview();
     }
 
-    public override void UnbindEvents()
+    public void UnbindEvents()
     {
         UnsubscribeEvents();
         TryDisablePreview();
@@ -46,14 +52,6 @@ public class WorldModule : Holdable, IInteractable
             TurretFinder.Instance.OnCurrentTurretChanged -= HandleCurrentTurret;
     }
 
-    public void Interact(Player player)
-    {
-        if (!CanInteract)
-            return;
-
-        PickUpItem(player);
-    }
-
     private void HandleCurrentTurret(Turret turret)
     {
         if (currentPointedTurret != null) currentPointedTurret.ClearPreviewModuleStats();
@@ -62,12 +60,16 @@ public class WorldModule : Holdable, IInteractable
 
         if (currentPointedTurret != null)
         {
-            currentPointedTurret.PreviewApplyModuleStats(Built);
+            //currentPointedTurret.PreviewApplyModuleStats(Built);
             TryPlacePreview();
         }
     }
 
-    public override void UseItem(Player player)
+    #endregion
+
+    #region Interaction
+
+    public void UseItem(Player player)
     {
         if (currentPointedTurret == null)
             return;
@@ -75,15 +77,29 @@ public class WorldModule : Holdable, IInteractable
         TryBuildComponent();
     }
 
+    public void EquipItem()
+    {
+        HandleCurrentTurret(TurretFinder.Instance.GetPointedTurret());
+    }
+
+    public  void UnequipItem()
+    {
+        // Return the preview before changing visibility or deactivating the owner.
+        UnbindEvents();
+    }
+
+    #endregion    
+
     private bool TryBuildComponent()
     {
         if (currentPointedTurret == null)
             return false;
 
-        bool built = currentPointedTurret.TryBuildModule(this);
+        bool built = currentPointedTurret.TryBuildModule(turretModule);
 
         if (built)
         {
+            turretModule.SetDefaultLayer();
             TryDisablePreview();
             return true;
         }
@@ -98,70 +114,33 @@ public class WorldModule : Holdable, IInteractable
 
         TurretStatus turretStatus = currentPointedTurret.GetTurretStatus();
 
-        PreviewData previewData = currentPointedTurret.GetPreviewData(Built);
+        //PreviewData previewData = currentPointedTurret.GetPreviewData(Built);
 
-        if (previewData.Anchorage == null)
-            return;
+        //if (previewData.Anchorage == null)
+        //    return;
 
-        if (!previewData.ValidationResult.Valid || turretStatus == TurretStatus.Blocked)
-        {
-            preview.PlaceWrongPreview(previewData.Anchorage.transform);
-        }
-        else
-        {
-            preview.PlaceValidPreview(previewData.Anchorage.transform);
-        }
+        //if (!previewData.ValidationResult.Valid || turretStatus == TurretStatus.Blocked)
+        //{
+        //    preview.PlaceWrongPreview(previewData.Anchorage.transform);
+        //}
+        //else
+        //{
+        //    preview.PlaceValidPreview(previewData.Anchorage.transform);
+        //}
     }
 
     private void TryDisablePreview()
     {
-        if (preview != null && preview.placed)
-            preview.DisablePreview();
+        if (itemPlacePreview != null && itemPlacePreview.placed)
+            itemPlacePreview.DisablePreview();
     }
 
     private void AdjustPreviewMesh()
     {
-        Transform builtMeshPosition = Built.GetMeshParentTransform();
+        Transform builtMeshPosition = turretModule.transform;
 
-        preview.SetMeshParentPosition(builtMeshPosition.localPosition);
+        itemPlacePreview.SetMeshParentPosition(builtMeshPosition.localPosition);
     }
 
-    public override Sprite GetItemSprite()
-    {
-        return definition.moduleIcon;
-    }
-
-    public override void UnequipItem()
-    {
-        // Return the preview before changing visibility or deactivating the owner.
-        UnbindEvents();
-        Instance.SetState(ModuleState.Inventory);
-        base.UnequipItem();
-    }
-
-    public override void DropItem(Player player, Transform dropOrigin)
-    {
-        Instance.SetState(ModuleState.World);
-        base.DropItem(player, dropOrigin);
-    }
-
-    private void OnDisable()
-    {
-        UnsubscribeEvents();
-        if (preview != null) preview.HidePreview();
-    }
-
-    private void OnDestroy()
-    {
-        // A preview detached when the owner was disabled must not outlive its module.
-        if (preview != null && !preview.transform.IsChildOf(transform))
-            Destroy(preview.gameObject);
-    }
-
-    public override void EquipItem()
-    {
-        Instance.SetState(ModuleState.Equipped);
-        base.EquipItem();
-        HandleCurrentTurret(TurretFinder.Instance.GetPointedTurret());
-    }
+    
 }

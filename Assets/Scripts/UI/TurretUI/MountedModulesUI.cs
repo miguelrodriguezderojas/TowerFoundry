@@ -14,14 +14,14 @@ public class MountedModulesUI : MonoBehaviour
 
     private List<MountedModuleUI> mountedModuleList = new List<MountedModuleUI>();
 
-    public void LoadMountedModules(List<BuiltModule> builtModules, System.Action<BuiltModule> removeModule)
+    public void LoadMountedModules(List<TurretModule> turretModules, System.Action<TurretModule> removeModule)
     {
         GameObjectUtilities.DestroyAllChildren(mountedModulesParent);
         mountedModuleList.Clear();
 
         bool firstSkip = false;
 
-        foreach(BuiltModule module in builtModules)
+        foreach(TurretModule module in turretModules)
         {
             if (!firstSkip)
             {

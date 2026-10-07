@@ -27,9 +27,9 @@ public class ModulePreviewUI : MonoBehaviour
         if (turret.PreviewModule == null)
             return;
 
-        LoadModuleData(turret.PreviewModule.GetModuleDefinition().moduleIcon, turret.PreviewModule.GetModuleDefinition().moduleName);
+        LoadModuleData(turret.PreviewModule.ModuleDefinition.HoldableSprite, turret.PreviewModule.ModuleDefinition.HoldableName);
 
-        LoadStatsContribution(turret.PreviewModule.GetModuleDefinition().statsContributions, turret.turretStats);
+        LoadStatsContribution(turret.PreviewModule.ModuleDefinition.statsContributions, turret.turretStats);
 
         LoadCompatibility(turret.GetModulePreviewValidationResult());
     }

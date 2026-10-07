@@ -2,12 +2,12 @@
 public sealed class ModuleStatContribution
 {
     private readonly StatContribution definition;
-    public BuiltModule Source { get; }
+    public TurretModule Source { get; }
 
-    public ModuleStatContribution(StatContribution definition, BuiltModule source)
+    public ModuleStatContribution(StatContribution definition, TurretModule turretModule)
     {
         this.definition = definition;
-        Source = source;
+        Source = turretModule;
     }
 
     public float GetCurrentFlatValue() => definition.GetCurrentFlatAmount(Source);

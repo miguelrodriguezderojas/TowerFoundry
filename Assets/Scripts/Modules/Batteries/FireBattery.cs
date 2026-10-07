@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public abstract class FireBattery : BuiltModule
+public abstract class FireBattery : MonoBehaviour
 {
     protected WeaponBuiltModule weapon;
 
@@ -9,15 +9,15 @@ public abstract class FireBattery : BuiltModule
         this.weapon = weapon;
     }
 
-    public abstract void Tick(bool targetAcquired, float precision, float maxDeviationAngle);
+    //public void Tick(bool targetAcquired, float precision, float maxDeviationAngle);
 
-    public override void DetachFromTurret()
+    public void DetachFromTurret()
     {
         Initialize(null);
     }
 
-    public override void InitializeTurret(Turret turret)
-    {
-        turret.SetFireBattery(this);
-    }
+    //public void InitializeTurret(Turret turret)
+    //{
+    //    turret.SetFireBattery(this);
+    //}
 }

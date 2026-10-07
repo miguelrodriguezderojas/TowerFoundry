@@ -7,14 +7,14 @@ using UnityEngine.UI;
 /// <summary>A branch lives inside an existing tab view. ModuleCard remains the node and action UI.</summary>
 public class TechTreeBranchUI : MonoBehaviour
 {
-    [SerializeField] private ModuleSlot slot;
+    [SerializeField] private ModuleType slot;
     [Tooltip("Existing category membership. New technologies inherit the category of their prerequisites.")]
     [SerializeField] private List<TechTreeItemDefinition> categorySeeds = new();
     [SerializeField] private ScrollRect scroll;
     [SerializeField] private RectTransform content;
     [SerializeField] private TechTreeConnectionUI connections;
     [SerializeField] private TextMeshProUGUI errorLabel;
-    public ModuleSlot Slot => slot;
+    public ModuleType Slot => slot;
     public IReadOnlyList<TechTreeItemDefinition> CategorySeeds => categorySeeds;
     public RectTransform Content => content;
     public ScrollRect Scroll => scroll;

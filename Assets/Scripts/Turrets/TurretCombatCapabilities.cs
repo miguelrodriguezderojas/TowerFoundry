@@ -7,16 +7,16 @@ public sealed class TurretCombatCapabilities
     public IEnumerable<HitType> HitTypes => types;
     public IEnumerable<HitEffect> HitEffects => effects;
 
-    public void Rebuild(IEnumerable<BuiltModule> modules)
+    public void Rebuild(IEnumerable<TurretModule> turretModules)
     {
         types.Clear();
         effects.Clear();
         var typeIds = new HashSet<HitTypeType>();
         var effectIds = new HashSet<HitEffectType>();
-        foreach (var module in modules)
+        foreach (var module in turretModules)
         {
-            if (module == null || module.Instance.State != ModuleState.Mounted) continue;
-            var definition = module.GetModuleDefinition();
+            if (module == null || module.ModuleState != ModuleState.Mounted) continue;
+            var definition = module.ModuleDefinition;
             if (definition.hitTypes != null)
                 foreach (var type in definition.hitTypes)
                     if (type != null && type.Type != HitTypeType.None && typeIds.Add(type.Type)) types.Add(type);

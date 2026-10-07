@@ -176,12 +176,12 @@ public sealed class RoundRewardManager : MonoBehaviour
             foreach (var item in tree.Items) if (item != null) definitions.Add(item.Module);
         foreach (var module in definitions)
         {
-            if (module == null || module.modulePrefab == null) continue;
+            if (module == null || module.ModulePrefab == null) continue;
             yield return new RoundReward("module:" + module.GetEntityId(), RoundRewardType.TurretModule,
-                module.moduleName, "Receive this turret module ready to install. No unlock required to use.",
-                module.moduleIcon, "TURRET MODULE", module.moduleName,
-                $"Slot: {module.slot}\nAmount: 1\nNo inventory slots free: receive it close to you.", "M",
-                () => module != null && PlayerInventory.Instance != null && PlayerInventory.Instance.TryGrantItem(module.modulePrefab));
+                module.HoldableName, "Receive this turret module ready to install. No unlock required to use.",
+                module.HoldableSprite, "TURRET MODULE", module.HoldableName,
+                $"Slot: {module.ModuleType}\nAmount: 1\nNo inventory slots free: receive it close to you.", "M",
+                () => module != null && PlayerInventory.Instance != null && PlayerInventory.Instance.TryGrantItem(module.ModulePrefab));
         }
     }
 

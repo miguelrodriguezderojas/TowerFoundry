@@ -10,21 +10,21 @@ public class MountPointUI : MonoBehaviour
     [SerializeField]
     private Image selectedIcon;
 
-    private ModuleSlot modulePointType;
+    private ModuleType modulePointType;
 
     private void Awake()
     {
         SetEnabledIcon(false);
     }
 
-    public void LoadMountPoint(ModuleSlot moduleSlot)
+    public void LoadMountPoint(ModuleType moduleSlot)
     {
         modulePointType = moduleSlot;
 
         mountPointName.text = $"• {moduleSlot.ToString()}";
     }
 
-    public ModuleSlot GetMountPointType()
+    public ModuleType GetMountPointType()
     {
         return modulePointType;
     }

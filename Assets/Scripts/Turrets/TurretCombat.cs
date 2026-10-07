@@ -15,13 +15,19 @@ public class TurretCombat
 
     public TurretAimer TurretAimer => turretAimer;
 
-    private WeaponBuiltModule weaponBuiltModule;
+    //private WeaponBuiltModule weaponBuiltModule;
 
-    public WeaponBuiltModule WeaponBuiltModule => weaponBuiltModule;
+    //public WeaponBuiltModule WeaponBuiltModule => weaponBuiltModule;
 
-    private FireBattery fireBattery;
+    //private FireBattery fireBattery;
 
-    public FireBattery FireBattery => fireBattery;
+    //public FireBattery FireBattery => fireBattery;
+
+    private ProjectileVisual projectileVisual;
+
+    private List<Transform> muzzleOrigins = new List<Transform>();
+
+    private bool aimFloor = false;
 
     public bool combatActive => turret.GetTurretStatus() == TurretStatus.Active;
 
@@ -46,7 +52,7 @@ public class TurretCombat
 
     public void Tick()
     {
-        if (!combatActive || weaponBuiltModule == null || fireBattery == null)
+        if (!combatActive)
             return;
 
         if (Time.time >= nextEnemySearch)
@@ -67,7 +73,7 @@ public class TurretCombat
 
         if (currentTarget != null)
         {
-            Vector3 aimPoint = currentTarget.GetInterceptPosition(weaponBuiltModule.GetAimOrigin().position, weaponBuiltModule.CurrentFireStats.projectileSpeed, weaponBuiltModule.aimFloor);
+            Vector3 aimPoint = currentTarget.GetInterceptPosition(muzzleOrigins[0].position, turret.turretStats.GetStatOfType(TurretStatType.ProjectileSpeed).GetCurrentFloatValue(), aimFloor);
 
             turretAimer.SetAimPoint(aimPoint, turret.turretStats.GetStatOfType(TurretStatType.RotationSpeed).GetCurrentValue());
             turretAimer.Tick();
@@ -79,7 +85,7 @@ public class TurretCombat
             turretAimer.ClearAimPoint();
         }
 
-        fireBattery.Tick(targetAcquired, turret.turretStats.GetStatOfType(TurretStatType.Precision).GetCurrentValue(), turret.turretStats.GetStatOfType(TurretStatType.MaxDeviationAngle).GetCurrentValue());
+        //fireBattery.Tick(targetAcquired, turret.turretStats.GetStatOfType(TurretStatType.Precision).GetCurrentValue(), turret.turretStats.GetStatOfType(TurretStatType.MaxDeviationAngle).GetCurrentValue());
     }
 
     public void SetTurretRotators(List<TurretRotator> rotators)
@@ -87,38 +93,10 @@ public class TurretCombat
         turretAimer.SetRotators(rotators);
     }
 
-    public void SetWeaponBuiltModule(WeaponBuiltModule weaponBuiltModule)
-    {
-        this.weaponBuiltModule = weaponBuiltModule;
-
-        turretAimer.SetAimOrigin(weaponBuiltModule.GetAimOrigin());
-
-        this.weaponBuiltModule.Initialize(turret);
-
-        if (fireBattery != null)
-            this.fireBattery.Initialize(this.weaponBuiltModule);
-    }
-
-    public void SetFireBattery(FireBattery fireBattery)
-    {
-        this.fireBattery = fireBattery;
-
-        if(weaponBuiltModule != null)
-            this.fireBattery.Initialize(weaponBuiltModule);
-
-    }
-
     public void ResetModules()
     {
         turret.SetTurretStatus(TurretStatus.Available);
-        if (weaponBuiltModule != null)
-        {
-            turret.UnregisterWeapon(weaponBuiltModule);
-            weaponBuiltModule.DetachFromTurret();
-        }
-        if (fireBattery != null) fireBattery.Initialize(null);
-        weaponBuiltModule = null;
-        fireBattery = null;
+
         turretAimer.ClearAimPoint();
         turretAimer.SetAimOrigin(null);
         turretAimer.SetRotators(new List<TurretRotator>());
@@ -133,6 +111,24 @@ public class TurretCombat
     private void HandleTurretUpdated()
     {
         coverage = turret.GetAttackCoverage();
+    }
+
+    public void SetProjectile(ProjectileVisual projectileVisual)
+    {
+        this.projectileVisual = projectileVisual;
+    }
+
+    public void AddMuzzleOrigins(List<Transform> muzzleOrigins)
+    {
+        if (muzzleOrigins == null || muzzleOrigins.Count <= 0)
+            return;
+
+        this.muzzleOrigins.AddRange(muzzleOrigins);
+    }
+
+    public void SetAimFloor(bool aimFloor)
+    {
+        this.aimFloor = aimFloor;
     }
 
     public void OnDrawGizmos()

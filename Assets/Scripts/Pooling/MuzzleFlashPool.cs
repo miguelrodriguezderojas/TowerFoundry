@@ -8,19 +8,16 @@ public class MuzzleFlashPool : MonoBehaviour
     private GameObject parent;
     private PooledMuzzleFlash prefab;
 
-    public void CreatePool(WeaponBuiltModule weapon)
+    public void CreatePool(ParticleSystem muzzleFlashVfx, float shotsPerMinute, int projectilesPerShot)
     {
-        prefab = weapon.muzzleFlashVFX;
-        ParticleSystem muzzleVFX = weapon.GetMuzzleFlashVFX();
+        int size = CalculatePoolSize(muzzleFlashVfx, shotsPerMinute * projectilesPerShot);
 
-        int size = CalculatePoolSize(muzzleVFX, weapon.ShotsPerMinute * weapon.projectilesPerShot);
-
-        parent = new GameObject($"{weapon.GetModuleDefinition().moduleName}MuzzleFlashVFX Pool");
+        parent = new GameObject($"MuzzleFlashVFX Pool");
         parent.transform.SetParent(PoolingManager.Instance.GetMuzzleFlashVFXPoolsParent());
 
         for (int i = 0; i < size; i++)
         {
-            PooledMuzzleFlash vfx = Instantiate(weapon.muzzleFlashVFX, parent.transform).GetComponent<PooledMuzzleFlash>();
+            PooledMuzzleFlash vfx = Instantiate(muzzleFlashVfx, parent.transform).GetComponent<PooledMuzzleFlash>();
 
             vfx.SetPool(this);
             vfx.gameObject.SetActive(false);

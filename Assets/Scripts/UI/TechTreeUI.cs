@@ -31,11 +31,11 @@ public class TechTreeUI : MonoBehaviour
             if (selected.Count == 0)
             {
                 foreach (var prerequisite in graph.Requirements[item])
-                    selected.UnionWith(membership[prerequisite].Where(branch => branch.Slot == item.Module.slot));
+                    selected.UnionWith(membership[prerequisite].Where(branch => branch.Slot == item.Module.ModuleType));
                 if (selected.Count == 0)
                 {
-                    var fallback = branches.FirstOrDefault(branch => branch.Slot == item.Module.slot);
-                    if (fallback == null) return Fail("No branch configured for module slot " + item.Module.slot + ".");
+                    var fallback = branches.FirstOrDefault(branch => branch.Slot == item.Module.ModuleType);
+                    if (fallback == null) return Fail("No branch configured for module slot " + item.Module.ModuleType + ".");
                     selected.Add(fallback);
                 }
             }

@@ -12,24 +12,27 @@ public class StatContribution : ScriptableObject
 
     public WearEffect wearEffect;
 
-    public float GetWearMultiplier(BuiltModule source)
+    public float GetWearMultiplier(TurretModule turretModule)
     {
         if (wearEffect == WearEffect.None)
             return 1f;
 
-        return source.GetModuleWear() / 100f;
+        return turretModule.GetModuleWear() / 100f;
     }
 
-    public int GetCurrentFlatValue(BuiltModule source)
+    public int GetCurrentFlatValue(TurretModule turretModule)
     {
-        return Mathf.RoundToInt(GetCurrentFlatAmount(source));
+        return Mathf.RoundToInt(GetCurrentFlatAmount(turretModule));
     }
 
-    public float GetCurrentFlatAmount(BuiltModule source) => flatValue * GetWearMultiplier(source);
+    public float GetCurrentFlatAmount(TurretModule turretModule) 
+    { 
+        return flatValue * GetWearMultiplier(turretModule); 
+    }
 
-    public float GetCurrentValueModifier(BuiltModule source)
+    public float GetCurrentValueModifier(TurretModule turretModule)
     {
-        return valueMultiplier * GetWearMultiplier(source);
+        return valueMultiplier * GetWearMultiplier(turretModule);
     }
 }
 

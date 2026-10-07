@@ -38,9 +38,9 @@ public class TurretInspectionUI : MonoBehaviour
     {
         if(turret.PreviewModule != null)
         {
-            ModuleDefinition moduleDefinition = turret.PreviewModule.GetModuleDefinition();
+            ModuleDefinition moduleDefinition = turret.PreviewModule.ModuleDefinition;
 
-            LoadModuleData(moduleDefinition.moduleIcon, moduleDefinition.moduleName);
+            LoadModuleData(moduleDefinition.HoldableSprite, moduleDefinition.HoldableName);
         }
         else
         {
@@ -85,6 +85,6 @@ public class TurretInspectionUI : MonoBehaviour
 
     private void LoadMountedModules(Turret turret)
     {
-        mountedModulesUI.LoadMountedModules(turret.GetBuiltModules(), turret.RemoveModule);
+        mountedModulesUI.LoadMountedModules(turret.GetTurretModules(), turret.RemoveModule);
     }
 }

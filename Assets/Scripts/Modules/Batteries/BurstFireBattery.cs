@@ -1,111 +1,111 @@
 using UnityEngine;
 
-public class BurstFireBattery : FireBattery
+public class BurstFireBattery : MonoBehaviour
 {
-    public float burstDuration = 1.5f;
+    //public float burstDuration = 1.5f;
 
-    public float cadenceMultiplier = 3f;
+    //public float cadenceMultiplier = 3f;
 
-    public float cooldown = 2f;
+    //public float cooldown = 2f;
 
-    private enum State
-    {
-        Burst,
-        Cooldown,
-        WaitingLastInterval
-    }
+    //private enum State
+    //{
+    //    Burst,
+    //    Cooldown,
+    //    WaitingLastInterval
+    //}
 
-    private State state = State.Cooldown;
+    //private State state = State.Cooldown;
 
-    private int shotsRemaining;
+    //private int shotsRemaining;
 
-    private float nextShotTime;
-    private float stateEndTime;
+    //private float nextShotTime;
+    //private float stateEndTime;
 
-    public override void Initialize(WeaponBuiltModule weapon)
-    {
-        base.Initialize(weapon);
-        state = State.Cooldown;
-        shotsRemaining = 0;
-        nextShotTime = stateEndTime = 0f;
-    }
+    //public void Initialize(WeaponBuiltModule weapon)
+    //{
+    //    //base.Initialize(weapon);
+    //    state = State.Cooldown;
+    //    shotsRemaining = 0;
+    //    nextShotTime = stateEndTime = 0f;
+    //}
 
-    public override void Tick(bool targetAcquired, float precision, float maxDeviationAngle)
-    {
-        switch (state)
-        {
-            case State.Burst:
+    //public void Tick(bool targetAcquired, float precision, float maxDeviationAngle)
+    //{
+    //    switch (state)
+    //    {
+    //        case State.Burst:
 
-                if (!targetAcquired)
-                {
-                    weapon.SetAttackingTarget(false);
-                    return;
-                }
+    //            if (!targetAcquired)
+    //            {
+    //                weapon.SetAttackingTarget(false);
+    //                return;
+    //            }
 
-                weapon.SetAttackingTarget(true);
+    //            weapon.SetAttackingTarget(true);
 
-                if (Time.time < nextShotTime)
-                    return;
+    //            if (Time.time < nextShotTime)
+    //                return;
 
-                if (!weapon.Fire(precision, maxDeviationAngle))
-                    return;
+    //            if (!weapon.Fire(precision, maxDeviationAngle))
+    //                return;
 
-                shotsRemaining--;
+    //            shotsRemaining--;
 
-                nextShotTime = Time.time + weapon.CurrentShotInterval;
+    //            nextShotTime = Time.time + weapon.CurrentShotInterval;
 
-                if (shotsRemaining == 0)
-                {
-                    state = State.WaitingLastInterval;
-                }
+    //            if (shotsRemaining == 0)
+    //            {
+    //                state = State.WaitingLastInterval;
+    //            }
 
-                break;
+    //            break;
 
-            case State.WaitingLastInterval:
+    //        case State.WaitingLastInterval:
 
-                // Esperamos un intervalo completo después
-                // de la última orden enviada.
-                if (Time.time < nextShotTime)
-                    return;
+    //            // Esperamos un intervalo completo después
+    //            // de la última orden enviada.
+    //            if (Time.time < nextShotTime)
+    //                return;
 
-                StartCooldown();
+    //            StartCooldown();
 
-                break;
+    //            break;
 
-            case State.Cooldown:
+    //        case State.Cooldown:
 
-                if (Time.time < stateEndTime)
-                    return;
+    //            if (Time.time < stateEndTime)
+    //                return;
 
-                if (!targetAcquired)
-                {
-                    return;
-                }
+    //            if (!targetAcquired)
+    //            {
+    //                return;
+    //            }
 
-                StartBurst();
+    //            StartBurst();
 
-                break;
-        }
-    }
+    //            break;
+    //    }
+    //}
 
-    private void StartBurst()
-    {
-        weapon.SetCadenceMultiplier(cadenceMultiplier);
+    //private void StartBurst()
+    //{
+    //    weapon.SetCadenceMultiplier(cadenceMultiplier);
 
-        shotsRemaining = Mathf.Max(1, Mathf.RoundToInt(burstDuration / weapon.CurrentShotInterval));
+    //    shotsRemaining = Mathf.Max(1, Mathf.RoundToInt(burstDuration / weapon.CurrentShotInterval));
 
-        nextShotTime = Time.time;
+    //    nextShotTime = Time.time;
 
-        state = State.Burst;
-    }
+    //    state = State.Burst;
+    //}
 
-    private void StartCooldown()
-    {
-        weapon.SetAttackingTarget(false);
+    //private void StartCooldown()
+    //{
+    //    weapon.SetAttackingTarget(false);
 
-        weapon.SetCadenceMultiplier(1f);
+    //    weapon.SetCadenceMultiplier(1f);
 
-        state = State.Cooldown;
-        stateEndTime = Time.time + cooldown;
-    }
+    //    state = State.Cooldown;
+    //    stateEndTime = Time.time + cooldown;
+    //}
 }

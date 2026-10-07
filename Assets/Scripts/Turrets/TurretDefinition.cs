@@ -6,7 +6,7 @@ public class TurretDefinition : ScriptableObject
 {
     public string turretName;
 
-    public List<ModuleSlot> requiredSlots;
+    public List<ModuleType> requiredSlots;
 
     public TurretFloor turretFloor;
 }

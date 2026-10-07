@@ -29,15 +29,6 @@ public class ModuleCompatibilityUI : MonoBehaviour
             incompatibleParent.SetActive(true);
             compatibleParent.SetActive(false);
 
-            if (!validationResult.AcceptsPower)
-            {
-                powerWarning.SetActive(true);
-            }
-            else
-            {
-                powerWarning.SetActive(false);
-            }
-
             if (!validationResult.AcceptsWeight)
             {
                 weightWarning.SetActive(true);
