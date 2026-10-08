@@ -59,8 +59,6 @@ public class Turret : MonoBehaviour
 
     private void Update()
     {
-        Debug.Log(turretStatus);
-
         turretCombat.Tick();
     }
 

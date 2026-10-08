@@ -37,6 +37,8 @@ public class TurretCombat
 
     private const float EnemySearchInterval = 0.2f;
 
+    private bool shotPending = false;
+
     public TurretCombat(Turret turret)
     {
         this.turret = turret;
@@ -57,8 +59,6 @@ public class TurretCombat
 
     public void Tick()
     {
-        UnityEngine.Debug.Log($"[Combat] {turret.GetTurretStatus()}");
-
         if (!combatActive)
             return;
 
@@ -76,8 +76,6 @@ public class TurretCombat
             }
         } 
             
-        bool targetAcquired = false;
-
         if (currentTarget != null)
         {
             Vector3 aimPoint = currentTarget.GetInterceptPosition(muzzleOrigins[0].position, turret.turretStats.GetStatOfType(TurretStatType.ProjectileSpeed).GetCurrentFloatValue(), aimFloor);
@@ -85,9 +83,13 @@ public class TurretCombat
             turretAimer.SetAimPoint(aimPoint, turret.turretStats.GetStatOfType(TurretStatType.RotationSpeed).GetCurrentValue());
             turretAimer.Tick();
 
-            targetAcquired = turretAimer.TargetLocked;
-
+            //Actualmente sigue disparando aunque no tenga al target locked, habria que posponer el disparo 
             turretFireProvider.Tick();
+
+            if(turretAimer.TargetLocked && shotPending)
+            {
+                PerformShot();
+            }
         }
         else
         {
@@ -99,7 +101,14 @@ public class TurretCombat
 
     private void HandleShotRequest()
     {
+        shotPending = true;   
+    }
+
+    private void PerformShot()
+    {
         projectileShooter.Fire(ProjectileStatsFactory.GetProjectileStats(turret.turretStats, turret.projectileEffects), muzzleOrigins[0].position, muzzleOrigins[0].forward, 0);
+
+        shotPending = false;
     }
 
     public void SetTurretRotators(List<TurretRotator> rotators)

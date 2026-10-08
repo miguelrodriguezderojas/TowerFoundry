@@ -32,11 +32,11 @@ public class Projectile : MonoBehaviour
 
     public void ResetForPool()
     {
+        gameObject.SetActive(false);
+
         hitTargets.Clear();
 
         rb.linearVelocity = Vector3.zero;
-
-        gameObject.SetActive(false);
 
         hitter.OnProjectileHit -= HandleOnProjectileHit;
     }
