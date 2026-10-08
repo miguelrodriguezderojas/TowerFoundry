@@ -20,7 +20,7 @@ public class WorldModule
     {
         this.turretModule = turretModule;
         this.itemPlacePreview = itemPlacePreview;
-        AdjustPreviewMesh();
+        //AdjustPreviewMesh();
     }
 
     #region EVENTS
@@ -114,19 +114,19 @@ public class WorldModule
 
         TurretStatus turretStatus = currentPointedTurret.GetTurretStatus();
 
-        //PreviewData previewData = currentPointedTurret.GetPreviewData(Built);
+        PreviewData previewData = currentPointedTurret.GetPreviewData(turretModule);
 
-        //if (previewData.Anchorage == null)
-        //    return;
+        if (previewData.Anchorage == null)
+            return;
 
-        //if (!previewData.ValidationResult.Valid || turretStatus == TurretStatus.Blocked)
-        //{
-        //    preview.PlaceWrongPreview(previewData.Anchorage.transform);
-        //}
-        //else
-        //{
-        //    preview.PlaceValidPreview(previewData.Anchorage.transform);
-        //}
+        if (!previewData.ValidationResult.Valid || turretStatus == TurretStatus.Blocked)
+        {
+            itemPlacePreview.PlaceWrongPreview(previewData.Anchorage.transform);
+        }
+        else
+        {
+            itemPlacePreview.PlaceValidPreview(previewData.Anchorage.transform);
+        }
     }
 
     private void TryDisablePreview()
@@ -135,12 +135,12 @@ public class WorldModule
             itemPlacePreview.DisablePreview();
     }
 
-    private void AdjustPreviewMesh()
-    {
-        Transform builtMeshPosition = turretModule.transform;
+    //private void AdjustPreviewMesh()
+    //{
+    //    Transform builtMeshPosition = turretModule.transform;
 
-        itemPlacePreview.SetMeshParentPosition(builtMeshPosition.localPosition);
-    }
+    //    itemPlacePreview.SetMeshParentPosition(builtMeshPosition.localPosition);
+    //}
 
     
 }

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dcaa12c50ecac74490f54340b1620f3, type: 3}
+  m_Name: MachineGun
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponModuleDefinition
+  HoldableName: Machine Gun
+  HoldableSprite: {fileID: 21300000, guid: c32ec24be7e77f84f9470154b5d2f703, type: 3}
+  HoldableType: 1
+  ModuleType: 2
+  ModulePrefab: {fileID: 1600844177473105019, guid: ce2b13c02412d1b4b811c5f7f41a53ce, type: 3}
+  statsContributions:
+  - {fileID: 11400000, guid: d83d59f4c7e666d4b9c4d1ed5e68ebf2, type: 2}
+  - {fileID: 11400000, guid: 7bbcd71bc129e644abfcbfabb27f219c, type: 2}
+  - {fileID: 11400000, guid: b2835a270967bbe43a570739f1992a71, type: 2}
+  - {fileID: 11400000, guid: 35a695072a568014a8ae8304dca0abd7, type: 2}
+  - {fileID: 11400000, guid: 8729680c413ab0442858df39eeadc072, type: 2}
+  - {fileID: 11400000, guid: 79c30ca770e9d0341a7c324f4c4cb03b, type: 2}
+  hitTypes: []
+  hitEffects: []
+  price: 50
+  wearRepairCostPerUnit: 0.01
+  assemblySfx: {fileID: 11400000, guid: 1b6653f7a6826b841b1832b25df20a46, type: 2}
+  AimFloor: 0
+  ProjectileVisual:
+    BulletPrefab: {fileID: 8284979318851745306, guid: 64cbb710a7706eb40addabecaed7ccd5, type: 3}
+    MuzzleFlashVfx: {fileID: 5700858873151191816, guid: cbf4cfa126557d14987fe44ab2df0b68, type: 3}
+    ShotSfx: {fileID: 11400000, guid: ad3b0b1c65c2aee42b955209ef227daa, type: 2}

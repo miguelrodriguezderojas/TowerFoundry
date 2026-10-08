@@ -584,7 +584,13 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5655607964648812770, guid: 3a781aedb33fbd64f89d0ab025c9358e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7267561997797152778}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1659916746652136701, guid: 3a781aedb33fbd64f89d0ab025c9358e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6000932191294182442}
+    - targetCorrespondingSourceObject: {fileID: 4164771670575569429, guid: 3a781aedb33fbd64f89d0ab025c9358e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8606456317913054392}
   m_SourcePrefab: {fileID: 100100000, guid: 3a781aedb33fbd64f89d0ab025c9358e, type: 3}
 --- !u!4 &2704563253101257143 stripped
 Transform:
@@ -596,11 +602,42 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5946793953163410800, guid: 3a781aedb33fbd64f89d0ab025c9358e, type: 3}
   m_PrefabInstance: {fileID: 7778922212516417877}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5924614283767548736 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4164771670575569429, guid: 3a781aedb33fbd64f89d0ab025c9358e, type: 3}
+  m_PrefabInstance: {fileID: 7778922212516417877}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8606456317913054392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5924614283767548736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a1dac19512b46b43b4d571ad28b7658, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurretRotator
+  rotatorAxis: 1
 --- !u!1 &9006493321643943336 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1659916746652136701, guid: 3a781aedb33fbd64f89d0ab025c9358e, type: 3}
   m_PrefabInstance: {fileID: 7778922212516417877}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6000932191294182442
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9006493321643943336}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a1dac19512b46b43b4d571ad28b7658, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurretRotator
+  rotatorAxis: 0
 --- !u!1001 &8025199621135973710
 PrefabInstance:
   m_ObjectHideFlags: 0
