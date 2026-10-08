@@ -106,8 +106,6 @@ public class Enemy : MonoBehaviour, IDamageable
 
         float deltaTime = Time.deltaTime;
 
-        health.Update(deltaTime);
-
         if (!health.IsAlive)
             return;
 
@@ -277,7 +275,6 @@ public class Enemy : MonoBehaviour, IDamageable
     public void TakeDamage(float amount) => health?.TakeDamage(amount);
     public void StopMovement(float time) => movement?.StopMovement(time);
     public void SlowMovement(float amount, float time) => movement?.SlowMovement(amount, time);
-    public void TakeDamageOverTime(DamageOverTime dot) => health?.TakeDamageOverTime(dot);
 
     public Vector3 GetInterceptPosition(Vector3 shooterPosition, float projectileSpeed, bool aimFloor)
     {

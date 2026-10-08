@@ -26,11 +26,11 @@ public abstract class HandWeapon : Holdable, IInteractable
 
     public event Action<float> OnReloadProgress;
 
-    protected bool FireProjectile(Vector3 position, Vector3 direction) =>
-        shooter.Fire(definition.projectileDefinition, definition.fireStats, definition.hitTypes,
-            definition.hitEffects, position, direction, definition.targetLayers, transform.root);
+//    protected bool FireProjectile(Vector3 position, Vector3 direction) =>
+//shooter.Fire(definition.projectileDefinition, definition.fireStats, definition.hitTypes,
+//            definition.hitEffects, position, direction, definition.targetLayers, transform.root);
 
-    protected virtual void OnDestroy() => shooter.Dispose();
+    //protected virtual void OnDestroy() => shooter.Dispose();
 
     protected float ShotInterval => 60f / definition.fireStats.shotsPerMinute;
 

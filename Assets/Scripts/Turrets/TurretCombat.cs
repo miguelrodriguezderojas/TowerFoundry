@@ -1,11 +1,14 @@
 using ProjectZima.PolygonModularTurretsPack;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using UnityEngine;
 
 public class TurretCombat
 {
     private Turret turret;
+
+    //Providers
 
     private TurretTargetFinder targetFinder;
 
@@ -15,27 +18,23 @@ public class TurretCombat
 
     public TurretAimer TurretAimer => turretAimer;
 
-    //private WeaponBuiltModule weaponBuiltModule;
+    private TurretFireProvider turretFireProvider;
 
-    //public WeaponBuiltModule WeaponBuiltModule => weaponBuiltModule;
-
-    //private FireBattery fireBattery;
-
-    //public FireBattery FireBattery => fireBattery;
-
-    private ProjectileVisual projectileVisual;
+    private ProjectileShooter projectileShooter;
 
     private List<Transform> muzzleOrigins = new List<Transform>();
 
+    private TurretAttackCoverage coverage;
+
+    //Logic
     private bool aimFloor = false;
 
     public bool combatActive => turret.GetTurretStatus() == TurretStatus.Active;
 
     private Enemy currentTarget;
 
-    private TurretAttackCoverage coverage;
-
     private float nextEnemySearch;
+
     private const float EnemySearchInterval = 0.2f;
 
     public TurretCombat(Turret turret)
@@ -47,11 +46,19 @@ public class TurretCombat
 
         coverage = turret.GetAttackCoverage();
 
+        turretFireProvider = new TurretFireProvider();
+
+        projectileShooter = new ProjectileShooter();
+
+        turretFireProvider.OnShot += HandleShotRequest;
+
         this.turret.OnTurretUpdated += HandleTurretUpdated;
     }
 
     public void Tick()
     {
+        UnityEngine.Debug.Log($"[Combat] {turret.GetTurretStatus()}");
+
         if (!combatActive)
             return;
 
@@ -79,13 +86,20 @@ public class TurretCombat
             turretAimer.Tick();
 
             targetAcquired = turretAimer.TargetLocked;
+
+            turretFireProvider.Tick();
         }
         else
         {
             turretAimer.ClearAimPoint();
         }
 
-        //fireBattery.Tick(targetAcquired, turret.turretStats.GetStatOfType(TurretStatType.Precision).GetCurrentValue(), turret.turretStats.GetStatOfType(TurretStatType.MaxDeviationAngle).GetCurrentValue());
+        
+    }
+
+    private void HandleShotRequest()
+    {
+        projectileShooter.Fire(ProjectileStatsFactory.GetProjectileStats(turret.turretStats, turret.projectileEffects), muzzleOrigins[0].position, muzzleOrigins[0].forward, 0);
     }
 
     public void SetTurretRotators(List<TurretRotator> rotators)
@@ -115,7 +129,9 @@ public class TurretCombat
 
     public void SetProjectile(ProjectileVisual projectileVisual)
     {
-        this.projectileVisual = projectileVisual;
+        float lifetime = turret.turretStats.GetStatOfType(TurretStatType.ProjectileSpeed).GetCurrentFloatValue() / turret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentFloatValue();
+
+        projectileShooter.SetProjectile(projectileVisual.BulletPrefab, turret.turretStats.GetStatOfType(TurretStatType.ShotsPerMinute).GetCurrentFloatValue(), 1, lifetime);
     }
 
     public void AddMuzzleOrigins(List<Transform> muzzleOrigins)
@@ -129,6 +145,26 @@ public class TurretCombat
     public void SetAimFloor(bool aimFloor)
     {
         this.aimFloor = aimFloor;
+    }
+
+    public void SetAimOrigin(Transform aimOrigin)
+    {
+        turretAimer.SetAimOrigin(aimOrigin);
+    }
+
+    public void SetShotsPerMinute(float shotsPerMinute)
+    {
+        turretFireProvider.ShotsPerMinute = shotsPerMinute;
+    }
+
+    public void SetFireType(TurretFireType fireType)
+    {
+        turretFireProvider.FireType = fireType;
+    }
+
+    public void SetFireMode(TurretFireMode fireMode)
+    {
+        turretFireProvider.FireMode = fireMode;
     }
 
     public void OnDrawGizmos()

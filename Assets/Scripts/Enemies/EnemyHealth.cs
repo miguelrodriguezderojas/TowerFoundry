@@ -10,7 +10,6 @@ public sealed class EnemyHealth
     private readonly GearSpawner gearSpawner;
     private readonly GameObject deathParticlesPrefab;
     private readonly Transform deathParticlesOrigin;
-    private readonly List<DamageOverTime> damageOverTimeEffects = new();
     private float currentHealth;
     private bool dead;
 
@@ -33,25 +32,9 @@ public sealed class EnemyHealth
 
     public void Reset()
     {
-        damageOverTimeEffects.Clear();
         dead = false;
         currentHealth = definition.maxHealth;
         OnHpModified?.Invoke();
-    }
-
-    public void Update(float deltaTime)
-    {
-        if (!IsAlive) 
-            return;
-        for (int i = damageOverTimeEffects.Count - 1; i >= 0; i--)
-        {
-            DamageOverTime effect = damageOverTimeEffects[i];
-            TakeDamage(effect.DamagePerSecond * Mathf.Min(deltaTime, effect.RemainingTime));
-            if (!IsAlive) return;
-            effect.RemainingTime -= deltaTime;
-            if (effect.RemainingTime <= 0f) damageOverTimeEffects.RemoveAt(i);
-            else damageOverTimeEffects[i] = effect;
-        }
     }
 
     public void TakeDamage(float amount)
@@ -60,12 +43,6 @@ public sealed class EnemyHealth
         currentHealth -= amount;
         OnHpModified?.Invoke();
         if (currentHealth <= 0f) Die();
-    }
-
-    public void TakeDamageOverTime(DamageOverTime effect)
-    {
-        if (IsAlive && effect.DamagePerSecond > 0f && effect.RemainingTime > 0f)
-            damageOverTimeEffects.Add(effect);
     }
 
     private void Die()
@@ -82,7 +59,6 @@ public sealed class EnemyHealth
                 deathParticlesOrigin.rotation, deathParticlesOrigin.localScale);
         }
 
-        damageOverTimeEffects.Clear();
         OnDied?.Invoke();
         owner.Despawn();
     }

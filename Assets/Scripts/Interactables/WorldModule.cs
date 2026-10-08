@@ -60,7 +60,7 @@ public class WorldModule
 
         if (currentPointedTurret != null)
         {
-            //currentPointedTurret.PreviewApplyModuleStats(Built);
+            currentPointedTurret.PreviewApplyModuleStats(turretModule);
             TryPlacePreview();
         }
     }
@@ -134,13 +134,4 @@ public class WorldModule
         if (itemPlacePreview != null && itemPlacePreview.placed)
             itemPlacePreview.DisablePreview();
     }
-
-    //private void AdjustPreviewMesh()
-    //{
-    //    Transform builtMeshPosition = turretModule.transform;
-
-    //    itemPlacePreview.SetMeshParentPosition(builtMeshPosition.localPosition);
-    //}
-
-    
 }

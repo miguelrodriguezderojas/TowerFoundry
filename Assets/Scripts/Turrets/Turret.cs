@@ -12,7 +12,9 @@ public class Turret : MonoBehaviour
     public TurretDefinition turretDefinition;
 
     public TurretStats turretStats;
-    public TurretCombatCapabilities CombatCapabilities { get; } = new();
+
+    public List<ProjectileEffect> projectileEffects = new List<ProjectileEffect>();
+
     public TurretModule PreviewModule { get; private set; }
 
     private TurretCombat turretCombat;
@@ -57,6 +59,8 @@ public class Turret : MonoBehaviour
 
     private void Update()
     {
+        Debug.Log(turretStatus);
+
         turretCombat.Tick();
     }
 
@@ -134,25 +138,9 @@ public class Turret : MonoBehaviour
 
             turretBuilder.PlaceModule(turretModule);
 
-            if(turretModule.ModuleDefinition is WeaponModuleDefinition)
-            {
-                WeaponModuleDefinition weaponModuleDefinition = turretModule.ModuleDefinition as WeaponModuleDefinition;
-
-                turretCombat.SetProjectile(weaponModuleDefinition.ProjectileVisual);
-
-                turretCombat.SetAimFloor(weaponModuleDefinition.AimFloor);
-            }
-
-            List<Transform> muzzleOrigins = turretModule.GetMuzzleOrigins();
-
-            if(muzzleOrigins != null && muzzleOrigins.Count > 0)
-            {
-                turretCombat.AddMuzzleOrigins(muzzleOrigins);
-            }
+            turretModule.InitializeTurret(this);
 
             ApplyModuleStats(turretModule);
-
-            CombatCapabilities.Rebuild(GetTurretModules());
 
             ClearPreviewModuleStats();
 
@@ -160,6 +148,8 @@ public class Turret : MonoBehaviour
             {
                 turretStatus = TurretStatus.Active;
             }
+
+            RecalculateShotsPerMinute();
 
             OnTurretUpdated?.Invoke();
 
@@ -178,24 +168,6 @@ public class Turret : MonoBehaviour
     {
         return turretBuilder.ValidateModule(PreviewModule);
     }
-
-    //public void SetTurretRotators(List<TurretRotator> rotators)
-    //{
-    //    turretCombat.SetTurretRotators(rotators);
-    //}
-
-    //public void SetWeaponModule(WeaponBuiltModule weaponBuiltModule)
-    //{
-    //    turretCombat.SetWeaponBuiltModule(weaponBuiltModule);
-
-    //    weaponBuiltModule.OnWeaponFire -= turretWear.ProcessWeaponShot;
-    //    weaponBuiltModule.OnWeaponFire += turretWear.ProcessWeaponShot;
-    //}
-
-    //public void SetFireBattery(FireBattery fireBattery)
-    //{
-    //    turretCombat.SetFireBattery(fireBattery);
-    //}
 
     private void OnDrawGizmos()
     {
@@ -237,6 +209,8 @@ public class Turret : MonoBehaviour
 
         turretBuilder.RepairBuiltModules();
 
+        RecalculateShotsPerMinute();
+
         OnTurretUpdated?.Invoke();
     }
 
@@ -249,12 +223,9 @@ public class Turret : MonoBehaviour
 
         turretBuilder.RemoveModule(turretModule);
 
-        CombatCapabilities.Rebuild(GetTurretModules());
-
-        //foreach (var remaining in GetTurretModules()) 
-        //    remaining.InitializeTurret(this);
-
         ClearPreviewModuleStats();
+
+        RecalculateShotsPerMinute();
 
         if (!IsTurretCompleted())
         {
@@ -263,11 +234,6 @@ public class Turret : MonoBehaviour
 
         OnTurretUpdated?.Invoke();
     }
-
-    //public void UnregisterWeapon(WeaponBuiltModule weapon)
-    //{
-    //    weapon.OnWeaponFire -= turretWear.ProcessWeaponShot;
-    //}
 
     public int GetTotalRepairCost()
     {
@@ -303,6 +269,46 @@ public class Turret : MonoBehaviour
     public List<Anchorage> GetEmptyAnchorages()
     {
         return turretBuilder.GetEmptyAnchorages();
+    }
+
+    public void AddMuzzleOrigins(List<Transform> muzzleList)
+    {
+        turretCombat.AddMuzzleOrigins(muzzleList);
+    }
+
+    public void SetTurretRotators(List<TurretRotator> turretRotators)
+    {
+        turretCombat.SetTurretRotators(turretRotators);
+    }
+
+    public void SetProjectileVisual(ProjectileVisual projectileVisual)
+    {
+        turretCombat.SetProjectile(projectileVisual);
+    }
+
+    public void SetAimFloor(bool aimFloor)
+    {
+        turretCombat.SetAimFloor(aimFloor);
+    }
+
+    public void SetAimOrigin(Transform aimOrigin)
+    {
+        turretCombat.SetAimOrigin(aimOrigin);
+    }
+
+    public void SetTurretFireType(TurretFireType turretFireType)
+    {
+        turretCombat.SetFireType(turretFireType);
+    }
+
+    public void SetTurretFireMode(TurretFireMode turretFireMode)
+    {
+        turretCombat.SetFireMode(turretFireMode);
+    }
+
+    private void RecalculateShotsPerMinute()
+    {
+        turretCombat.SetShotsPerMinute(turretStats.GetStatOfType(TurretStatType.ShotsPerMinute).GetCurrentFloatValue());
     }
 }
 

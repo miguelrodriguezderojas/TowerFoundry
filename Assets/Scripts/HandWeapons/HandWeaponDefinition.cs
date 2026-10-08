@@ -18,8 +18,7 @@ public class HandWeaponDefinition : ScriptableObject
     {
         shotsPerMinute = 600f, range = 100f, projectileSpeed = 50f, directDamage = 10f
     };
-    public List<HitType> hitTypes = new();
-    public List<HitEffect> hitEffects = new();
+    public List<ProjectileEffect> hitEffects = new();
     public LayerMask targetLayers = 1 << 8;
 
     public SoundDefinition shotSfx;

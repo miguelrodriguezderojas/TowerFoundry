@@ -1,31 +1,46 @@
+using ProjectZima.PolygonModularTurretsPack;
 using System.Collections.Generic;
+using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
 
-public sealed class ProjectileShooter
+public class ProjectileShooter
 {
     private ProjectilePool pool;
 
-    public bool Fire(ProjectileDefinition definition, WeaponFireStats stats,
-        IEnumerable<HitType> types, IEnumerable<HitEffect> effects,
-        Vector3 position, Vector3 direction, LayerMask targetLayers,
-        Transform ignoredRoot = null, int projectilesPerShot = 1)
+    public void SetProjectile(Projectile projectilePrefab, float shotsPerMinute, int projectilesPerShot, float projectileLifetime)
     {
-        if (definition == null || definition.projectilePrefab == null || !stats.CanFire || direction.sqrMagnitude < 0.0001f)
+        if (pool != null && pool.Prefab != projectilePrefab)
+            ClearPreviousPool();
+
+        if (pool == null)
+            CreateNewPool(projectilePrefab, shotsPerMinute, projectilesPerShot, projectileLifetime);
+    }
+
+    public bool Fire(ProjectileStats projectileStats,Vector3 projectileOrigin, Vector3 projectileDirection, LayerMask targetLayers, Transform ignoredRoot = null, int projectilesPerShot = 1)
+    {
+        if (pool == null)
             return false;
-        if (pool == null || pool.Prefab != definition.projectilePrefab)
-        {
-            Dispose();
-            pool = ProjectilePool.Create(definition.projectilePrefab, stats.shotsPerMinute,
-                projectilesPerShot, stats.ProjectileLifetime);
-        }
-        var data = new ProjectileRuntimeData(stats, types, effects, definition.impactPrefab, targetLayers);
-        pool.GetProjectile().Initialize(position, direction.normalized, data, ignoredRoot);
+
+        if (pool.Prefab == null)
+            return false;
+
+        Projectile shotProjectile = pool.GetProjectile();
+
+        shotProjectile.Initialize(projectileOrigin, projectileDirection, projectileStats);
+
         return true;
     }
 
-    public void Dispose()
+    private void CreateNewPool(Projectile projectilePrefab, float shotsPerMinute, int projectilesPerShot, float projectileLifetime)
     {
-        if (pool != null) pool.Retire();
+        pool = ProjectilePool.Create(projectilePrefab, shotsPerMinute, projectilesPerShot, projectileLifetime);
+    }
+
+    private void ClearPreviousPool()
+    {
+        if (pool != null)
+            pool.Retire();
+
         pool = null;
     }
 }

@@ -28,11 +28,11 @@ public class TurretTargetFinder
                 enemy = FindClosestEnemy(maxRange, maxRotationAngle);
                 break;
 
-            case TargetFinderMode.FirstEnemy:
+            case TargetFinderMode.StrongerEnemy:
                 enemy = FindFirstEnemy(maxRange, maxRotationAngle);
                 break;
 
-            case TargetFinderMode.LastEnemy:
+            case TargetFinderMode.FurtherEnemy:
                 enemy = FindLastEnemy(maxRange, maxRotationAngle);
                 break;
         }
@@ -112,6 +112,6 @@ public class TurretTargetFinder
 public enum TargetFinderMode
 {
     ClosestEnemy,
-    FirstEnemy,
-    LastEnemy
+    StrongerEnemy,
+    FurtherEnemy
 }

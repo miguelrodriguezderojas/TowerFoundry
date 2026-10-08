@@ -3,6 +3,10 @@ using UnityEngine;
 
 public class TurretStat
 {
+    /// <summary>
+    /// Calculates all the single contributions in the total stat output
+    /// </summary>
+
     public TurretStatType statType;
 
     private List<ModuleStatContribution> contributions = new();

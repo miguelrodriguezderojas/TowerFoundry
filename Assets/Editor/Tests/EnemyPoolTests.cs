@@ -70,7 +70,6 @@ public class EnemyPoolTests
         Assert.That(manager.AliveCount, Is.EqualTo(1));
         enemy.StopMovement(100f);
         enemy.SlowMovement(0.9f, 100f);
-        enemy.TakeDamageOverTime(new DamageOverTime { DamagePerSecond = 10f, RemainingTime = 100f });
         SetField(enemy, "attackTimer", 100f);
         SetField(enemy, "nextLogicUpdate", float.MaxValue);
         enemy.TakeDamage(definition.maxHealth);
@@ -94,7 +93,6 @@ public class EnemyPoolTests
         Assert.That(GetField<EnemyMovement>(reused, "movement").IsStunned, Is.False);
         GetField<EnemyMovement>(reused, "movement").Update(Time.time);
         Assert.That(reused.GetComponent<NavMeshAgent>().speed, Is.EqualTo(definition.moveSpeed));
-        GetField<EnemyHealth>(reused, "health").Update(1f);
         Assert.That(reused.CurrentHealth, Is.EqualTo(definition.maxHealth), "Old DoT must not survive reuse.");
         reused.TakeDamage(definition.maxHealth);
         Assert.That(registrations, Is.EqualTo(2));

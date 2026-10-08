@@ -39,10 +39,6 @@ public class TurretModule : Holdable, IInteractable
     [SerializeField]
     private ItemPlacePreview itemPlacePreview;
 
-    [Header("Muzzle Origins (Weapons Only)")]
-    [SerializeField]
-    private List<Transform> muzzleOrigins = new List<Transform>();
-
     protected override void Awake()
     {
         base.Awake();
@@ -131,11 +127,6 @@ public class TurretModule : Holdable, IInteractable
         moduleInstance.RepairModule();
     }
 
-    public List<Transform> GetMuzzleOrigins()
-    {
-        return muzzleOrigins;
-    }
-
     public void SetDefaultLayer()
     {
         SetMeshLayer(defaultLayer);
@@ -193,7 +184,10 @@ public class TurretModule : Holdable, IInteractable
 
     #endregion
 
-    
+    public virtual void InitializeTurret(Turret turret)
+    {
+
+    }
 }
 
 public enum ModuleState 

@@ -6,6 +6,10 @@ using UnityEngine;
 [Serializable]
 public class TurretStats
 {
+    /// <summary>
+    /// Contains all turret different stats that sets the whole turret
+    /// </summary>
+
     private List<TurretStat> turretStats = new List<TurretStat>();
 
     public TurretStats()

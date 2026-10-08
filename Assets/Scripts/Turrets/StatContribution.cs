@@ -4,6 +4,11 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Tower Foundry/Module Stats", fileName = "Stat")]
 public class StatContribution : ScriptableObject
 {
+    /// <summary>
+    /// Defines a sinfle module stat contribution to the total output
+    /// Also can calcule the contribution affected by it´s own wear
+    /// </summary>
+
     public TurretStatType statType;
 
     public float flatValue;
@@ -44,24 +49,17 @@ public enum WearEffect
 
 public enum TurretStatType
 {
-    Weight,
-    MaxWeight,
-    PowerGeneration,
-    PowerConsumption,
-    Range,
-    RotationAngle,
-    RotationSpeed,
-    Precision,
+    Weight = 0,
+    MaxWeight = 1,
+    PowerGeneration = 2,
+    PowerConsumption = 3,
+    Range = 4,
+    RotationAngle = 5,
+    RotationSpeed = 6,
+    Precision = 7,
     MaxDeviationAngle = 8,
     ShotsPerMinute = 9,
     ProjectileSpeed = 10,
-    ProjectilePiercings = 11,
-    DirectDamage = 12,
-    ExplosionDamage = 13,
-    ExplosionRadius = 14,
-    DoTDamage = 15,
-    DoTDuration = 16,
-    SlowAmount = 17,
-    SlowDuration = 18,
-    StunDuration = 19
+    ProjectilePower = 11,
+    ProjectileSize = 12
 }

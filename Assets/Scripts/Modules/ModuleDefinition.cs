@@ -10,10 +10,6 @@ public class ModuleDefinition : HoldableDefinition
 
     public List<StatContribution> statsContributions;
 
-    public List<HitType> hitTypes = new();
-
-    public List<HitEffect> hitEffects = new();
-
     public int price;
 
     public float wearRepairCostPerUnit;
