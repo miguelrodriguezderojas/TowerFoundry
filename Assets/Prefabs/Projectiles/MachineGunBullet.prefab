@@ -66,6 +66,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b5e57334ea5f9a4b8ffea8633cd7acf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  impactLayers:
+    serializedVersion: 2
+    m_Bits: 16648
 --- !u!1 &5061343808069197501
 GameObject:
   m_ObjectHideFlags: 0
@@ -142,6 +145,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 5495823018058174861}
   hitter: {fileID: 7371421312412521168}
+  aoePrefab: {fileID: 2447597594914772277, guid: e716e3da29f18f740a2ffb50ad0133fe, type: 3}
+  explosionPrefab: {fileID: 8537051934043279530, guid: 13b26b3d7dffebb47989ef62a929eacf, type: 3}
 --- !u!1001 &3179535613958680099
 PrefabInstance:
   m_ObjectHideFlags: 0

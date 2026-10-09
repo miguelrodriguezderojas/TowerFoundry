@@ -39,6 +39,8 @@ public class TurretCombat
 
     private bool shotPending = false;
 
+    private ProjectileStats projectilesStats;
+
     public TurretCombat(Turret turret)
     {
         this.turret = turret;
@@ -134,6 +136,7 @@ public class TurretCombat
     private void HandleTurretUpdated()
     {
         coverage = turret.GetAttackCoverage();
+        projectilesStats = ProjectileStatsFactory.GetProjectileStats(turret.turretStats, turret.projectileEffects);
     }
 
     public void SetProjectile(ProjectileVisual projectileVisual)

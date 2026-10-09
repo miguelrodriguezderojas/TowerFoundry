@@ -17,6 +17,20 @@ public class Projectile : MonoBehaviour
 
     private ProjectileStatsRuntime projectileStatsRuntime;
 
+    private ProjectileImpactResolver projectileImpactResolver;
+
+    [Header("Impact Prefabs")]
+    [SerializeField]
+    private AreaOfEffect aoePrefab;
+
+    [SerializeField]
+    private Explosion explosionPrefab;
+
+    private void Awake()
+    {
+        projectileImpactResolver = new ProjectileImpactResolver();
+    }
+
     public virtual void Initialize(Vector3 origin, Vector3 direction, ProjectileStats projectileStats)
     {
         projectileStatsRuntime = InitializeRuntimeStats(projectileStats);
@@ -50,12 +64,17 @@ public class Projectile : MonoBehaviour
     
     private void HandleOnProjectileHit(ProjectileHitData hitData)
     {
-        if(hitData.Enemy != null)
-        {
-            hitData.Enemy.TakeDamage(projectileStatsRuntime.directDamage);
-        }
+        projectileImpactResolver.ResolveImpact(projectileStatsRuntime, hitData, explosionPrefab, aoePrefab);
 
-        ReturnProjectile();
+        if(projectileStatsRuntime.remainingSeekings > 0)
+        {
+            //redirect projectile
+            ReturnProjectile();
+        }
+        else
+        {
+            ReturnProjectile();
+        }
     }
 
     private ProjectileStatsRuntime InitializeRuntimeStats(ProjectileStats projectileStats)
@@ -67,6 +86,7 @@ public class Projectile : MonoBehaviour
             explosionRadius = projectileStats.explosionRadius,
             explosionDamage = projectileStats.explosionDamage,
             aoeRadius = projectileStats.aoeDuration,
+            aoeDuration = projectileStats.aoeDuration,
             slow = projectileStats.slow,
             slowDuration = projectileStats.slowDuration,
 

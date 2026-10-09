@@ -275,6 +275,10 @@ public class Enemy : MonoBehaviour, IDamageable
     public void TakeDamage(float amount) => health?.TakeDamage(amount);
     public void StopMovement(float time) => movement?.StopMovement(time);
     public void SlowMovement(float amount, float time) => movement?.SlowMovement(amount, time);
+    public void TakeDoTDamage(float damage, float time)
+    {
+        return;
+    }
 
     public Vector3 GetInterceptPosition(Vector3 shooterPosition, float projectileSpeed, bool aimFloor)
     {

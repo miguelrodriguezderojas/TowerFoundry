@@ -13,6 +13,8 @@ public static class ProjectileStatsFactory
 
         fireStats.explosionRadius = turretsStats.GetStatOfType(TurretStatType.ProjectileSize).GetCurrentFloatValue();
 
+        fireStats.explosionDamage = turretsStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue();
+
         fireStats.aoeRadius = turretsStats.GetStatOfType(TurretStatType.ProjectileSize).GetCurrentFloatValue();
 
         fireStats.aoeDuration = 5f;
