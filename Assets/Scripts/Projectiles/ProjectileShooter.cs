@@ -1,6 +1,3 @@
-using ProjectZima.PolygonModularTurretsPack;
-using System.Collections.Generic;
-using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
 
 public class ProjectileShooter
@@ -14,6 +11,11 @@ public class ProjectileShooter
 
         if (pool == null)
             CreateNewPool(projectilePrefab, shotsPerMinute, projectilesPerShot, projectileLifetime);
+    }
+
+    public void ClearProjectile()
+    {
+        ClearPreviousPool();
     }
 
     public bool Fire(ProjectileStats projectileStats,Vector3 projectileOrigin, Vector3 projectileDirection, LayerMask targetLayers, Transform ignoredRoot = null, int projectilesPerShot = 1)

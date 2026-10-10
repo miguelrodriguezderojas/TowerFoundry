@@ -25,9 +25,19 @@ public class TurretAimer
         turretRotators.AddRange(rotators);
     }
 
+    public void ClearRotators()
+    {
+        turretRotators.Clear();
+    }
+
     public void SetAimOrigin(Transform aimOrigin)
     {
         this.aimOrigin = aimOrigin;
+    }
+
+    public void ClearAimOrigin()
+    {
+        this.aimOrigin = null;
     }
 
     public void SetAimPoint(Vector3 point, float rotationSpeed)

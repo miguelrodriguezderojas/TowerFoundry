@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 public class Turret : MonoBehaviour
 {
@@ -70,6 +71,8 @@ public class Turret : MonoBehaviour
         }
     }
 
+    #region MODULE PREVIEW
+
     public void PreviewApplyModuleStats(TurretModule module)
     {
         turretStats.ResetPreviews();
@@ -93,6 +96,8 @@ public class Turret : MonoBehaviour
 
         OnTurretUpdated?.Invoke();
     }
+
+    #endregion
 
     private bool IsTurretCompleted()
     {
@@ -269,9 +274,16 @@ public class Turret : MonoBehaviour
         return turretBuilder.GetEmptyAnchorages();
     }
 
+    #region WEAPON INITIALIZE
+
     public void AddMuzzleOrigins(List<Transform> muzzleList)
     {
         turretCombat.AddMuzzleOrigins(muzzleList);
+    }
+
+    public void ClearMuzzleOrigins()
+    {
+        turretCombat.ClearMuzzleOrigins();
     }
 
     public void SetTurretRotators(List<TurretRotator> turretRotators)
@@ -279,9 +291,19 @@ public class Turret : MonoBehaviour
         turretCombat.SetTurretRotators(turretRotators);
     }
 
+    public void ClearTurretRotators()
+    {
+        turretCombat.ClearTurretRotators();
+    }
+
     public void SetProjectileVisual(ProjectileVisual projectileVisual)
     {
         turretCombat.SetProjectile(projectileVisual);
+    }
+
+    public void ClearProjectileVisual()
+    {
+        turretCombat.ClearProjectile();
     }
 
     public void SetAimFloor(bool aimFloor)
@@ -294,20 +316,57 @@ public class Turret : MonoBehaviour
         turretCombat.SetAimOrigin(aimOrigin);
     }
 
+    public void ClearAimOrigin()
+    {
+        turretCombat.ClearAimOrigin();
+    }
+
     public void SetTurretFireType(TurretFireType turretFireType)
     {
         turretCombat.SetFireType(turretFireType);
     }
+
+    public void ClearTurretFireType()
+    {
+        turretCombat.ClearFireType();
+    }
+
+    #endregion
+
+    #region BATTERY INITIALIZE
 
     public void SetTurretFireMode(TurretFireMode turretFireMode)
     {
         turretCombat.SetFireMode(turretFireMode);
     }
 
+    public void ClearTurretFireMode()
+    {
+        turretCombat.ClearFireMode();
+    }
+
+    #endregion
+
     private void RecalculateShotsPerMinute()
     {
         turretCombat.SetShotsPerMinute(turretStats.GetStatOfType(TurretStatType.ShotsPerMinute).GetCurrentFloatValue());
     }
+
+    #region AMMO INITIALIZE
+
+    public void AddProjectileEffect(ProjectileEffect projectileEffect)
+    {
+        if(!projectileEffects.Contains(projectileEffect))
+            projectileEffects.Add(projectileEffect);
+    }
+
+    public void RemoveProjectileEffect(ProjectileEffect projectileEffect)
+    {
+        if (projectileEffects.Contains(projectileEffect))
+            projectileEffects.Remove(projectileEffect);
+    }
+
+    #endregion
 }
 
 public enum TurretStatus

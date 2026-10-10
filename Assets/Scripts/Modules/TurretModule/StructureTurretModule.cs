@@ -11,4 +11,9 @@ public class StructureTurretModule : TurretModule
     {
         turret.SetTurretRotators(turretRotators);
     }
+
+    public override void RemoveFromTurret(Turret turret)
+    {
+        turret.ClearTurretRotators();
+    }
 }

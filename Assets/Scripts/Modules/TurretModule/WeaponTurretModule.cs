@@ -22,6 +22,14 @@ public class WeaponTurretModule : TurretModule
         SetTurretFireType(turret);
     }
 
+    public override void RemoveFromTurret(Turret turret)
+    {
+        RemoveMuzzleOrigins(turret);
+        ClearProjectileVisual(turret);
+        ClearAimOrigin(turret);
+        ClearTurretFireType(turret);
+    }
+
     private void InitializeMuzzleOrigins(Turret turret)
     {
         if (muzzleOrigins == null || muzzleOrigins.Count <= 0)
@@ -30,9 +38,22 @@ public class WeaponTurretModule : TurretModule
         turret.AddMuzzleOrigins(muzzleOrigins);
     }
 
+    private void RemoveMuzzleOrigins(Turret turret)
+    {
+        if (muzzleOrigins == null || muzzleOrigins.Count <= 0)
+            return;
+
+        turret.ClearMuzzleOrigins();
+    }
+
     private void SetProjectileVisual(Turret turret)
     {
         turret.SetProjectileVisual(WeaponModuleDefinition.ProjectileVisual);
+    }
+
+    private void ClearProjectileVisual(Turret turret)
+    {
+        turret.ClearProjectileVisual();
     }
 
     private void SetAimFloor(Turret turret)
@@ -45,8 +66,18 @@ public class WeaponTurretModule : TurretModule
         turret.SetAimOrigin(aimOrigin);
     }
 
+    private void ClearAimOrigin(Turret turret)
+    {
+        turret.ClearAimOrigin();
+    }
+
     private void SetTurretFireType(Turret turret)
     {
         turret.SetTurretFireType(WeaponModuleDefinition.FireType);
+    }
+
+    private void ClearTurretFireType(Turret turret)
+    {
+        turret.ClearTurretFireType();
     }
 }

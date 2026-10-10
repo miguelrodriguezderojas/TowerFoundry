@@ -41,7 +41,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7202484029167328978}
   - component: {fileID: 8125870087419212895}
-  - component: {fileID: 7392918102952440325}
+  - component: {fileID: 4672001921308241379}
   - component: {fileID: 5700941119146083285}
   - component: {fileID: 2420514039211812377}
   m_Layer: 0
@@ -99,7 +99,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &7392918102952440325
+--- !u!114 &4672001921308241379
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -108,10 +108,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 2898553110675061676}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 93862c779503f3f46ab2f90db3775f01, type: 3}
+  m_Script: {fileID: 11500000, guid: 0d6adba562320564cb87e5594fc24188, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TurretModule
-  holdableDefinition: {fileID: 11400000, guid: 6fe96dc01d1cc574f8a5ca8cb88a5787, type: 2}
+  m_EditorClassIdentifier: Assembly-CSharp::AmmoTurretModule
+  holdableDefinition: {fileID: 11400000, guid: d1420519c64ee954e90f399934f33324, type: 2}
   holdOffset: {fileID: 8442507617792294361}
   meshParent: {fileID: 1150833622156419548}
   isHeld: 0
@@ -120,7 +120,6 @@ MonoBehaviour:
   anchorages: []
   spawnParticles: {fileID: 8750093386568401063}
   itemPlacePreview: {fileID: 89179758444778644}
-  muzzleOrigins: []
 --- !u!114 &5700941119146083285
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -188,6 +188,11 @@ public class TurretModule : Holdable, IInteractable
     {
 
     }
+
+    public virtual void RemoveFromTurret(Turret turret)
+    {
+
+    }
 }
 
 public enum ModuleState 

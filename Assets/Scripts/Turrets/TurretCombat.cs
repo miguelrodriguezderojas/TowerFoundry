@@ -108,7 +108,7 @@ public class TurretCombat
 
     private void PerformShot()
     {
-        projectileShooter.Fire(ProjectileStatsFactory.GetProjectileStats(turret.turretStats, turret.projectileEffects), muzzleOrigins[0].position, muzzleOrigins[0].forward, 0);
+        projectileShooter.Fire(projectilesStats, muzzleOrigins[0].position, muzzleOrigins[0].forward, 0);
 
         shotPending = false;
     }
@@ -116,6 +116,11 @@ public class TurretCombat
     public void SetTurretRotators(List<TurretRotator> rotators)
     {
         turretAimer.SetRotators(rotators);
+    }
+
+    public void ClearTurretRotators()
+    {
+        turretAimer.ClearRotators();
     }
 
     public void ResetModules()
@@ -146,12 +151,22 @@ public class TurretCombat
         projectileShooter.SetProjectile(projectileVisual.BulletPrefab, turret.turretStats.GetStatOfType(TurretStatType.ShotsPerMinute).GetCurrentFloatValue(), 1, lifetime);
     }
 
+    public void ClearProjectile()
+    {
+        projectileShooter.ClearProjectile();
+    }
+
     public void AddMuzzleOrigins(List<Transform> muzzleOrigins)
     {
         if (muzzleOrigins == null || muzzleOrigins.Count <= 0)
             return;
 
         this.muzzleOrigins.AddRange(muzzleOrigins);
+    }
+
+    public void ClearMuzzleOrigins()
+    {
+        muzzleOrigins.Clear();
     }
 
     public void SetAimFloor(bool aimFloor)
@@ -164,6 +179,11 @@ public class TurretCombat
         turretAimer.SetAimOrigin(aimOrigin);
     }
 
+    public void ClearAimOrigin()
+    {
+        turretAimer.ClearAimOrigin();
+    }
+
     public void SetShotsPerMinute(float shotsPerMinute)
     {
         turretFireProvider.ShotsPerMinute = shotsPerMinute;
@@ -174,9 +194,19 @@ public class TurretCombat
         turretFireProvider.FireType = fireType;
     }
 
+    public void ClearFireType()
+    {
+        turretFireProvider.FireType = TurretFireType.None;
+    }
+
     public void SetFireMode(TurretFireMode fireMode)
     {
         turretFireProvider.FireMode = fireMode;
+    }
+
+    public void ClearFireMode()
+    {
+        turretFireProvider.FireMode = TurretFireMode.None;
     }
 
     public void OnDrawGizmos()
