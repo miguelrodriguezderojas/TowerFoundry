@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class Projectile : MonoBehaviour
@@ -68,8 +69,7 @@ public class Projectile : MonoBehaviour
 
         if(projectileStatsRuntime.remainingSeekings > 0)
         {
-            //redirect projectile
-            ReturnProjectile();
+            TryRedirectProjectile(hitData);
         }
         else
         {
@@ -98,5 +98,40 @@ public class Projectile : MonoBehaviour
         };
 
         return projectileStatsRuntime;
+    }
+
+    private void TryRedirectProjectile(ProjectileHitData hitData)
+    {
+        List<Enemy> candidates = new List<Enemy>();
+
+        EnemiesFinder.GetEnemiesInRadius(hitData.ImpactPoint, projectileStatsRuntime.seekingsRadius, LayerMaskUtilities.GetLayerMaskFromName("Enemy"), candidates);
+
+        Enemy candidate = candidates.FirstOrDefault(x => x != hitData.Enemy);
+
+        if (candidate == null)
+        {
+            ReturnProjectile();
+            Debug.Log("Return");
+        }
+        else
+        {
+            RedirectProjectile(candidate);
+            Debug.Log("Redirect");
+        }
+    }
+
+    private void RedirectProjectile(Enemy enemy)
+    {
+        hitter.ResetHitter();
+
+        Vector3 destination = enemy.GetInterceptPosition(transform.position, projectileStatsRuntime.projectileSpeed, false);
+
+        Vector3 direction = destination - transform.position;
+
+        transform.rotation = Quaternion.LookRotation(direction);
+
+        rb.linearVelocity = direction.normalized * projectileStatsRuntime.projectileSpeed;
+
+        projectileStatsRuntime.remainingSeekings--;
     }
 }

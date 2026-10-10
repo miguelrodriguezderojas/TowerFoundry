@@ -51,7 +51,8 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.Explosion))
         {
-            radius = turretStats.GetStatOfType(TurretStatType.ProjectileSize).GetCurrentFloatValue();
+            //radius = turretStats.GetStatOfType(TurretStatType.ProjectileSize).GetCurrentFloatValue();
+            radius = 1f;
         }
 
         return radius;
@@ -147,7 +148,8 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.Seeking))
         {
-            seekings = Mathf.RoundToInt((turretStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue()) * 0.1f);
+            //seekings = Mathf.RoundToInt((turretStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue()) * 0.1f);
+            seekings = 5;
         }
 
         return seekings;

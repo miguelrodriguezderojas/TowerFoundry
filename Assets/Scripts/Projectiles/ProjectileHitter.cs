@@ -24,15 +24,20 @@ public class ProjectileHitter : MonoBehaviour
 
     private void OnEnable()
     {
-        hasHit = false;
-        previousCenter = GetCenter();
-        collisionMask = impactLayers;
+        ResetHitter();
 
         for (int layer = 0; layer < 32; layer++)
         {
             if (layer == gameObject.layer || Physics.GetIgnoreLayerCollision(gameObject.layer, layer))
                 collisionMask &= ~(1 << layer);
         }
+    }
+
+    public void ResetHitter()
+    {
+        hasHit = false;
+        previousCenter = GetCenter();
+        collisionMask = impactLayers;
     }
 
     private void FixedUpdate()
