@@ -137,11 +137,7 @@ public class Turret : MonoBehaviour
             if (!PlayerInventory.Instance.RemoveForMount(turretModule)) 
                 return false;
 
-            turretModule.SetState(ModuleState.Mounted, this);
-
             turretBuilder.PlaceModule(turretModule);
-
-            turretModule.InitializeTurret(this);
 
             ApplyModuleStats(turretModule);
 
@@ -221,8 +217,6 @@ public class Turret : MonoBehaviour
     {
         if (turretModule == null || !GetTurretModules().Contains(turretModule)) 
             return;
-
-        turretCombat.ResetModules();
 
         turretBuilder.RemoveModule(turretModule);
 

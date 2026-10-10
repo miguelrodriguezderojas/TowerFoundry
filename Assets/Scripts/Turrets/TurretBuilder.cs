@@ -82,6 +82,10 @@ public class TurretBuilder
 
         turretModules.Add(turretModule);
 
+        turretModule.SetState(ModuleState.Mounted, turret);
+
+        turretModule.InitializeTurret(turret);
+
         turretAnchorages.AddRange(turretModule.GetAnchorages());
 
         anchorage.installedModule = turretModule;
@@ -115,6 +119,10 @@ public class TurretBuilder
 
     public bool HasAllRequiredModules()
     {
+        bool hasModules = false;
+
+        hasModules = turret.turretDefinition.requiredSlots.All(slot => GetModule(slot) != null);
+
         return turret.turretDefinition.requiredSlots.All(slot => GetModule(slot) != null);
     }
 
@@ -182,6 +190,8 @@ public class TurretBuilder
         }
 
         turretModules.Remove(turretModule);
+
+        turretModule.RemoveFromTurret(turret);
 
         foreach (Anchorage anchorage in turretModule.GetAnchorages())
         {
