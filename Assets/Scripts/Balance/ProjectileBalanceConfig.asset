@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b46771c9b95bcf5458f8d8c3af0cd06d, type: 3}
+  m_Name: ProjectileBalanceConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileBalanceConfig
+  explosionDamage:
+    multiplier: 0.75
+    minValue: 0
+    maxValue: 9999
+  explosionRadius:
+    multiplier: 0.5
+    baseValue: 0.5
+  dotDamage:
+    multiplier: 0.25
+    minValue: 0
+    maxValue: Infinity
+  dotDuration: 9999
+  slow:
+    multiplier: 0.01
+    minValue: 0
+    maxValue: 0.75
+  slowDuration: 5
+  aoeRadius:
+    multiplier: 0.8
+    baseValue: 0.5
+  aoeDuration: 5
+  seekings:
+    multiplier: 0.1
+    minValue: 1
+    maxValue: 5
+  seekingRadius:
+    multiplier: 1
+    baseValue: 1

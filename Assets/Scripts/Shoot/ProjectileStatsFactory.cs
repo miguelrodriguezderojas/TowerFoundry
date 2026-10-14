@@ -1,9 +1,17 @@
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 public static class ProjectileStatsFactory
 {
+    private static ProjectileBalanceConfig balanceConfig;
+
+    public static void Initialize(ProjectileBalanceConfig config)
+    {
+        balanceConfig = config;
+    }
+
     public static ProjectileStats GetProjectileStats(TurretStats turretStats, List<ProjectileEffect> projectileEffects)
     {
         ProjectileStats fireStats = new ProjectileStats();
@@ -51,8 +59,9 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.Explosion))
         {
-            //radius = turretStats.GetStatOfType(TurretStatType.ProjectileSize).GetCurrentFloatValue();
-            radius = 1f;
+            float power = turretStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue();
+
+            radius = balanceConfig.explosionRadius.Evaluate(power);
         }
 
         return radius;
@@ -64,7 +73,9 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.Explosion))
         {
-            damage = turretStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue();
+            float power = turretStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue();
+
+            damage = balanceConfig.explosionDamage.Evaluate(power);
         }
 
         return damage;
@@ -76,7 +87,9 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.AoE))
         {
-            aoeRadius = turretStats.GetStatOfType(TurretStatType.ProjectileSize).GetCurrentFloatValue();
+            float power = turretStats.GetStatOfType(TurretStatType.ProjectileSize).GetCurrentFloatValue();
+
+            aoeRadius = balanceConfig.aoeRadius.Evaluate(power);
         }
 
         return aoeRadius;
@@ -88,7 +101,7 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.AoE))
         {
-            aoeDuration = 5f;
+            aoeDuration = balanceConfig.aoeDuration;
         }
 
         return aoeDuration;
@@ -100,7 +113,9 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.Slow))
         {
-            slow = turretStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue();
+            float power = turretStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue();
+
+            slow = balanceConfig.slow.Evaluate(power);
         }
 
         return slow;
@@ -112,7 +127,7 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.Slow))
         {
-            slowDuration = 5f;
+            slowDuration = balanceConfig.slowDuration;
         }
 
         return slowDuration;
@@ -124,7 +139,9 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.DoT))
         {
-            dot = turretStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue();
+            float power = turretStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue();
+
+            dot = balanceConfig.dotDamage.Evaluate(power);
         }
 
         return dot;
@@ -136,7 +153,7 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.DoT))
         {
-            dotDuration = 5f;
+            dotDuration = balanceConfig.dotDuration;
         }
 
         return dotDuration;
@@ -148,8 +165,9 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.Seeking))
         {
-            //seekings = Mathf.RoundToInt((turretStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue()) * 0.1f);
-            seekings = 5;
+            float power = Mathf.RoundToInt((turretStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue()) * 0.1f);
+
+            seekings = Mathf.RoundToInt(balanceConfig.seekings.Evaluate(power));
         }
 
         return seekings;
@@ -161,7 +179,9 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.Seeking))
         {
-            seekingRadius = turretStats.GetStatOfType(TurretStatType.ProjectileSize).GetCurrentFloatValue();
+            float power = turretStats.GetStatOfType(TurretStatType.ProjectileSize).GetCurrentFloatValue();
+
+            seekingRadius = balanceConfig.seekingRadius.Evaluate(power);
         }
 
         return seekingRadius;
