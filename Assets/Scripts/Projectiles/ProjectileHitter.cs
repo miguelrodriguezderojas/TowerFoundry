@@ -110,6 +110,8 @@ public class ProjectileHitter : MonoBehaviour
         if (hasHit)
             return;
 
+        Debug.Log("Hit");
+
         // Subscribers can immediately return this projectile to its pool.
         hasHit = true;
         Enemy enemy = other.GetComponentInParent<Enemy>();

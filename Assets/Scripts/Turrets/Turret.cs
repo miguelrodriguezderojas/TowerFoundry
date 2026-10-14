@@ -137,11 +137,11 @@ public class Turret : MonoBehaviour
             if (!PlayerInventory.Instance.RemoveForMount(turretModule)) 
                 return false;
 
-            turretBuilder.PlaceModule(turretModule);
-
             ApplyModuleStats(turretModule);
 
             ClearPreviewModuleStats();
+
+            turretBuilder.PlaceModule(turretModule);
 
             if (IsTurretCompleted())
             {

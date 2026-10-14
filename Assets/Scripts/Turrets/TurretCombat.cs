@@ -146,7 +146,7 @@ public class TurretCombat
 
     public void SetProjectile(ProjectileVisual projectileVisual)
     {
-        float lifetime = turret.turretStats.GetStatOfType(TurretStatType.ProjectileSpeed).GetCurrentFloatValue() / turret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentFloatValue();
+        float lifetime = turret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentFloatValue() / turret.turretStats.GetStatOfType(TurretStatType.ProjectileSpeed).GetCurrentFloatValue();
 
         projectileShooter.SetProjectile(projectileVisual.BulletPrefab, turret.turretStats.GetStatOfType(TurretStatType.ShotsPerMinute).GetCurrentFloatValue(), 1, lifetime);
     }

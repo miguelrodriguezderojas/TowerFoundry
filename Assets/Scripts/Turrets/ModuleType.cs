@@ -5,5 +5,6 @@ public enum ModuleType
     Weapon,
     Battery,
     Ammunition,
-    CPU
+    CPU,
+    Barrel
 }

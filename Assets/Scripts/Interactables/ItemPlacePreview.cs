@@ -39,16 +39,18 @@ public class ItemPlacePreview : MonoBehaviour
 
     private void PlacePreview(Transform transform, Material material)
     {
-        this.transform.parent = null;
-
         foreach (MeshRenderer mr in meshRenderers)
         {
             mr.material = material;
         }
 
-        this.transform.position = transform.position;
-        this.transform.rotation = transform.rotation;
+        this.transform.SetParent(transform, false);
+
+        this.transform.localPosition = originalParent.localPosition;
+        this.transform.localRotation = originalParent.localRotation;
         this.transform.localScale = Vector3.one;
+
+        this.transform.SetParent(null, true);
 
         meshParent.SetActive(true);
 
