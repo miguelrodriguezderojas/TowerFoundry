@@ -59,7 +59,7 @@ public static class ProjectileStatsFactory
 
         if (projectileEffects.Contains(ProjectileEffect.Explosion))
         {
-            float power = turretStats.GetStatOfType(TurretStatType.ProjectilePower).GetCurrentFloatValue();
+            float power = turretStats.GetStatOfType(TurretStatType.ProjectileSize).GetCurrentFloatValue();
 
             radius = balanceConfig.explosionRadius.Evaluate(power);
         }

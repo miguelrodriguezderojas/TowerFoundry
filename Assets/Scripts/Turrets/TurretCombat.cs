@@ -56,7 +56,8 @@ public class TurretCombat
 
         turretFireProvider.OnShot += HandleShotRequest;
 
-        this.turret.OnTurretUpdated += HandleTurretUpdated;
+        this.turret.OnModuleInstalled += HandleModuleInstalled;
+        this.turret.OnModuleUninstalled += HandleModuleUninstalled;
     }
 
     public void Tick()
@@ -138,9 +139,25 @@ public class TurretCombat
         currentTarget = null;
     }
 
-    private void HandleTurretUpdated()
+    private void HandleModuleInstalled()
+    {
+        UpdateTurretCoverage();
+        UpdateProjectileStats();
+    }
+
+    private void HandleModuleUninstalled()
+    {
+        UpdateTurretCoverage();
+        UpdateProjectileStats();
+    }
+
+    private void UpdateTurretCoverage()
     {
         coverage = turret.GetAttackCoverage();
+    }
+
+    private void UpdateProjectileStats()
+    {
         projectilesStats = ProjectileStatsFactory.GetProjectileStats(turret.turretStats, turret.projectileEffects);
     }
 

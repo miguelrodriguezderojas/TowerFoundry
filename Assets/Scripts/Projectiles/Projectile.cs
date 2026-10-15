@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -30,6 +31,7 @@ public class Projectile : MonoBehaviour
     private void Awake()
     {
         projectileImpactResolver = new ProjectileImpactResolver();
+        hitter.SetIgnoredEnemies(hitTargets);
     }
 
     public virtual void Initialize(Vector3 origin, Vector3 direction, ProjectileStats projectileStats)
@@ -65,6 +67,10 @@ public class Projectile : MonoBehaviour
     
     private void HandleOnProjectileHit(ProjectileHitData hitData)
     {
+        if (hitData.Enemy != null)
+            if(!hitTargets.Contains(hitData.Enemy))
+                hitTargets.Add(hitData.Enemy);
+
         projectileImpactResolver.ResolveImpact(projectileStatsRuntime, hitData, explosionPrefab, aoePrefab);
 
         if(projectileStatsRuntime.remainingSeekings > 0)
@@ -106,24 +112,44 @@ public class Projectile : MonoBehaviour
 
         EnemiesFinder.GetEnemiesInRadius(hitData.ImpactPoint, projectileStatsRuntime.seekingsRadius, LayerMaskUtilities.GetLayerMaskFromName("Enemy"), candidates);
 
-        Enemy candidate = candidates.FirstOrDefault(x => x != hitData.Enemy);
+        Enemy candidate = candidates.FirstOrDefault(enemy => enemy != null && enemy.IsAlive && !hitTargets.Contains(enemy));
 
         if (candidate == null)
         {
             ReturnProjectile();
-            Debug.Log("Return");
         }
         else
         {
-            RedirectProjectile(candidate);
-            Debug.Log("Redirect");
+            StartCoroutine(RedirectProjectile(candidate));
         }
     }
 
-    private void RedirectProjectile(Enemy enemy)
+    private IEnumerator RedirectProjectile(Enemy enemy)
+    {
+        StopProjectile();
+
+        projectileStatsRuntime.remainingSeekings--;
+
+        yield return new WaitForSeconds(0.5f);
+
+        if (enemy == null || !enemy.IsAlive)
+        {
+            ReturnProjectile();
+            yield break;
+        }
+
+        AcquireTarget(enemy);
+    }
+
+    private void StopProjectile()
     {
         hitter.ResetHitter();
 
+        rb.linearVelocity = Vector3.zero;
+    }
+
+    private void AcquireTarget(Enemy enemy)
+    {
         Vector3 destination = enemy.GetInterceptPosition(transform.position, projectileStatsRuntime.projectileSpeed, false);
 
         Vector3 direction = destination - transform.position;
@@ -131,7 +157,5 @@ public class Projectile : MonoBehaviour
         transform.rotation = Quaternion.LookRotation(direction);
 
         rb.linearVelocity = direction.normalized * projectileStatsRuntime.projectileSpeed;
-
-        projectileStatsRuntime.remainingSeekings--;
     }
 }

@@ -27,6 +27,9 @@ public class Turret : MonoBehaviour
     public event Action OnTurretUpdated;
     public event Action OnUnlockStateChanged;
 
+    public event Action OnModuleInstalled;
+    public event Action OnModuleUninstalled;
+
     private TurretStatus turretStatus = TurretStatus.Blocked;
 
     [SerializeField]
@@ -152,6 +155,8 @@ public class Turret : MonoBehaviour
 
             OnTurretUpdated?.Invoke();
 
+            OnModuleInstalled?.Invoke();
+
             return true;
         }
 
@@ -230,6 +235,8 @@ public class Turret : MonoBehaviour
         }
 
         OnTurretUpdated?.Invoke();
+
+        OnModuleUninstalled?.Invoke();
     }
 
     public int GetTotalRepairCost()

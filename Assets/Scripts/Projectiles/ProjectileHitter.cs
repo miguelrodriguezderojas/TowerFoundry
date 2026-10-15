@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ProjectileHitter : MonoBehaviour
@@ -14,6 +15,13 @@ public class ProjectileHitter : MonoBehaviour
     private int collisionMask;
     private bool hasHit;
     private Vector3 previousCenter;
+
+    private HashSet<Enemy> ignoredEnemies;
+
+    public void SetIgnoredEnemies(HashSet<Enemy> enemies)
+    {
+        ignoredEnemies = enemies;
+    }
 
     private void Awake()
     {
@@ -110,11 +118,14 @@ public class ProjectileHitter : MonoBehaviour
         if (hasHit)
             return;
 
-        Debug.Log("Hit");
-
         // Subscribers can immediately return this projectile to its pool.
-        hasHit = true;
+        
         Enemy enemy = other.GetComponentInParent<Enemy>();
+
+        if (enemy != null && ignoredEnemies != null && ignoredEnemies.Contains(enemy))
+            return;
+
+        hasHit = true;
 
         if (enemy == null)
             RefineSurfaceContact(other, ref point, ref normal);
