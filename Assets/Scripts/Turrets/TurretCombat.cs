@@ -69,14 +69,7 @@ public class TurretCombat
         {
             nextEnemySearch = Time.time + EnemySearchInterval;
 
-            if (currentTarget == null)
-            {
-                currentTarget = targetFinder.AcquireNewTarget(coverage.Range, coverage.Angle);
-                if (currentTarget != null)
-                {
-                    currentTarget.OnDead += HandleCurrentTargetDeath;
-                }
-            }
+            FindNewTarget();
         } 
             
         if (currentTarget != null)
@@ -100,6 +93,21 @@ public class TurretCombat
         }
 
         
+    }
+
+    private void FindNewTarget()
+    {
+        if (currentTarget != null)
+        {
+            currentTarget.OnDead -= HandleCurrentTargetDeath;
+        }
+
+        currentTarget = targetFinder.AcquireNewTarget(coverage.Range, coverage.Angle);
+
+        if (currentTarget != null)
+        {
+            currentTarget.OnDead += HandleCurrentTargetDeath;
+        }
     }
 
     private void HandleShotRequest()
