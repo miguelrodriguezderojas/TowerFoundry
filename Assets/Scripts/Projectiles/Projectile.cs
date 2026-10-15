@@ -91,7 +91,7 @@ public class Projectile : MonoBehaviour
             directDamage = projectileStats.directDamage,
             explosionRadius = projectileStats.explosionRadius,
             explosionDamage = projectileStats.explosionDamage,
-            aoeRadius = projectileStats.aoeDuration,
+            aoeRadius = projectileStats.aoeRadius,
             aoeDuration = projectileStats.aoeDuration,
             slow = projectileStats.slow,
             slowDuration = projectileStats.slowDuration,
