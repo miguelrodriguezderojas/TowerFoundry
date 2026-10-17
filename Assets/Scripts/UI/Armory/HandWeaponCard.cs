@@ -47,7 +47,7 @@ public class HandWeaponCard : MonoBehaviour
         var names = new List<string>();
         if (tree != null && State == WeaponTechTreeItemState.Locked)
             foreach (var prerequisite in tree.GetMissingPrerequisites(Item))
-                names.Add(prerequisite.Weapon.weaponName.ToUpperInvariant());
+                names.Add(prerequisite.Weapon.HoldableName.ToUpperInvariant());
         requirementsText = names.Count > 0 ? "REQUIRES: " + string.Join(" + ", names) : "TECHNOLOGY UNAVAILABLE";
         RefreshAvailability(availableBalance, inventoryIsFull);
     }
@@ -64,8 +64,8 @@ public class HandWeaponCard : MonoBehaviour
         availableBalance = balance;
         inventoryIsFull = inventoryFull;
         var definition = Definition;
-        weaponIcon.sprite = definition != null ? definition.icon : null;
-        weaponName.text = definition != null ? definition.weaponName : "WEAPON";
+        weaponIcon.sprite = definition != null ? definition.HoldableSprite : null;
+        weaponName.text = definition != null ? definition.HoldableName : "WEAPON";
         weaponPrice.text = !IsLocked && definition != null ? definition.price.ToString() : string.Empty;
         bool affordable = definition != null && definition.price >= 0 && balance >= definition.price;
         weaponButton.interactable = !IsLocked && definition != null && !equipped && (owned || affordable && !inventoryFull);

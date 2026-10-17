@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d58765e15859dd34aa1cb5e38d1d0be4, type: 3}
   m_Name: RocketLauncherDefinition
   m_EditorClassIdentifier: Assembly-CSharp::HandWeaponDefinition
-  weaponName: Rocket Launcher
-  icon: {fileID: 21300000, guid: 2ed3438f6f5b2ce4fa323f15185d7e29, type: 3}
+  HoldableName: Rocket Launcher
+  HoldableSprite: {fileID: 21300000, guid: 2ed3438f6f5b2ce4fa323f15185d7e29, type: 3}
+  HoldableType: 0
   price: 300
   fireMode: 0
   magazineSize: 1
@@ -35,9 +36,7 @@ MonoBehaviour:
     slowAmount: 0
     slowDuration: 0
     stunDuration: 0
-  hitTypes:
-  - {fileID: 11400000, guid: 3b5a9d3c8f2dcc548aee54c2e92eab40, type: 2}
-  hitEffects: []
+  hitEffects: 
   targetLayers:
     serializedVersion: 2
     m_Bits: 256

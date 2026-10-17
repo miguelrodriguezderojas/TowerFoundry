@@ -26,12 +26,6 @@ public abstract class HandWeapon : Holdable, IInteractable
 
     public event Action<float> OnReloadProgress;
 
-//    protected bool FireProjectile(Vector3 position, Vector3 direction) =>
-//shooter.Fire(definition.projectileDefinition, definition.fireStats, definition.hitTypes,
-//            definition.hitEffects, position, direction, definition.targetLayers, transform.root);
-
-    //protected virtual void OnDestroy() => shooter.Dispose();
-
     protected float ShotInterval => 60f / definition.fireStats.shotsPerMinute;
 
     private Camera playerCamera;
@@ -57,6 +51,15 @@ public abstract class HandWeapon : Holdable, IInteractable
     public override void UnbindEvents()
     {
         InputManager.Instance.Actions.Player.Reload.performed -= HandleReloadRequest;
+    }
+
+    protected abstract bool Shoot(Player player);
+
+    protected bool FireProjectile(Vector3 position, Vector3 direction)
+    {
+        //shooter.Fire();
+
+        return true;
     }
 
     private void HandleReloadRequest(UnityEngine.InputSystem.InputAction.CallbackContext context)
@@ -183,8 +186,6 @@ public abstract class HandWeapon : Holdable, IInteractable
 
         return true;
     }
-
-    protected abstract bool Shoot(Player player);
 
     private void StartBurst(Player player)
     {

@@ -48,14 +48,14 @@ public class EquippedWeaponCard : MonoBehaviour
         if (weapon == null) return;
         if (isActiveAndEnabled) BindWeapon();
 
-        weaponIcon.sprite = weapon.GetHandWeaponDefinition().icon;
+        weaponIcon.sprite = weapon.GetHandWeaponDefinition().HoldableSprite;
 
         weaponSlot.text = $"SLOT {weapon.inventorySlotIndex + 1:00}";
 
         magazineSize.text = $"+{weapon.GetHandWeaponDefinition().magazineSize} ROUNDS / MAG";
 
         magazinePrice.text = weapon.GetHandWeaponDefinition().magazinePrice.ToString();
-        if (weaponName != null) weaponName.text = weapon.GetHandWeaponDefinition().weaponName;
+        if (weaponName != null) weaponName.text = weapon.GetHandWeaponDefinition().HoldableName;
         RefreshAmmo();
         RefreshAvailability(PlayerEconomy.Instance != null ? PlayerEconomy.Instance.AvailableBalance : 0);
     }

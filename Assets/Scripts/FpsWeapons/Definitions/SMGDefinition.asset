@@ -10,24 +10,25 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d58765e15859dd34aa1cb5e38d1d0be4, type: 3}
-  m_Name: SniperDefinition
+  m_Name: SMGDefinition
   m_EditorClassIdentifier: Assembly-CSharp::HandWeaponDefinition
-  weaponName: Sniper
-  icon: {fileID: 21300000, guid: 2deb8ac4cb7e7e749afbae234b249a88, type: 3}
-  price: 250
-  fireMode: 0
-  magazineSize: 5
-  magazinePrice: 20
-  startingAmmo: 10
-  reloadTime: 3
-  prefab: {fileID: 2578812986397613079, guid: 85afc9fa6b216a046aa4525ad3a43819, type: 3}
+  HoldableName: SMG
+  HoldableSprite: {fileID: 21300000, guid: edfd473f27fabf64dae0ef846e0d60dd, type: 3}
+  HoldableType: 0
+  price: 150
+  fireMode: 1
+  magazineSize: 30
+  magazinePrice: 30
+  startingAmmo: 60
+  reloadTime: 2
+  prefab: {fileID: 781980888576765214, guid: 740a7a32183bdd54ba3daa643b54b74e, type: 3}
   projectileDefinition: {fileID: 11400000, guid: 5415bff7a4ad81b47b7935ba3db0ad3d, type: 2}
   fireStats:
-    shotsPerMinute: 100
-    range: 200
-    projectileSpeed: 150
-    projectilePiercings: 3
-    directDamage: 100
+    shotsPerMinute: 900
+    range: 100
+    projectileSpeed: 80
+    projectilePiercings: 0
+    directDamage: 30
     explosionDamage: 0
     explosionRadius: 0
     dotDamage: 0
@@ -35,10 +36,8 @@ MonoBehaviour:
     slowAmount: 0
     slowDuration: 0
     stunDuration: 0
-  hitTypes:
-  - {fileID: 11400000, guid: b9b173449304c2341b4369ab3c5952d9, type: 2}
-  hitEffects: []
+  hitEffects: 
   targetLayers:
     serializedVersion: 2
     m_Bits: 256
-  shotSfx: {fileID: 11400000, guid: 32db7c037e9f7874fb951280fe4dc366, type: 2}
+  shotSfx: {fileID: 11400000, guid: 26422f54cfe159d478fd61be55fa67e8, type: 2}

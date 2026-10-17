@@ -219,7 +219,7 @@ public sealed class ResearchUnlockManager : MonoBehaviour
             {
                 var weapon = item.Weapon;
                 Add(new ResearchUnlockOption(Identity(weapon, ResearchUnlockType.Weapon), ResearchUnlockType.Weapon,
-                    weapon.weaponName, "Unlock this weapon for purchase at the armory.", weapon.icon,
+                    weapon.HoldableName, "Unlock this weapon for purchase at the armory.", weapon.HoldableSprite,
                     $"{weapon.fireMode} / Magazine: {weapon.magazineSize}",
                     () => weaponTechTree != null && item != null && weaponTechTree.GetItemState(item) == WeaponTechTreeItemState.Available,
                     () => weaponTechTree.Unlock(item)));

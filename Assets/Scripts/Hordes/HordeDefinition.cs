@@ -90,10 +90,12 @@ public class HordeDefinition : ScriptableObject
     }
 }
 
+[Serializable]
 public class EntryData
 {
     public SpawnDirection direction;
 
+    [SerializeField]
     public Dictionary<EnemyDefinition, int> EnemiesDictionary = new Dictionary<EnemyDefinition, int>();
 
     public void RegisterEnemies(EnemyDefinition enemyDefinition, int amount)

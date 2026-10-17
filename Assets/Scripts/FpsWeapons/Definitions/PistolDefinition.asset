@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d58765e15859dd34aa1cb5e38d1d0be4, type: 3}
   m_Name: PistolDefinition
   m_EditorClassIdentifier: Assembly-CSharp::HandWeaponDefinition
-  weaponName: Pistol
-  icon: {fileID: 21300000, guid: 3bec7ecea43ebff4ba224c0c54b8f576, type: 3}
+  HoldableName: Pistol
+  HoldableSprite: {fileID: 21300000, guid: 3bec7ecea43ebff4ba224c0c54b8f576, type: 3}
+  HoldableType: 0
   price: 100
   fireMode: 0
   magazineSize: 12
@@ -35,9 +36,7 @@ MonoBehaviour:
     slowAmount: 0
     slowDuration: 0
     stunDuration: 0
-  hitTypes:
-  - {fileID: 11400000, guid: b9b173449304c2341b4369ab3c5952d9, type: 2}
-  hitEffects: []
+  hitEffects: 
   targetLayers:
     serializedVersion: 2
     m_Bits: 256

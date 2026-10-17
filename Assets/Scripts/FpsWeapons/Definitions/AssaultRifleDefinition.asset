@@ -10,24 +10,25 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d58765e15859dd34aa1cb5e38d1d0be4, type: 3}
-  m_Name: SMGDefinition
+  m_Name: AssaultRifleDefinition
   m_EditorClassIdentifier: Assembly-CSharp::HandWeaponDefinition
-  weaponName: SMG
-  icon: {fileID: 21300000, guid: edfd473f27fabf64dae0ef846e0d60dd, type: 3}
-  price: 150
+  HoldableName: Assault Rifle
+  HoldableSprite: {fileID: 21300000, guid: fbeb9b7603686a641832773eb0af327f, type: 3}
+  HoldableType: 0
+  price: 200
   fireMode: 1
   magazineSize: 30
-  magazinePrice: 30
+  magazinePrice: 40
   startingAmmo: 60
-  reloadTime: 2
-  prefab: {fileID: 781980888576765214, guid: 740a7a32183bdd54ba3daa643b54b74e, type: 3}
+  reloadTime: 3
+  prefab: {fileID: 1466788357918379177, guid: 4bd81bf90b41f23478ec7eb0af0b755c, type: 3}
   projectileDefinition: {fileID: 11400000, guid: 5415bff7a4ad81b47b7935ba3db0ad3d, type: 2}
   fireStats:
-    shotsPerMinute: 900
+    shotsPerMinute: 600
     range: 100
     projectileSpeed: 80
     projectilePiercings: 0
-    directDamage: 30
+    directDamage: 40
     explosionDamage: 0
     explosionRadius: 0
     dotDamage: 0
@@ -35,10 +36,8 @@ MonoBehaviour:
     slowAmount: 0
     slowDuration: 0
     stunDuration: 0
-  hitTypes:
-  - {fileID: 11400000, guid: b9b173449304c2341b4369ab3c5952d9, type: 2}
-  hitEffects: []
+  hitEffects: 
   targetLayers:
     serializedVersion: 2
     m_Bits: 256
-  shotSfx: {fileID: 11400000, guid: 26422f54cfe159d478fd61be55fa67e8, type: 2}
+  shotSfx: {fileID: 11400000, guid: 932574e054815e3439e047180c9debed, type: 2}

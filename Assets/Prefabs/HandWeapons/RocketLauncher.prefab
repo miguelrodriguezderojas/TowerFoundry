@@ -379,26 +379,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5ab505a6c32bd4418dcaa98c7f3bede, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallisticHandWeapon
-  itemIcon: {fileID: 0}
+  holdableDefinition: {fileID: 11400000, guid: d81838132e94db843be1653538e118d3, type: 2}
   holdOffset: {fileID: 7675348841493434055}
-  holdableMask:
-    serializedVersion: 2
-    m_Bits: 32768
-  defaultMask:
-    serializedVersion: 2
-    m_Bits: 1
   meshParent: {fileID: 3370584451035203432}
   isHeld: 0
   interactionCollider: {fileID: 7045497888021444692}
   inventorySlotIndex: 0
-  holdableType: 0
-  InventoryName: Rocket Launcher
   definition: {fileID: 11400000, guid: d81838132e94db843be1653538e118d3, type: 2}
   muzzle: {fileID: 1114557555740904849}
   aimLayers:
     serializedVersion: 2
     m_Bits: 16648
-  shotSfx: {fileID: 11400000, guid: 83eb021181f221343aca195e240d5bcf, type: 2}
 --- !u!114 &8462381702981830616
 MonoBehaviour:
   m_ObjectHideFlags: 0

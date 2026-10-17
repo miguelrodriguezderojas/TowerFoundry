@@ -89,6 +89,8 @@ public class Enemy : MonoBehaviour, IDamageable
 
         health = new EnemyHealth(this);
 
+        enemyAnimator = new EnemyAnimator(this);
+
         enemyCombat.OnTargetAcquired += HandleTargetAcquired;
 
         enemyCombat.OnAttackStarted += HandleOnAttackStarted;

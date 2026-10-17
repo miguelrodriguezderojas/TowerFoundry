@@ -622,26 +622,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5ab505a6c32bd4418dcaa98c7f3bede, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallisticHandWeapon
-  itemIcon: {fileID: 0}
+  holdableDefinition: {fileID: 11400000, guid: e79781c93918ccb42957b95039e04349, type: 2}
   holdOffset: {fileID: 3742232170577518317}
-  holdableMask:
-    serializedVersion: 2
-    m_Bits: 32768
-  defaultMask:
-    serializedVersion: 2
-    m_Bits: 1
   meshParent: {fileID: 1852426968064888739}
   isHeld: 0
   interactionCollider: {fileID: 3457368803464359265}
   inventorySlotIndex: 0
-  holdableType: 0
-  InventoryName: Sniper
   definition: {fileID: 11400000, guid: e79781c93918ccb42957b95039e04349, type: 2}
   muzzle: {fileID: 7346382240400643262}
   aimLayers:
     serializedVersion: 2
     m_Bits: 16648
-  shotSfx: {fileID: 11400000, guid: 32db7c037e9f7874fb951280fe4dc366, type: 2}
 --- !u!1 &6661195981809224683
 GameObject:
   m_ObjectHideFlags: 0

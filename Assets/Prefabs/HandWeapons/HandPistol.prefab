@@ -288,26 +288,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5ab505a6c32bd4418dcaa98c7f3bede, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PistolHandWeapon
-  itemIcon: {fileID: 0}
+  holdableDefinition: {fileID: 11400000, guid: 199d5f5ec498f9e4aa9c670a84d10f66, type: 2}
   holdOffset: {fileID: 2310434704385533373}
-  holdableMask:
-    serializedVersion: 2
-    m_Bits: 32768
-  defaultMask:
-    serializedVersion: 2
-    m_Bits: 1
   meshParent: {fileID: 4250413253754893303}
   isHeld: 0
   interactionCollider: {fileID: 814831842256966740}
   inventorySlotIndex: 0
-  holdableType: 0
-  InventoryName: Handgun
   definition: {fileID: 11400000, guid: 199d5f5ec498f9e4aa9c670a84d10f66, type: 2}
   muzzle: {fileID: 5435704825602886524}
   aimLayers:
     serializedVersion: 2
     m_Bits: 16648
-  shotSfx: {fileID: 11400000, guid: 47ea914c7ac6e5c4abc84360e60368c6, type: 2}
 --- !u!1 &3452318635176521528
 GameObject:
   m_ObjectHideFlags: 0

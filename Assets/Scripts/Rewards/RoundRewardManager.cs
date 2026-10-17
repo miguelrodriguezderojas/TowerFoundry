@@ -161,8 +161,8 @@ public sealed class RoundRewardManager : MonoBehaviour
         {
             if (weapon == null || weapon.prefab == null) continue;
             yield return new RoundReward("weapon:" + weapon.GetEntityId(), RoundRewardType.Weapon,
-                weapon.weaponName, "Receive this weapon for free. No unlock required to use.",
-                weapon.icon, "FPS Weapon", weapon.weaponName,
+                weapon.HoldableName, "Receive this weapon for free. No unlock required to use.",
+                weapon.HoldableSprite, "FPS Weapon", weapon.HoldableName,
                 $"{weapon.fireMode}  /  Magazine: {weapon.magazineSize}\nDamage: {weapon.fireStats.directDamage:N0}  /  Range: {weapon.fireStats.range:N0}\nNo inventory slots free: receive it close to you.", "W",
                 () => weapon != null && PlayerInventory.Instance != null && PlayerInventory.Instance.TryGrantItem(weapon.prefab));
         }
