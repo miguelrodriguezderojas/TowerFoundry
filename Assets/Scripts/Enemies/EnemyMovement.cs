@@ -1,119 +1,160 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UIElements;
 
 public sealed class EnemyMovement
 {
-    private readonly NavMeshAgent agent;
-    private readonly EnemyDefinition definition;
-    private readonly List<MovementSlow> slows = new();
-    private float stunnedUntil;
+    private NavMeshAgent agent;
+    private Enemy enemy;
 
-    private struct MovementSlow
-    {
-        public float Amount;
-        public float ExpiresAt;
-    }
+    private List<MovementSlow> slows = new();
+
+    private MovementSlow strongestSlow;
 
     public NavMeshAgent Agent => agent;
-    public Vector3 Velocity => agent == null ? Vector3.zero : agent.velocity;
 
-    private bool isStunned = false;
-    public bool IsStunned => isStunned;
+    public Vector3 Velocity => agent.velocity;
 
-    public EnemyMovement(NavMeshAgent agent, EnemyDefinition definition)
+    private SpawnDirection spawnDirection;
+
+    public SpawnDirection SpawnDirection => spawnDirection;
+
+    private Vector3 currentDestination;
+
+    public Vector3 CurrentDestination => currentDestination;
+
+    public EnemyMovement(Enemy enemy, SpawnDirection spawnDirection)
     {
-        this.agent = agent;
-        this.definition = definition;
-        Reset();
+        this.enemy = enemy;
+
+        this.agent = enemy.Agent;
+
+        this.spawnDirection = spawnDirection;
+
+        currentDestination = Vector3.zero;
+
+        Stop();
     }
 
-    public void Reset()
+    public void Tick()
     {
-        slows.Clear();
-        stunnedUntil = 0f;
-        isStunned = false;
-        if (agent == null || definition == null) return;
-        agent.speed = definition.moveSpeed;
-        if (agent.isActiveAndEnabled && agent.isOnNavMesh)
-        {
-            agent.ResetPath();
-            agent.velocity = Vector3.zero;
-            agent.isStopped = false;
-        }
-    }
+        if (strongestSlow == null)
+            return;
 
-    public void Update(float time)
-    {
-        if (agent == null || definition == null) return;
+        if(strongestSlow.ExpiresAt <= Time.time)
+        {
+            slows.Remove(strongestSlow);
 
-        float strongest = 0f;
-        for (int i = slows.Count - 1; i >= 0; i--)
-        {
-            if (slows[i].ExpiresAt <= time)
-                slows.RemoveAt(i);
-            else
-                strongest = Mathf.Max(strongest, slows[i].Amount);
-        }
+            strongestSlow = FindStrongestSlow();
 
-        if(time < stunnedUntil)
-        {
-            agent.speed = 0f;
-        }
-        else
-        {
-            agent.speed = definition.moveSpeed * (1f - strongest);
-            isStunned = false;
+            if(strongestSlow != null)
+            {
+                ApplyStrongestSlow();
+            }
         }
     }
 
     public void SetDestination(Vector3 destination)
     {
-        if (agent == null || !agent.isOnNavMesh) return;
+        if (agent == null || !agent.isOnNavMesh) 
+            return;
         agent.isStopped = false;
         agent.SetDestination(destination);
     }
 
     public void Stop()
     {
-        if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh) return;
+        if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh) 
+            return;
         agent.isStopped = true;
         agent.ResetPath();
     }
 
-    public void Resume()
+    public void AddSlowMovement(MovementSlow slow)
     {
-        if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh) agent.isStopped = false;
+        slows.Add(slow);
+
+        if (strongestSlow == null || strongestSlow.Amount < slow.Amount)
+            SetStrongestSlow(slow);
     }
 
-    public bool IsWithinRange(Vector3 targetPosition, float range)
+    private void SetStrongestSlow(MovementSlow slow)
     {
-        Vector3 offset = targetPosition - agent.transform.position;
-        offset.y = 0f;
-        return offset.sqrMagnitude <= range * range;
+        strongestSlow = slow;
+
+        ApplyStrongestSlow();
     }
 
-    public bool IsPathCompleteAndNear(float tolerance)
+    private void ApplyStrongestSlow()
     {
-        if (agent == null || agent.pathPending) return false;
-        return agent.pathStatus == NavMeshPathStatus.PathComplete &&
-               agent.remainingDistance <= agent.stoppingDistance + tolerance;
+        agent.speed = enemy.EnemyDefinition.moveSpeed * strongestSlow.Amount / 100f;
     }
 
-    public void StopMovement(float duration)
+    private MovementSlow FindStrongestSlow()
     {
-        if (duration <= 0f) return;
-        stunnedUntil = Mathf.Max(stunnedUntil, Time.time + duration);
-        isStunned = true;
-        Update(Time.time);
+        MovementSlow slow = null;
+
+        if(slows.Count > 0)
+        {
+            slow = slows.OrderByDescending(x => x.Amount).FirstOrDefault();
+        }
+
+        return slow;
     }
 
-    public void SlowMovement(float amount, float duration)
+    public Vector3 GetInterceptPosition(Vector3 shooterPosition, float projectileSpeed, bool aimFloor)
     {
-        if (amount <= 0f || duration <= 0f) return;
-        slows.Add(new MovementSlow { Amount = Mathf.Clamp01(amount), ExpiresAt = Time.time + duration });
-        Update(Time.time);
+        Vector3 targetPosition = enemy.AimOrigin.position;
+
+        if (aimFloor) 
+            targetPosition.y = enemy.transform.position.y;
+
+        Vector3 targetVelocity = Velocity;
+
+        Vector3 toTarget = targetPosition - shooterPosition;
+        float a = targetVelocity.sqrMagnitude - projectileSpeed * projectileSpeed;
+        float b = 2f * Vector3.Dot(toTarget, targetVelocity);
+        float c = toTarget.sqrMagnitude;
+        if (targetVelocity.sqrMagnitude < 0.001f) return targetPosition;
+        float time;
+        if (Mathf.Abs(a) < 0.001f)
+        {
+            if (Mathf.Abs(b) < 0.001f) return targetPosition;
+            time = -c / b;
+            if (time < 0f) return targetPosition;
+        }
+        else
+        {
+            float discriminant = b * b - 4f * a * c;
+            if (discriminant < 0f) return targetPosition;
+            float sqrt = Mathf.Sqrt(discriminant);
+            float t1 = (-b - sqrt) / (2f * a);
+            float t2 = (-b + sqrt) / (2f * a);
+            time = float.MaxValue;
+            if (t1 > 0f) time = t1;
+            if (t2 > 0f && t2 < time) time = t2;
+            if (time == float.MaxValue) return targetPosition;
+        }
+
+        Vector3 intercept = targetPosition + targetVelocity * time;
+
+        if (aimFloor) 
+            intercept.y = enemy.transform.position.y;
+
+        return intercept;
+    }
+}
+
+public class MovementSlow
+{
+    public MovementSlow(float amount, float expiresAt)
+    {
+        this.Amount = amount;
+        this.ExpiresAt = expiresAt;
     }
 
+    public float Amount;
+    public float ExpiresAt;
 }

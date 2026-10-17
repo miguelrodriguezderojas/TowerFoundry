@@ -40,9 +40,9 @@ public class CompassUI : CoordinatedUI
 
     private void HandleEnemiesUpdate(Enemy enemy)
     {
-        CompassWarning compassWarning = compassWarnings.FirstOrDefault(x => x.direction == enemy.spawnDirection);
+        CompassWarning compassWarning = compassWarnings.FirstOrDefault(x => x.direction == enemy.SpawnDirection);
 
-        int directionCount = EnemyManager.Instance.GetAliveCount(enemy.spawnDirection);
+        int directionCount = EnemyManager.Instance.GetAliveCount(enemy.SpawnDirection);
 
         if(directionCount <= 0)
         {

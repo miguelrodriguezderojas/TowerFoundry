@@ -11,7 +11,10 @@ public static class EnemyAffecter
     public static void ApplySlow(float slow, float slowDuration, Enemy enemy)
     {
         if (slow > 0 && slowDuration > 0 && enemy != null)
-            enemy.SlowMovement(slow, slowDuration);
+        {
+            MovementSlow movementSlow = new MovementSlow(slow, slowDuration);
+            enemy.SlowMovement(movementSlow);
+        }
     }
 
     public static void ApplyDot(float dot, float dotDuration, Enemy enemy)

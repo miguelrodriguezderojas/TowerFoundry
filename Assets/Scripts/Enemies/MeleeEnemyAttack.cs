@@ -2,12 +2,19 @@ using UnityEngine;
 
 public sealed class MeleeEnemyAttack : EnemyAttack
 {
-    public MeleeEnemyAttack(Transform ownerTransform, EnemyAttackStats stats)
-        : base(ownerTransform, stats) { }
-
-    protected override void BeginAttack(AttackableTarget target)
+    public MeleeEnemyAttack(EnemyCombat enemyCombat) : base(enemyCombat)
     {
-        if (target != null && target.IsAvailable)
-            target.TakeDamage(stats.attackDamage);
+        
+    }
+
+    public override void PerformAttack(AttackableTarget target)
+    {
+        if (target == null)
+            return;
+
+        if (!target.IsAttackable)
+            return;
+
+        target.TakeDamage(Stats.attackDamage);
     }
 }

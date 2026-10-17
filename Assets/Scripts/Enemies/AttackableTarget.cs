@@ -58,10 +58,7 @@ public class AttackableTarget : MonoBehaviour, IDamageable
 
     public bool IsUnlocked { get; private set; }
 
-    public bool IsAvailable =>
-        IsAlive &&
-        IsUnlocked &&
-        isActiveAndEnabled;
+    public bool IsAttackable => IsAlive && IsUnlocked;
 
     public event Action<AttackableTarget> OnDestroyed;
 
@@ -83,21 +80,6 @@ public class AttackableTarget : MonoBehaviour, IDamageable
         AttackableTargetManager.Instance?.Register(this);
 
         AttackableTargetManager.Instance?.RecalculateUnlockStates();
-    }
-
-    private void OnEnable()
-    {
-        AttackableTargetManager.Instance?.Register(this);
-    }
-
-    private void OnDisable()
-    {
-        AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
-    }
-
-    private void OnDestroy()
-    {
-        AttackableTargetManager.Instance?.Unregister(this);
     }
 
     public Vector3 GetAttackPosition(Vector3 attackerPosition)
@@ -131,12 +113,7 @@ public class AttackableTarget : MonoBehaviour, IDamageable
 
         IsUnlocked = unlocked;
 
-        AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
-    }
-
-    public void Unlock()
-    {
-        SetUnlocked(true);
+        AttackableTargetManager.Instance?.NotifyTargetStateChanged();
     }
 
     public void TakeDamage(float damage)
@@ -176,7 +153,7 @@ public class AttackableTarget : MonoBehaviour, IDamageable
 
         if (!Mathf.Approximately(currentHealth, previousHealth))
         {
-            AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
+            AttackableTargetManager.Instance?.NotifyTargetStateChanged();
         }
 
         OnRepaired?.Invoke();
@@ -200,7 +177,7 @@ public class AttackableTarget : MonoBehaviour, IDamageable
         // Al destruirse puede desbloquear otros AttackableTargets.
         AttackableTargetManager.Instance?.RecalculateUnlockStates();
 
-        AttackableTargetManager.Instance?.NotifyTargetStateChanged(this);
+        AttackableTargetManager.Instance?.NotifyTargetStateChanged();
 
         if (IsMainTarget)
             GameManager.Instance.LoseGame();

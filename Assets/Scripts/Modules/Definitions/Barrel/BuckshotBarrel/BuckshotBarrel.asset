@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddcc501f6997a334f8509e97a8fb841d, type: 3}
+  m_Name: BuckshotBarrel
+  m_EditorClassIdentifier: Assembly-CSharp::BarrelModuleDefinition
+  HoldableName: Buckshot Barrel
+  HoldableSprite: {fileID: 8287165777748813492, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
+  HoldableType: 0
+  ModuleType: 6
+  ModulePrefab: {fileID: 5508844936059553016, guid: 05d8e48128c6d8d4f8ea4f58ca3704b0, type: 3}
+  statsContributions:
+  - {fileID: 11400000, guid: 00c70e53162e259478477dfa6a9369fa, type: 2}
+  - {fileID: 11400000, guid: 91967bc1368fbe2439831adf98bcf903, type: 2}
+  - {fileID: 11400000, guid: fcaf9a1f18ed1d94297b4880ea407948, type: 2}
+  - {fileID: 11400000, guid: cb317b9eb15f44b4ba200b223c0cd48b, type: 2}
+  - {fileID: 11400000, guid: 73f293f30be994548b51e8c9059dfad9, type: 2}
+  - {fileID: 11400000, guid: 8db462636f517d14780947d7e25feee7, type: 2}
+  price: 50
+  wearRepairCostPerUnit: 0.01
+  assemblySfx: {fileID: 11400000, guid: 1b6653f7a6826b841b1832b25df20a46, type: 2}
+  ProjectileVisual:
+    BulletPrefab: {fileID: 8284979318851745306, guid: 64cbb710a7706eb40addabecaed7ccd5, type: 3}
+    MuzzleFlashVfx: {fileID: 5700858873151191816, guid: cbf4cfa126557d14987fe44ab2df0b68, type: 3}
+    ShotSfx: {fileID: 11400000, guid: 65e0d0c323ea036489d6ed47c1ec1f16, type: 2}
+  FireType: 1

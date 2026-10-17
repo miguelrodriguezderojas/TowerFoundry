@@ -54,7 +54,7 @@ public class EnemyManager : MonoBehaviour, IGameSystem
 
         foreach (Enemy enemy in aliveEnemies)
         {
-            if (enemy.spawnDirection == direction)
+            if (enemy.SpawnDirection == direction)
                 count++;
         }
 

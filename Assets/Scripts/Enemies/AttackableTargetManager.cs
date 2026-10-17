@@ -10,7 +10,7 @@ public class AttackableTargetManager : MonoBehaviour
     // Keep disabled structures registered so their DestroyableTargets can rebuild them.
     private readonly List<AttackableTarget> targets = new();
 
-    public event Action<SpawnDirection> OnTargetsChanged;
+    public event Action OnTargetsUpdates;
 
     private void Awake()
     {
@@ -22,13 +22,8 @@ public class AttackableTargetManager : MonoBehaviour
         if (!targets.Contains(target))
         {
             targets.Add(target);
-            OnTargetsChanged?.Invoke(target.Direction);
+            OnTargetsUpdates?.Invoke();
         }
-    }
-
-    public void Unregister(AttackableTarget target)
-    {
-        targets.Remove(target);
     }
 
     public AttackableTarget GetTarget(SpawnDirection direction)
@@ -36,23 +31,14 @@ public class AttackableTargetManager : MonoBehaviour
         return targets
             .Where(x =>
                 (x.Direction == direction || x.Direction == SpawnDirection.Everything) &&
-                x.IsAvailable)
+                x.IsAttackable)
             .OrderBy(x => x.Tier)
             .FirstOrDefault();
     }
 
-    public AttackableTarget GetTarget(SpawnDirection direction, int tier)
+    public void NotifyTargetStateChanged()
     {
-        return targets
-            .Where(x =>
-                (x.Direction == direction || x.Direction == SpawnDirection.Everything) && x.IsAvailable && x.Tier == tier)
-            .OrderBy(x => x.Tier)
-            .FirstOrDefault();
-    }
-
-    public void NotifyTargetStateChanged(AttackableTarget target)
-    {
-        OnTargetsChanged?.Invoke(target.Direction);
+        OnTargetsUpdates?.Invoke();
     }
 
     public void RestoreBaseToFullHealth()

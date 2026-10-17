@@ -53,7 +53,7 @@ public class BaseLightsManager : MonoBehaviour, IWorldInitializable
 
     private void HandleEnemyRegistered(Enemy enemy)
     {
-        SpawnDirection direction = enemy.spawnDirection;
+        SpawnDirection direction = enemy.SpawnDirection;
 
         LightsState lightsState = lightsStates.FirstOrDefault(x => x.SpawnDirection == direction);
 
@@ -67,7 +67,7 @@ public class BaseLightsManager : MonoBehaviour, IWorldInitializable
 
     private void HandleEnemyUnregistered(Enemy enemy)
     {
-        SpawnDirection direction = enemy.spawnDirection;
+        SpawnDirection direction = enemy.SpawnDirection;
 
         LightsState lightsState = lightsStates.FirstOrDefault(x => x.SpawnDirection == direction);
 

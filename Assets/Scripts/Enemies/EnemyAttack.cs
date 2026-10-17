@@ -1,44 +1,24 @@
+using System;
 using UnityEngine;
 
 public abstract class EnemyAttack
 {
-    protected readonly Transform ownerTransform;
-    protected readonly EnemyAttackStats stats;
-    public float AttackRange => Mathf.Max(0f, stats.attackRange);
-    public virtual float MinimumAttackRange => 0f;
-    private Enemy enemy;
+    protected EnemyCombat enemyCombat;
 
-    protected EnemyAttack(Transform ownerTransform, EnemyAttackStats stats)
+    protected EnemyAttackStats Stats => enemyCombat.Stats;
+
+    public event Action OnAttackStarted;
+
+    public EnemyAttack(EnemyCombat enemyCombat)
     {
-        this.ownerTransform = ownerTransform;
-        this.stats = stats;
+        this.enemyCombat = enemyCombat;
     }
 
-    public bool IsInRange(AttackableTarget target)
+    public abstract void PerformAttack(AttackableTarget target);
+
+    public void StartAttack()
     {
-        if (target == null || !target.IsAvailable) return false;
-        Vector3 offset = enemy.AttackPoint - ownerTransform.position;
-        offset.y = 0f;
-        float distance = offset.magnitude;
-        return distance <= AttackRange && distance >= MinimumAttackRange;
-    }
-
-    public void Attack(AttackableTarget target)
-    {
-        if (target == null ||
-            !target.IsAvailable ||
-            !IsInRange(target))
-            return;
-
-        BeginAttack(target);
-    }
-
-    public virtual void Cancel() {}
-    protected abstract void BeginAttack(AttackableTarget target);
-
-    public void SetEnemy(Enemy enemy)
-    {
-        this.enemy = enemy;
+        OnAttackStarted?.Invoke();
     }
 }
 

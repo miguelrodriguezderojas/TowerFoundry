@@ -22,6 +22,6 @@ public class HPProgressBar : MonoBehaviour
     private void UpdateProgressBar()
     {
         progressBar.CurrentValue = enemy.CurrentHealth;
-        progressBar.MaxValue = enemy.definition.maxHealth;
+        progressBar.MaxValue = enemy.EnemyDefinition.maxHealth;
     }
 }
