@@ -33,7 +33,7 @@ public class EnemyAnimator
 
         runAnimationSpeed = enemy.RunAnimationSpeed;
 
-        animator.Update(0f);
+        //animator.Update(0f);
         animator.ResetTrigger(MoveHash);
         animator.ResetTrigger(AttackHash);
         animator.ResetTrigger(StopHash);

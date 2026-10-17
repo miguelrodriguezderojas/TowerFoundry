@@ -49,10 +49,8 @@ public sealed class EnemyMovement
 
             strongestSlow = FindStrongestSlow();
 
-            if(strongestSlow != null)
-            {
-                ApplyStrongestSlow();
-            }
+            ApplyStrongestSlow();
+
         }
     }
 
@@ -89,7 +87,14 @@ public sealed class EnemyMovement
 
     private void ApplyStrongestSlow()
     {
-        agent.speed = enemy.EnemyDefinition.moveSpeed * strongestSlow.Amount / 100f;
+        float speed = enemy.EnemyDefinition.moveSpeed;
+
+        if(slows.Count > 0)
+        {
+            speed = enemy.EnemyDefinition.moveSpeed * strongestSlow.Amount / 100f;
+        }
+
+        agent.speed = speed;
     }
 
     private MovementSlow FindStrongestSlow()
@@ -149,10 +154,10 @@ public sealed class EnemyMovement
 
 public class MovementSlow
 {
-    public MovementSlow(float amount, float expiresAt)
+    public MovementSlow(float amount, float duration)
     {
         this.Amount = amount;
-        this.ExpiresAt = expiresAt;
+        this.ExpiresAt = Time.time + duration;
     }
 
     public float Amount;
