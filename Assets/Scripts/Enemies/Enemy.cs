@@ -92,8 +92,6 @@ public class Enemy : MonoBehaviour, IDamageable
         enemyAnimator = new EnemyAnimator(this);
 
         enemyCombat.OnTargetAcquired += HandleTargetAcquired;
-
-        enemyCombat.OnAttackStarted += HandleOnAttackStarted;
    
         health.OnHpModified += HandleHealthModified;
         
@@ -111,7 +109,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     private void Update()
     {
-        if (!health.IsAlive)
+        if (!IsAlive)
             return;
 
         enemyCombat.Tick();
@@ -129,10 +127,7 @@ public class Enemy : MonoBehaviour, IDamageable
             case EnemyState.Idle:
                 UpdateIdle();
                 break;
-
-            case EnemyState.Attacking:
-                break;
-        }
+        } 
     }
 
     #region Move
@@ -154,7 +149,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     private void UpdateMoving()
     {
-        if(enemyCombat.CurrentTarget == null)
+        if(enemyMovement.CurrentDestination == null)
         {
             EnterIdle();
             return;
@@ -169,6 +164,14 @@ public class Enemy : MonoBehaviour, IDamageable
     #endregion
 
     #region Attack
+    private void EnterAttack()
+    {
+        state = EnemyState.Attacking;
+
+        enemyCombat.StartAttack();
+
+        enemyAnimator.StartAttackAnimation();
+    }
 
     //Enemy combat callback
     private void HandleOnAttackStarted()
@@ -181,18 +184,12 @@ public class Enemy : MonoBehaviour, IDamageable
     //Animation callback
     public void HandlePerformAttack()
     {
-        if (State != EnemyState.Attacking)
-            return;
-
         enemyCombat.PerformAttack();
     }
 
     //Animation callback
     public void HandleFinishAttack()
     {
-        if (State != EnemyState.Attacking)
-            return;
-
         enemyCombat.FinishAttack();
 
         state = EnemyState.Idle;
@@ -216,6 +213,12 @@ public class Enemy : MonoBehaviour, IDamageable
         if (!IsInRange())
         {
             EnterMoving();
+            return;
+        }
+
+        if (enemyCombat.CanAttack)
+        {
+            EnterAttack();
         }
     }
 
@@ -259,7 +262,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     public bool IsInRange()
     {
-        if (enemyCombat.CurrentTarget == null)
+        if (enemyMovement.CurrentDestination == Vector3.zero)
             return false;
 
         Vector3 offset = enemyMovement.CurrentDestination - transform.position;

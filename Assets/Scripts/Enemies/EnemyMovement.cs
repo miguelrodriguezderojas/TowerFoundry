@@ -56,8 +56,8 @@ public sealed class EnemyMovement
 
     public void SetDestination(Vector3 destination)
     {
-        if (agent == null || !agent.isOnNavMesh) 
-            return;
+        currentDestination = destination;
+
         agent.isStopped = false;
         agent.SetDestination(destination);
     }

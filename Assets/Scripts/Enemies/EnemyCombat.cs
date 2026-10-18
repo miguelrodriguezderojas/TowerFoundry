@@ -18,9 +18,11 @@ public class EnemyCombat
 
     private float nextAttackTimer;
 
-    public event Action OnAttackStarted;
-
     public event Action<AttackableTarget> OnTargetAcquired;
+
+    private bool attacking = false;
+
+    public bool CanAttack = true;
 
     public EnemyCombat(Enemy enemy)
     {
@@ -33,29 +35,21 @@ public class EnemyCombat
         nextAttackTimer = 0f;
 
         enemyAttack = new MeleeEnemyAttack(this);
-
-        enemyAttack.OnAttackStarted += HandleOnAttackStarted;
-    }
-
-    public void Reset()
-    {
-        enemyAttack.OnAttackStarted -= HandleOnAttackStarted;
     }
 
     public void Tick()
     {
-        if (currentTarget == null || !currentTarget.IsAttackable)
+        if(currentTarget == null)
+        {
             FindTarget();
+        }
 
-        if (currentTarget == null)
+        if (attacking)
             return;
 
-        if(nextAttackTimer >= Time.time)
-        {
-            if (!enemy.IsInRange())
-                return;
-
-            enemyAttack.StartAttack(); 
+        if (nextAttackTimer <= Time.time)
+        {  
+            CanAttack = true;
         }
     }
 
@@ -84,12 +78,12 @@ public class EnemyCombat
     public void FinishAttack()
     {
         nextAttackTimer = Time.time + stats.attackCooldown;
+        attacking = false;
     }
 
-    
-
-    private void HandleOnAttackStarted()
+    public void StartAttack()
     {
-        OnAttackStarted?.Invoke();
+        attacking = true;
+        CanAttack = false;
     }
 }
