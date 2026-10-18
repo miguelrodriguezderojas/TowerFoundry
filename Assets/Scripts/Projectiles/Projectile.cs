@@ -20,6 +20,10 @@ public class Projectile : MonoBehaviour
     private ProjectileStatsRuntime projectileStatsRuntime;
 
     private ProjectileImpactResolver projectileImpactResolver;
+    private BouncingProjectileVisuals bouncingVisuals;
+
+    [Header("Bounce")]
+    [SerializeField, Min(0f)] private float bounceDelay = 0.2f;
 
     [Header("Impact Prefabs")]
     [SerializeField]
@@ -32,6 +36,7 @@ public class Projectile : MonoBehaviour
     {
         projectileImpactResolver = new ProjectileImpactResolver();
         hitter.SetIgnoredEnemies(hitTargets);
+        bouncingVisuals = GetComponent<BouncingProjectileVisuals>();
     }
 
     public virtual void Initialize(Vector3 origin, Vector3 direction, ProjectileStats projectileStats)
@@ -42,6 +47,8 @@ public class Projectile : MonoBehaviour
 
         gameObject.SetActive(true);
 
+        bouncingVisuals?.BeginFlight(projectileStats.seekings > 0);
+
         rb.linearVelocity = direction.normalized * projectileStatsRuntime.projectileSpeed;
 
         hitter.OnProjectileHit += HandleOnProjectileHit;
@@ -49,6 +56,7 @@ public class Projectile : MonoBehaviour
 
     public void ResetForPool()
     {
+        StopAllCoroutines();
         gameObject.SetActive(false);
 
         hitTargets.Clear();
@@ -130,7 +138,9 @@ public class Projectile : MonoBehaviour
 
         projectileStatsRuntime.remainingSeekings--;
 
-        yield return new WaitForSeconds(0.5f);
+        bouncingVisuals?.BeginCharge(bounceDelay);
+
+        yield return new WaitForSeconds(bounceDelay);
 
         if (enemy == null || !enemy.IsAlive)
         {
@@ -139,6 +149,7 @@ public class Projectile : MonoBehaviour
         }
 
         AcquireTarget(enemy);
+        bouncingVisuals?.PlayDeparture();
     }
 
     private void StopProjectile()

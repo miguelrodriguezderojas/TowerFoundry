@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3318061031390324714}
   - component: {fileID: 3858041067837182035}
   - component: {fileID: 5702147082626332619}
+  - component: {fileID: 7070597953775414568}
   m_Layer: 0
   m_Name: EMP
   m_TagString: Untagged
@@ -76,6 +77,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 3858041067837182035}
   hitter: {fileID: 1249136157427163331}
+  bounceDelay: 0.2
+  aoePrefab: {fileID: 0}
+  explosionPrefab: {fileID: 0}
+--- !u!114 &7070597953775414568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5061343808069197501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 687a8b36e85af84479d6cec584382044, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BouncingProjectileVisuals
+  trailMaterial: {fileID: 2100000, guid: ed51a3bb711e3b24ca47f0fc911c9822, type: 2}
+  glowMaterial: {fileID: 2100000, guid: 752ca922deb3aab4081ffecfff34d8d8, type: 2}
+  bounceColor: {r: 0.15, g: 1.4, b: 2, a: 1}
+  trailDuration: 0.35
+  trailWidth: 0.12
+  pulseRadius: 0.3
+  departureSize: 0.65
 --- !u!1 &9126945340029725966
 GameObject:
   m_ObjectHideFlags: 0
@@ -142,10 +165,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b5e57334ea5f9a4b8ffea8633cd7acf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  projectile: {fileID: 5702147082626332619}
-  obstacleLayers:
+  impactLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 16648
 --- !u!1001 &2632319229939896280
 PrefabInstance:
   m_ObjectHideFlags: 0
