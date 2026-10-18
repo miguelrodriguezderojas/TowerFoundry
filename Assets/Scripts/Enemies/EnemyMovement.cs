@@ -1,8 +1,7 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.UIElements;
 
 public sealed class EnemyMovement
 {
@@ -12,6 +11,10 @@ public sealed class EnemyMovement
     private List<MovementSlow> slows = new();
 
     private MovementSlow strongestSlow;
+
+    // Percentage of movement speed removed: 75 means moving at 25% speed.
+    public float SlowPercent => strongestSlow?.Amount ?? 0f;
+    public event Action<float> SlowChanged;
 
     public NavMeshAgent Agent => agent;
 
@@ -35,23 +38,14 @@ public sealed class EnemyMovement
 
         currentDestination = Vector3.zero;
 
+        agent.speed = enemy.EnemyDefinition.moveSpeed;
+
         Stop();
     }
 
     public void Tick()
     {
-        if (strongestSlow == null)
-            return;
-
-        if(strongestSlow.ExpiresAt <= Time.time)
-        {
-            slows.Remove(strongestSlow);
-
-            strongestSlow = FindStrongestSlow();
-
-            ApplyStrongestSlow();
-
-        }
+        RemoveExpiredSlows();
     }
 
     public void SetDestination(Vector3 destination)
@@ -72,6 +66,10 @@ public sealed class EnemyMovement
 
     public void AddSlowMovement(MovementSlow slow)
     {
+        if (slow == null || slow.Amount <= 0f || slow.ExpiresAt <= Time.time)
+            return;
+
+        RemoveExpiredSlows();
         slows.Add(slow);
 
         if (strongestSlow == null || strongestSlow.Amount < slow.Amount)
@@ -80,33 +78,35 @@ public sealed class EnemyMovement
 
     private void SetStrongestSlow(MovementSlow slow)
     {
+        float previous = SlowPercent;
         strongestSlow = slow;
 
         ApplyStrongestSlow();
+        if (!Mathf.Approximately(previous, SlowPercent))
+            SlowChanged?.Invoke(SlowPercent);
     }
 
     private void ApplyStrongestSlow()
     {
-        float speed = enemy.EnemyDefinition.moveSpeed;
-
-        if(slows.Count > 0)
-        {
-            speed = enemy.EnemyDefinition.moveSpeed * strongestSlow.Amount / 100f;
-        }
-
-        agent.speed = speed;
+        agent.speed = enemy.EnemyDefinition.moveSpeed * (1f - SlowPercent / 100f);
     }
 
-    private MovementSlow FindStrongestSlow()
+    private void RemoveExpiredSlows()
     {
-        MovementSlow slow = null;
-
-        if(slows.Count > 0)
+        bool removed = false;
+        for (int i = slows.Count - 1; i >= 0; i--)
         {
-            slow = slows.OrderByDescending(x => x.Amount).FirstOrDefault();
+            if (slows[i].ExpiresAt > Time.time) continue;
+            slows.RemoveAt(i);
+            removed = true;
         }
+        if (!removed) return;
 
-        return slow;
+        MovementSlow strongest = null;
+        foreach (var slow in slows)
+            if (strongest == null || slow.Amount > strongest.Amount)
+                strongest = slow;
+        SetStrongestSlow(strongest);
     }
 
     public Vector3 GetInterceptPosition(Vector3 shooterPosition, float projectileSpeed, bool aimFloor)
@@ -156,10 +156,10 @@ public class MovementSlow
 {
     public MovementSlow(float amount, float duration)
     {
-        this.Amount = amount;
+        this.Amount = Mathf.Clamp(amount, 0f, 100f);
         this.ExpiresAt = Time.time + duration;
     }
 
-    public float Amount;
-    public float ExpiresAt;
+    public float Amount { get; }
+    public float ExpiresAt { get; }
 }

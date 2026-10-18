@@ -13,6 +13,8 @@ public class Enemy : MonoBehaviour, IDamageable
 
     private EnemyAnimator enemyAnimator;
 
+    private EnemySlowVisuals slowVisuals;
+
     private EnemyPool pool;
 
     public AttackableTarget CurrentTarget => enemyCombat.CurrentTarget;
@@ -84,6 +86,13 @@ public class Enemy : MonoBehaviour, IDamageable
         this.enemyDefinition = enemyDefinition;
 
         enemyMovement = new EnemyMovement(this, spawnDirection);
+
+        if (slowVisuals == null)
+        {
+            slowVisuals = GetComponent<EnemySlowVisuals>();
+            if (slowVisuals == null) slowVisuals = gameObject.AddComponent<EnemySlowVisuals>();
+        }
+        slowVisuals.Bind(enemyMovement);
 
         enemyCombat = new EnemyCombat(this);
 
@@ -254,7 +263,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     public void ResetForPool()
     {
-
+        slowVisuals?.ResetForPool();
         state = EnemyState.Idle;
         EnemyManager.Instance?.Unregister(this);
         gameObject.SetActive(false);
