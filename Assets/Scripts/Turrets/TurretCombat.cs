@@ -1,4 +1,5 @@
 using ProjectZima.PolygonModularTurretsPack;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -40,6 +41,8 @@ public class TurretCombat
     private bool shotPending = false;
 
     private ProjectileStats projectilesStats;
+
+    public event Action OnShotPerformed;
 
     public TurretCombat(Turret turret)
     {
@@ -117,9 +120,12 @@ public class TurretCombat
 
     private void PerformShot()
     {
-        projectileShooter.Fire(projectilesStats, muzzleOrigins[0].position, muzzleOrigins[0].forward, 0);
+        bool shot = projectileShooter.Fire(projectilesStats, muzzleOrigins[0].position, muzzleOrigins[0].forward, 0);
 
         shotPending = false;
+
+        if (shot)
+            OnShotPerformed?.Invoke();
     }
 
     public void SetTurretRotators(List<TurretRotator> rotators)

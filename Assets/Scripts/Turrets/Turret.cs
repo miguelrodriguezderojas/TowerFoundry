@@ -30,6 +30,8 @@ public class Turret : MonoBehaviour
     public event Action OnModuleInstalled;
     public event Action OnModuleUninstalled;
 
+    public event Action OnShotPerformed;
+
     private TurretStatus turretStatus = TurretStatus.Blocked;
 
     [SerializeField]
@@ -51,6 +53,8 @@ public class Turret : MonoBehaviour
         turretBuilder = new TurretBuilder(this);
         turretStats = new TurretStats();
         turretWear = new TurretWear(this);
+
+        turretCombat.OnShotPerformed += HandleShotPerformed;
 
         ApplyDefaultStats();
 
@@ -378,6 +382,11 @@ public class Turret : MonoBehaviour
     }
 
     #endregion
+
+    private void HandleShotPerformed()
+    {
+        OnShotPerformed?.Invoke();
+    }
 }
 
 public enum TurretStatus

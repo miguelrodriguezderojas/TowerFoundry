@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,12 +14,16 @@ public class BarrelTurretModule : TurretModule
 
     public BarrelModuleDefinition BarrelModuleDefinition => (BarrelModuleDefinition)ModuleDefinition;
 
+    public event Action OnShotPerformed;
+
     public override void InitializeTurret(Turret turret)
     {
         SetMuzzleOrigins(turret);
         SetAimOrigin(turret);
         SetProjectileVisual(turret);
         SetTurretFireType(turret);
+
+        turret.OnShotPerformed += HandleShotPerformed;
     }
 
     public override void RemoveFromTurret(Turret turret)
@@ -27,6 +32,8 @@ public class BarrelTurretModule : TurretModule
         ClearAimOrigin(turret);
         ClearProjectileVisual(turret);
         ClearTurretFireType(turret);
+
+        turret.OnShotPerformed -= HandleShotPerformed;
     }
 
     private void SetMuzzleOrigins(Turret turret)
@@ -73,5 +80,10 @@ public class BarrelTurretModule : TurretModule
     private void ClearTurretFireType(Turret turret)
     {
         turret.ClearTurretFireType();
+    }
+
+    private void HandleShotPerformed()
+    {
+        OnShotPerformed?.Invoke();
     }
 }

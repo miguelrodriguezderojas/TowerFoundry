@@ -35,6 +35,8 @@ public abstract class Holdable : MonoBehaviour
     [HideInInspector]
     public int inventorySlotIndex;
 
+    private Vector3 originalScale;
+
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -44,6 +46,8 @@ public abstract class Holdable : MonoBehaviour
         defaultLayer = LayerMask.NameToLayer("Default");
 
         SetMeshLayer(defaultLayer);
+
+        originalScale = transform.localScale;
     }
 
     #region HOLD ACTIONS
@@ -140,7 +144,28 @@ public abstract class Holdable : MonoBehaviour
     {
         transform.localPosition = Vector3.zero;
         transform.localRotation = Quaternion.identity;
+        transform.localScale = originalScale;
+    }
+
+    public virtual void ResetPosition()
+    {
+        transform.localPosition = Vector3.zero;
+    }
+
+    public virtual void ResetRotation()
+    {
+        transform.localRotation = Quaternion.identity;
+    }
+
+    public void RestoreOriginalWorldScale()
+    {
+        // Measure after alignment: the anchor may have scaled and rotated ancestors.
         transform.localScale = Vector3.one;
+        Vector3 inheritedScale = transform.lossyScale;
+        transform.localScale = new Vector3(
+            Mathf.Abs(inheritedScale.x) > Mathf.Epsilon ? originalScale.x / inheritedScale.x : originalScale.x,
+            Mathf.Abs(inheritedScale.y) > Mathf.Epsilon ? originalScale.y / inheritedScale.y : originalScale.y,
+            Mathf.Abs(inheritedScale.z) > Mathf.Epsilon ? originalScale.z / inheritedScale.z : originalScale.z);
     }
 
     void RegisterMeshesRecursively(GameObject obj)

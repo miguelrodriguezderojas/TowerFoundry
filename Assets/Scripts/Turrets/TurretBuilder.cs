@@ -68,9 +68,10 @@ public class TurretBuilder
 
         TurretModule parentModule = GetParentModule(anchorage);
 
-        //turretModule.gameObject.SetActive(true);
-        turretModule.transform.parent = anchorage.transform;
-        turretModule.ResetTransform();
+        turretModule.transform.SetParent(anchorage.transform, false);
+        turretModule.ResetPosition();
+        turretModule.ResetRotation();
+        turretModule.RestoreOriginalWorldScale();
         turretModule.PlaySpawnParticles();
 
         turretModule.SetParentModule(parentModule);
