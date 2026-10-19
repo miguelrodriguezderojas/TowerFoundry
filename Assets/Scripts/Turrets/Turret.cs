@@ -7,7 +7,7 @@ using UnityEngine.Rendering.Universal;
 public class Turret : MonoBehaviour
 {
     [SerializeField]
-    public Anchorage foundationAnchorage;
+    public List<Anchorage> defaultAnchorages;
 
     [SerializeField]
     public TurretDefinition turretDefinition;
@@ -52,6 +52,8 @@ public class Turret : MonoBehaviour
         turretStats = new TurretStats();
         turretWear = new TurretWear(this);
 
+        ApplyDefaultStats();
+
         if (StartsUnlocked)
             turretStatus = TurretStatus.Available;
     }
@@ -71,6 +73,14 @@ public class Turret : MonoBehaviour
         foreach(StatContribution statContribution in turretModule.ModuleDefinition.statsContributions)
         {
             turretStats.AddContribution(statContribution, turretModule);
+        }
+    }
+    
+    private void ApplyDefaultStats()
+    {
+        foreach(StatContribution statContribution in turretDefinition.defaultStats)
+        {
+            turretStats.AddContribution(statContribution, null);
         }
     }
 

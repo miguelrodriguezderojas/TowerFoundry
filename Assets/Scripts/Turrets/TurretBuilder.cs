@@ -15,7 +15,7 @@ public class TurretBuilder
     {
         this.turret = turret;
 
-        turretAnchorages.Add(turret.foundationAnchorage);
+        turretAnchorages.AddRange(turret.defaultAnchorages);
     }
 
     public bool AcceptsModule(TurretModule turretModule)
@@ -100,7 +100,7 @@ public class TurretBuilder
 
     private TurretModule GetParentModule(Anchorage anchorage)
     {
-        if (anchorage.transform == turret.foundationAnchorage.transform)
+        if(turret.defaultAnchorages.Contains(anchorage))
             return null;
 
         return anchorage.GetComponentInParent<TurretModule>();

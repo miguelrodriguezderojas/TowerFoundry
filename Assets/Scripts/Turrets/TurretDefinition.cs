@@ -9,6 +9,8 @@ public class TurretDefinition : ScriptableObject
     public List<ModuleType> requiredSlots;
 
     public TurretFloor turretFloor;
+
+    public List<StatContribution> defaultStats;
 }
 
 public enum TurretFloor

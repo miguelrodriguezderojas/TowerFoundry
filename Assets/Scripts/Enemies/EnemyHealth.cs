@@ -23,6 +23,8 @@ public sealed class EnemyHealth
 
         this.maxHealth = enemy.EnemyDefinition.maxHealth;
 
+        OnHpModified?.Invoke();
+
         Reset();
     }
 
