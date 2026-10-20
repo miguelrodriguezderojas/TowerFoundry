@@ -49,6 +49,8 @@ public class PrefabPool
 
         rented.Add(rentPrefab);
 
+        rentPrefab.OnRent();
+
         return rentPrefab;
     }
 
@@ -58,10 +60,10 @@ public class PrefabPool
         {
             rented.Remove(poolablePrefab);
 
-            if (!available.Contains(poolablePrefab))
-                available.Enqueue(poolablePrefab);
-
             poolablePrefab.OnReturn();
+
+            if (!available.Contains(poolablePrefab))
+                available.Enqueue(poolablePrefab);  
         }
     }
 }

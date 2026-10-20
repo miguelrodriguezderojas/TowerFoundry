@@ -69,9 +69,9 @@ public class Enemy : MonoBehaviour, IDamageable
     [Header("Death VFX")]
 
     [SerializeField]
-    private GameObject deathParticlesPrefab;
+    private EnemyDeathVfx enemyDeathVfx;
 
-    public GameObject DeathParticlesPrefab => deathParticlesPrefab;
+    public EnemyDeathVfx EnemyDeathVfx => enemyDeathVfx;
 
     [SerializeField]
     private Transform deathParticlesOrigin;
@@ -295,6 +295,8 @@ public class Enemy : MonoBehaviour, IDamageable
         gearSpawner?.Spawn(transform.position, EnemyDefinition.gearsReward);
 
         AttackableTargetManager.Instance.OnTargetsUpdates -= HandleTargetsUpdates;
+
+        enemyAnimator.PlayDeathVfx();
 
         OnDead?.Invoke();
 

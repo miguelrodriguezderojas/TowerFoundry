@@ -12,10 +12,11 @@ public class EnemyAnimator
 
     private static readonly int MovementSpeedMultiplierHash = Animator.StringToHash("MovementSpeedMultiplier");
 
-    private GameObject deathParticlesPrefab;
-    private Transform deathParticlesOrigin;
+    private EnemyDeathVfx enemyDeathVfx;
 
-    private PrefabPool deathParticlesPool;
+    private PrefabPool enemyDeathVfxPool;
+
+    private Transform deathParticlesOrigin;
 
     private Enemy enemy;
 
@@ -29,16 +30,13 @@ public class EnemyAnimator
 
         animator = enemy.Animator;
 
-        deathParticlesPrefab = enemy.DeathParticlesPrefab;
+        enemyDeathVfx = enemy.EnemyDeathVfx;
+
+        enemyDeathVfxPool = PoolingManager.Instance.GetPrefabPool(enemyDeathVfx);
 
         deathParticlesOrigin = enemy.DeathParticlesOrigin;
 
         runAnimationSpeed = enemy.RunAnimationSpeed;
-
-        //animator.Update(0f);
-        //animator.ResetTrigger(MoveHash);
-        //animator.ResetTrigger(AttackHash);
-        //animator.ResetTrigger(StopHash);
     }
 
     public void Tick()
@@ -86,13 +84,13 @@ public class EnemyAnimator
         );
     }
 
-    //public void PlayDeathVfx()
-    //{
-    //    if (deathParticlesPrefab != null && deathParticlesOrigin != null)
-    //    {
-    //        if(deathParticlesPool == null || deathParticlesPool.Prefab)
+    public void PlayDeathVfx()
+    {
+        if (enemyDeathVfxPool == null)
+            return;
 
-    //        ParticleEffectPool.Play(deathParticlesPrefab, deathParticlesOrigin.position, deathParticlesOrigin.rotation, deathParticlesOrigin.localScale);
-    //    }
-    //}
+        EnemyDeathVfx deathVfx = (EnemyDeathVfx)enemyDeathVfxPool.Rent();
+
+        deathVfx.Play(deathParticlesOrigin);
+    }
 }
