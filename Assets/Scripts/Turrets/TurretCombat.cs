@@ -42,6 +42,10 @@ public class TurretCombat
 
     private ProjectileStats projectilesStats;
 
+    private bool inCombat = false;
+
+    public bool InCombat => inCombat;
+
     public event Action OnShotPerformed;
 
     public TurretCombat(Turret turret)
@@ -77,6 +81,9 @@ public class TurretCombat
             
         if (currentTarget != null)
         {
+            if (!inCombat)
+                inCombat = true;
+
             Vector3 aimPoint = currentTarget.GetInterceptPosition(muzzleOrigins[0].position, turret.turretStats.GetStatOfType(TurretStatType.ProjectileSpeed).GetCurrentFloatValue(), aimFloor);
 
             turretAimer.SetAimPoint(aimPoint, turret.turretStats.GetStatOfType(TurretStatType.RotationSpeed).GetCurrentValue());
@@ -93,6 +100,9 @@ public class TurretCombat
         else
         {
             turretAimer.ClearAimPoint();
+
+            if(inCombat)
+                inCombat = false;
         }
 
         

@@ -263,6 +263,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4186214819067923303}
+  - component: {fileID: 1680274600344230926}
   m_Layer: 0
   m_Name: MeshParent
   m_TagString: Untagged
@@ -290,6 +291,21 @@ Transform:
   - {fileID: 7921406299554371507}
   m_Father: {fileID: 4978401273992006569}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 30}
+--- !u!114 &1680274600344230926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3517414574112318756}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cb4bb9f20b419b4782efc6d5dab4eca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BarrelRotation
+  barrelModule: {fileID: 4473241249804699999}
+  rotatoryBarrel: {fileID: 7811331653692995530}
+  BarrelCount: 3
 --- !u!1 &7794131481881347291
 GameObject:
   m_ObjectHideFlags: 0

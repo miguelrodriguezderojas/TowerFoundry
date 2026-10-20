@@ -39,6 +39,8 @@ public class TurretModule : Holdable, IInteractable
     [SerializeField]
     private ItemPlacePreview itemPlacePreview;
 
+    public Turret CurrentTurret => builtModule.MountedTurret;
+
     protected override void Awake()
     {
         base.Awake();

@@ -32,6 +32,8 @@ public class Turret : MonoBehaviour
 
     public event Action OnShotPerformed;
 
+    public event Action<float> OnShotsPerMinuteUpdated;
+
     private TurretStatus turretStatus = TurretStatus.Blocked;
 
     [SerializeField]
@@ -46,6 +48,8 @@ public class Turret : MonoBehaviour
 
     [SerializeField]
     private List<SpawnDirection> spawnDirections = new List<SpawnDirection>();
+
+    public bool InCombat => turretCombat.InCombat;
 
     private void Awake()
     {
@@ -364,7 +368,11 @@ public class Turret : MonoBehaviour
 
     private void RecalculateShotsPerMinute()
     {
-        turretCombat.SetShotsPerMinute(turretStats.GetStatOfType(TurretStatType.ShotsPerMinute).GetCurrentFloatValue());
+        float shotsPerMinute = turretStats.GetStatOfType(TurretStatType.ShotsPerMinute).GetCurrentFloatValue();
+
+        turretCombat.SetShotsPerMinute(shotsPerMinute);
+
+        OnShotsPerMinuteUpdated?.Invoke(shotsPerMinute);
     }
 
     #region AMMO INITIALIZE

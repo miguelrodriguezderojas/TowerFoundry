@@ -16,6 +16,8 @@ public class BarrelTurretModule : TurretModule
 
     public event Action OnShotPerformed;
 
+    public event Action<float> OnShotsPerMinuteUpdated;
+
     public override void InitializeTurret(Turret turret)
     {
         SetMuzzleOrigins(turret);
@@ -24,6 +26,7 @@ public class BarrelTurretModule : TurretModule
         SetTurretFireType(turret);
 
         turret.OnShotPerformed += HandleShotPerformed;
+        turret.OnShotsPerMinuteUpdated += HandleShotsPerMinuteUpdated;
     }
 
     public override void RemoveFromTurret(Turret turret)
@@ -34,6 +37,7 @@ public class BarrelTurretModule : TurretModule
         ClearTurretFireType(turret);
 
         turret.OnShotPerformed -= HandleShotPerformed;
+        turret.OnShotsPerMinuteUpdated -= HandleShotsPerMinuteUpdated;
     }
 
     private void SetMuzzleOrigins(Turret turret)
@@ -85,5 +89,10 @@ public class BarrelTurretModule : TurretModule
     private void HandleShotPerformed()
     {
         OnShotPerformed?.Invoke();
+    }
+
+    private void HandleShotsPerMinuteUpdated(float shotsPerMinute)
+    {
+        OnShotsPerMinuteUpdated?.Invoke(shotsPerMinute);
     }
 }
