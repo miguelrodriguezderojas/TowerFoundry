@@ -2,32 +2,43 @@ using UnityEngine;
 
 public class ProjectileShooter
 {
-    private PrefabPool pool;
+    private PrefabPool projectilePool;
 
-    public void SetProjectile(Projectile projectilePrefab, float shotsPerMinute, int projectilesPerShot, float projectileLifetime)
+    private PrefabPool muzzleFlashPool;
+
+    public void SetProjectile(ProjectileVisual projectileVisual, float shotsPerMinute, int projectilesPerShot, float projectileLifetime)
     {
-        if(pool == null || pool.Prefab != projectilePrefab.gameObject)
+        if(projectilePool == null || projectilePool.Prefab != projectileVisual.BulletPrefab.gameObject)
         {
-            pool = PoolingManager.Instance.GetPrefabPool(projectilePrefab);
+            projectilePool = PoolingManager.Instance.GetPrefabPool(projectileVisual.BulletPrefab);
+        }
+
+        if(muzzleFlashPool == null || muzzleFlashPool.Prefab != projectileVisual.MuzzleFlashVfx.gameObject)
+        {
+            muzzleFlashPool = PoolingManager.Instance.GetPrefabPool(projectileVisual.MuzzleFlashVfx);
         }
     }
 
     public void ClearProjectile()
     {
-        pool = null;
+        projectilePool = null;
     }
 
-    public bool Fire(ProjectileStats projectileStats,Vector3 projectileOrigin, Vector3 projectileDirection, LayerMask targetLayers, Transform ignoredRoot = null, int projectilesPerShot = 1)
+    public bool Fire(ProjectileStats projectileStats, Transform muzzleOrigin, LayerMask targetLayers, Transform ignoredRoot = null, int projectilesPerShot = 1)
     {
-        if (pool == null)
+        if (projectilePool == null)
             return false;
 
-        if (pool.Prefab == null)
+        if (projectilePool.Prefab == null)
             return false;
 
-        Projectile shotProjectile = (Projectile)pool.Rent();
+        Projectile shotProjectile = (Projectile)projectilePool.Rent();
 
-        shotProjectile.Initialize(projectileOrigin, projectileDirection, projectileStats);
+        shotProjectile.Initialize(muzzleOrigin.position, muzzleOrigin.forward, projectileStats);
+
+        PoolableParticleSystem muzzleFlashVfx = (PoolableParticleSystem)muzzleFlashPool.Rent();
+
+        muzzleFlashVfx.Play(muzzleOrigin);
 
         return true;
     }

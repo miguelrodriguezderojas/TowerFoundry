@@ -12,7 +12,7 @@ public class EnemyAnimator
 
     private static readonly int MovementSpeedMultiplierHash = Animator.StringToHash("MovementSpeedMultiplier");
 
-    private EnemyDeathVfx enemyDeathVfx;
+    private PoolableParticleSystem enemyDeathVfx;
 
     private PrefabPool enemyDeathVfxPool;
 
@@ -89,7 +89,7 @@ public class EnemyAnimator
         if (enemyDeathVfxPool == null)
             return;
 
-        EnemyDeathVfx deathVfx = (EnemyDeathVfx)enemyDeathVfxPool.Rent();
+        PoolableParticleSystem deathVfx = (PoolableParticleSystem)enemyDeathVfxPool.Rent();
 
         deathVfx.Play(deathParticlesOrigin);
     }

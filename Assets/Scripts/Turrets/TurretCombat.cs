@@ -130,7 +130,7 @@ public class TurretCombat
 
     private void PerformShot()
     {
-        bool shot = projectileShooter.Fire(projectilesStats, muzzleOrigins[0].position, muzzleOrigins[0].forward, 0);
+        bool shot = projectileShooter.Fire(projectilesStats, muzzleOrigins[0], 0);
 
         shotPending = false;
 
@@ -189,7 +189,7 @@ public class TurretCombat
     {
         float lifetime = turret.turretStats.GetStatOfType(TurretStatType.Range).GetCurrentFloatValue() / turret.turretStats.GetStatOfType(TurretStatType.ProjectileSpeed).GetCurrentFloatValue();
 
-        projectileShooter.SetProjectile(projectileVisual.BulletPrefab, turret.turretStats.GetStatOfType(TurretStatType.ShotsPerMinute).GetCurrentFloatValue(), 1, lifetime);
+        projectileShooter.SetProjectile(projectileVisual, turretFireProvider.ShotsPerMinute, 1, lifetime);
     }
 
     public void ClearProjectile()

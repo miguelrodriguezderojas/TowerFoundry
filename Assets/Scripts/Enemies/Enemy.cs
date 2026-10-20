@@ -69,9 +69,9 @@ public class Enemy : MonoBehaviour, IDamageable
     [Header("Death VFX")]
 
     [SerializeField]
-    private EnemyDeathVfx enemyDeathVfx;
+    private PoolableParticleSystem enemyDeathVfx;
 
-    public EnemyDeathVfx EnemyDeathVfx => enemyDeathVfx;
+    public PoolableParticleSystem EnemyDeathVfx => enemyDeathVfx;
 
     [SerializeField]
     private Transform deathParticlesOrigin;

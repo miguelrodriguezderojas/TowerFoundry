@@ -12,7 +12,7 @@ public struct ProjectileVisual
 {
     public Projectile BulletPrefab;
 
-    public ParticleSystem MuzzleFlashVfx;
+    public PoolableParticleSystem MuzzleFlashVfx;
 
     public SoundDefinition ShotSfx;
 }
