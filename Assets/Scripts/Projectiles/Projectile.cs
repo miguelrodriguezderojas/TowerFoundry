@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class Projectile : MonoBehaviour
+public class Projectile : MonoBehaviour, IPoolablePrefab
 {
     [SerializeField] 
     protected Rigidbody rb;
@@ -11,11 +11,9 @@ public class Projectile : MonoBehaviour
     [SerializeField] 
     private ProjectileHitter hitter;
 
-    private ProjectilePool projectilePool;
+    private PrefabPool projectilePool;
 
     private readonly HashSet<Enemy> hitTargets = new();
-
-    public void SetPool(ProjectilePool pool) => projectilePool = pool;
 
     private ProjectileStatsRuntime projectileStatsRuntime;
 
@@ -69,8 +67,7 @@ public class Projectile : MonoBehaviour
     protected virtual void ReturnProjectile()
     {
         if (projectilePool != null) 
-            projectilePool.ReturnProjectile(this);
-        else ResetForPool();
+            projectilePool.Return(this);
     } 
     
     private void HandleOnProjectileHit(ProjectileHitData hitData)
@@ -168,5 +165,20 @@ public class Projectile : MonoBehaviour
         transform.rotation = Quaternion.LookRotation(direction);
 
         rb.linearVelocity = direction.normalized * projectileStatsRuntime.projectileSpeed;
+    }
+
+    public void InitializePool(PrefabPool prefabPool)
+    {
+        projectilePool = prefabPool;
+    }
+
+    public void OnRent()
+    {
+        return;
+    }
+
+    public void OnReturn()
+    {
+        ResetForPool();
     }
 }

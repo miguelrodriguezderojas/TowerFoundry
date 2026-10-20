@@ -15,6 +15,8 @@ public class EnemyAnimator
     private GameObject deathParticlesPrefab;
     private Transform deathParticlesOrigin;
 
+    private PrefabPool deathParticlesPool;
+
     private Enemy enemy;
 
     private Animator animator;
@@ -84,11 +86,13 @@ public class EnemyAnimator
         );
     }
 
-    public void PlayDeathVfx()
-    {
-        if (deathParticlesPrefab != null && deathParticlesOrigin != null)
-        {
-            ParticleEffectPool.Play(deathParticlesPrefab, deathParticlesOrigin.position, deathParticlesOrigin.rotation, deathParticlesOrigin.localScale);
-        }
-    }
+    //public void PlayDeathVfx()
+    //{
+    //    if (deathParticlesPrefab != null && deathParticlesOrigin != null)
+    //    {
+    //        if(deathParticlesPool == null || deathParticlesPool.Prefab)
+
+    //        ParticleEffectPool.Play(deathParticlesPrefab, deathParticlesOrigin.position, deathParticlesOrigin.rotation, deathParticlesOrigin.localScale);
+    //    }
+    //}
 }

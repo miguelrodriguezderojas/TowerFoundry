@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PoolingManager : MonoBehaviour
@@ -5,31 +6,45 @@ public class PoolingManager : MonoBehaviour
     public static PoolingManager Instance;
 
     [SerializeField]
-    private GameObject projectilesPoolsParent;
+    private List<PoolCatalogEntry> catalog;
 
-    [SerializeField]
-    private GameObject muzzleFlashVFXPoolsParent;
-
-    [SerializeField]
-    private GameObject impactAndExplosionVFXPoolsParent;
+    Dictionary<IPoolablePrefab, PrefabPool> pools = new Dictionary<IPoolablePrefab, PrefabPool>();
 
     private void Awake()
     {
         Instance = this;
+
+        InitializePools();
     }
 
-    public Transform GetProjectilesPoolsParent()
+    private void InitializePools()
     {
-        return projectilesPoolsParent.transform;
+        foreach (PoolCatalogEntry catalogEntry in catalog)
+        {
+            GameObject root = CreatePoolParent(catalogEntry.prefab.name);
+
+            PrefabPool pool = new PrefabPool(catalogEntry.prefab, root.transform);
+
+            IPoolablePrefab poolablePrefab = catalogEntry.prefab.GetComponent<IPoolablePrefab>();
+
+            pools.Add(poolablePrefab, pool);
+
+            pool.Prewarm(catalogEntry.initialCount);
+        }
     }
 
-    public Transform GetMuzzleFlashVFXPoolsParent()
+    private GameObject CreatePoolParent(string name)
     {
-        return muzzleFlashVFXPoolsParent.transform;
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+
+        return go;
     }
 
-    public Transform GetImpactAndExplosionVFXPoolsParent()
+    public PrefabPool GetPrefabPool(IPoolablePrefab poolablePrefab)
     {
-        return impactAndExplosionVFXPoolsParent.transform;
+        pools.TryGetValue(poolablePrefab, out PrefabPool prefabPool);
+
+        return prefabPool;
     }
 }
