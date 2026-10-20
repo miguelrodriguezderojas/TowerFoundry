@@ -20,7 +20,6 @@ public class Projectile : MonoBehaviour, IPoolablePrefab
     private ProjectileStatsRuntime projectileStatsRuntime;
 
     private ProjectileImpactResolver projectileImpactResolver;
-    private BouncingProjectileVisuals bouncingVisuals;
 
     [Header("Bounce")]
     [SerializeField, Min(0f)] private float bounceDelay = 0.2f;
@@ -32,14 +31,24 @@ public class Projectile : MonoBehaviour, IPoolablePrefab
     [SerializeField]
     private Explosion explosionPrefab;
 
+    private float expiresAt;
+
     private void Awake()
     {
         projectileImpactResolver = new ProjectileImpactResolver();
         hitter.SetIgnoredEnemies(hitTargets);
-        bouncingVisuals = GetComponent<BouncingProjectileVisuals>();
     }
 
-    public virtual void Initialize(Vector3 origin, Vector3 direction, ProjectileStats projectileStats, PrefabPool impactVfxPool)
+    private void Update()
+    {
+        if (expiresAt == 0f)
+            return;
+
+        if (Time.time >= expiresAt)
+            ReturnProjectile();
+    }
+
+    public virtual void Initialize(Vector3 origin, Vector3 direction, ProjectileStats projectileStats, PrefabPool impactVfxPool, float lifetime)
     {
         projectileStatsRuntime = InitializeRuntimeStats(projectileStats);
 
@@ -47,9 +56,9 @@ public class Projectile : MonoBehaviour, IPoolablePrefab
 
         gameObject.SetActive(true);
 
-        bouncingVisuals?.BeginFlight(projectileStats.seekings > 0);
-
         impactPool = impactVfxPool;
+
+        expiresAt = Time.time + lifetime;
 
         rb.linearVelocity = direction.normalized * projectileStatsRuntime.projectileSpeed;
 
@@ -64,6 +73,8 @@ public class Projectile : MonoBehaviour, IPoolablePrefab
         hitTargets.Clear();
 
         rb.linearVelocity = Vector3.zero;
+
+        expiresAt = 0f;
 
         hitter.OnProjectileHit -= HandleOnProjectileHit;
     }
@@ -146,9 +157,10 @@ public class Projectile : MonoBehaviour, IPoolablePrefab
     {
         StopProjectile();
 
+        AddLifeTime(enemy.transform.position);
+
         projectileStatsRuntime.remainingSeekings--;
 
-        bouncingVisuals?.BeginCharge(bounceDelay);
 
         yield return new WaitForSeconds(bounceDelay);
 
@@ -159,7 +171,17 @@ public class Projectile : MonoBehaviour, IPoolablePrefab
         }
 
         AcquireTarget(enemy);
-        bouncingVisuals?.PlayDeparture();
+    }
+
+    private void AddLifeTime(Vector3 target)
+    {
+        float distance = Vector3.Distance(transform.position, target);
+
+        float speed = projectileStatsRuntime.projectileSpeed;
+
+        float extraLifetime = distance / speed;
+
+        expiresAt = Time.time + bounceDelay + extraLifetime * 1.2f;
     }
 
     private void StopProjectile()
