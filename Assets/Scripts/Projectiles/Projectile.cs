@@ -13,6 +13,8 @@ public class Projectile : MonoBehaviour, IPoolablePrefab
 
     private PrefabPool projectilePool;
 
+    private PrefabPool impactPool;
+
     private readonly HashSet<Enemy> hitTargets = new();
 
     private ProjectileStatsRuntime projectileStatsRuntime;
@@ -37,7 +39,7 @@ public class Projectile : MonoBehaviour, IPoolablePrefab
         bouncingVisuals = GetComponent<BouncingProjectileVisuals>();
     }
 
-    public virtual void Initialize(Vector3 origin, Vector3 direction, ProjectileStats projectileStats)
+    public virtual void Initialize(Vector3 origin, Vector3 direction, ProjectileStats projectileStats, PrefabPool impactVfxPool)
     {
         projectileStatsRuntime = InitializeRuntimeStats(projectileStats);
 
@@ -46,6 +48,8 @@ public class Projectile : MonoBehaviour, IPoolablePrefab
         gameObject.SetActive(true);
 
         bouncingVisuals?.BeginFlight(projectileStats.seekings > 0);
+
+        impactPool = impactVfxPool;
 
         rb.linearVelocity = direction.normalized * projectileStatsRuntime.projectileSpeed;
 
@@ -72,6 +76,8 @@ public class Projectile : MonoBehaviour, IPoolablePrefab
     
     private void HandleOnProjectileHit(ProjectileHitData hitData)
     {
+        PlayImpactVfx(hitData);
+
         if (hitData.Enemy != null)
             if(!hitTargets.Contains(hitData.Enemy))
                 hitTargets.Add(hitData.Enemy);
@@ -86,6 +92,13 @@ public class Projectile : MonoBehaviour, IPoolablePrefab
         {
             ReturnProjectile();
         }
+    }
+
+    private void PlayImpactVfx(ProjectileHitData hitData)
+    {
+        PoolableParticleSystem impactPrefab = (PoolableParticleSystem)impactPool.Rent();
+
+        impactPrefab.Play(hitData.ImpactPoint, Quaternion.identity, Vector3.one);
     }
 
     private ProjectileStatsRuntime InitializeRuntimeStats(ProjectileStats projectileStats)

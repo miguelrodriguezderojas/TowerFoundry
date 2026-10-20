@@ -91,6 +91,6 @@ public class EnemyAnimator
 
         PoolableParticleSystem deathVfx = (PoolableParticleSystem)enemyDeathVfxPool.Rent();
 
-        deathVfx.Play(deathParticlesOrigin);
+        deathVfx.Play(deathParticlesOrigin.position, deathParticlesOrigin.rotation, deathParticlesOrigin.localScale);
     }
 }

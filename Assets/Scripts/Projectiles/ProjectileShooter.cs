@@ -6,6 +6,8 @@ public class ProjectileShooter
 
     private PrefabPool muzzleFlashPool;
 
+    private PrefabPool impactVfxPool;
+
     public void SetProjectile(ProjectileVisual projectileVisual, float shotsPerMinute, int projectilesPerShot, float projectileLifetime)
     {
         if(projectilePool == null || projectilePool.Prefab != projectileVisual.BulletPrefab.gameObject)
@@ -16,6 +18,11 @@ public class ProjectileShooter
         if(muzzleFlashPool == null || muzzleFlashPool.Prefab != projectileVisual.MuzzleFlashVfx.gameObject)
         {
             muzzleFlashPool = PoolingManager.Instance.GetPrefabPool(projectileVisual.MuzzleFlashVfx);
+        }
+
+        if(impactVfxPool == null || impactVfxPool.Prefab != projectileVisual.ImpactPrefab.gameObject)
+        {
+            impactVfxPool = PoolingManager.Instance.GetPrefabPool(projectileVisual.ImpactPrefab);
         }
     }
 
@@ -34,11 +41,11 @@ public class ProjectileShooter
 
         Projectile shotProjectile = (Projectile)projectilePool.Rent();
 
-        shotProjectile.Initialize(muzzleOrigin.position, muzzleOrigin.forward, projectileStats);
+        shotProjectile.Initialize(muzzleOrigin.position, muzzleOrigin.forward, projectileStats, impactVfxPool);
 
         PoolableParticleSystem muzzleFlashVfx = (PoolableParticleSystem)muzzleFlashPool.Rent();
 
-        muzzleFlashVfx.Play(muzzleOrigin);
+        muzzleFlashVfx.Play(muzzleOrigin.position, muzzleOrigin.rotation, muzzleOrigin.localScale);
 
         return true;
     }

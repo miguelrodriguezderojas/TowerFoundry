@@ -12,6 +12,8 @@ public struct ProjectileVisual
 {
     public Projectile BulletPrefab;
 
+    public PoolableParticleSystem ImpactPrefab;
+
     public PoolableParticleSystem MuzzleFlashVfx;
 
     public SoundDefinition ShotSfx;

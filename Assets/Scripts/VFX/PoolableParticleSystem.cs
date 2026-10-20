@@ -33,13 +33,10 @@ public class PoolableParticleSystem : MonoBehaviour, IPoolablePrefab
         gameObject.SetActive(false);
     }
 
-    public void Play(Transform playTransform)
+    public void Play(Vector3 position, Quaternion rotation, Vector3 scale)
     {
-        if(playTransform != null)
-        {
-            transform.SetPositionAndRotation(playTransform.position, playTransform.rotation);
-            transform.localScale = playTransform.transform.localScale;
-        }
+        transform.SetPositionAndRotation(position, rotation);
+        transform.localScale = scale;
 
         gameObject.SetActive(true);
 
