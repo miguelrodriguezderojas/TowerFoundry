@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class AreaOfEffect : MonoBehaviour
+public class AreaOfEffect : MonoBehaviour, IPoolablePrefab
 {
     [SerializeField]
     private AoEStats aoEStats;
@@ -22,6 +22,8 @@ public class AreaOfEffect : MonoBehaviour
     private float elapsed;
     private bool initialized;
     private bool expired;
+
+    private PrefabPool pool;
 
     private void Start()
     {
@@ -73,9 +75,9 @@ public class AreaOfEffect : MonoBehaviour
 
 
         visuals.SetOpacity(opacity);
-            
+
         if (elapsed >= aoEStats.AoEDuration + fadeOutDuration)
-            Destroy(gameObject);
+            pool.Return(this);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -98,5 +100,22 @@ public class AreaOfEffect : MonoBehaviour
         EnemyAffecter.ApplySlow(aoEStats.Slow, aoEStats.SlowDuration, enemy);
 
         EnemyAffecter.ApplyDot(aoEStats.DoT, aoEStats.DoTDuration, enemy);
+    }
+
+    public void InitializePool(PrefabPool prefabPool)
+    {
+        pool = prefabPool;
+    }
+
+    public void OnRent()
+    {
+        gameObject.SetActive(true);
+    }
+
+    public void OnReturn()
+    {
+        initialized = false;
+
+        gameObject.SetActive(false);
     }
 }

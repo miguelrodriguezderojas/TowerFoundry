@@ -2,9 +2,16 @@ using UnityEngine;
 
 public static class AoESpawner
 {
+    private static PrefabPool aoePool;
+
     public static void CreateAoE(AoEStats aoEStats, ProjectileHitData hitData, AreaOfEffect aoePrefab)
     {
-        AreaOfEffect areaOfEffect = GameObject.Instantiate(aoePrefab);
+        if(aoePool == null || aoePool.Prefab != aoePrefab.gameObject)
+        {
+            aoePool = PoolingManager.Instance.GetPrefabPool(aoePrefab);
+        }
+
+        AreaOfEffect areaOfEffect = (AreaOfEffect)aoePool.Rent();
 
         areaOfEffect.transform.position = hitData.ImpactPoint;
 
