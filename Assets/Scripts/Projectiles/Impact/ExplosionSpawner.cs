@@ -3,12 +3,17 @@ using UnityEngine;
 
 public static class ExplosionSpawner
 {
+    private static PrefabPool explosionPool;
+
     //Returns enemys hitted by the explosion
     public static List<Enemy> CreateExplosion(ExplosionStats explosionStats, ProjectileHitData hitData, Explosion explosionPrefab)
     {
-        Explosion explosion = GameObject.Instantiate(explosionPrefab);
+        if(explosionPool == null || explosionPool.Prefab != explosionPrefab.gameObject)
+        {
+            explosionPool = PoolingManager.Instance.GetPrefabPool(explosionPrefab);
+        }
 
-        //Quaternion rotation = Quaternion.FromToRotation(Vector3.up, hitData.ImpactNormal.normalized);
+        Explosion explosion = (Explosion)explosionPool.Rent();
 
         explosion.transform.SetPositionAndRotation(hitData.ImpactPoint, Quaternion.identity);
 

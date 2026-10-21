@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public class Explosion : MonoBehaviour
+public class Explosion : MonoBehaviour, IPoolablePrefab
 {
     private ExplosionStats stats;
 
@@ -13,9 +13,21 @@ public class Explosion : MonoBehaviour
     [Header("Explosion VFX")]
     [SerializeField] private List<ExplosionVfxRange> explosionVfxRanges = new();
 
+    private PrefabPool pool;
+
+    private ParticleSystem currentParticleSystem;
+
     public void Initialize(ExplosionStats explosionStats)
     {
         stats = explosionStats;
+    }
+
+    private void Update()
+    {
+        if (currentParticleSystem != null && !currentParticleSystem.IsAlive(true))
+        {
+            pool.Return(this);
+        }
     }
 
     public List<Enemy> Explote()
@@ -39,6 +51,8 @@ public class Explosion : MonoBehaviour
         if (selectedVfx == null)
             return;
 
+        currentParticleSystem = selectedVfx;
+
         selectedVfx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         selectedVfx.Clear(true);
 
@@ -59,6 +73,25 @@ public class Explosion : MonoBehaviour
         }
 
         return explosionVfxRanges.LastOrDefault().vfx;
+    }
+
+    public void InitializePool(PrefabPool prefabPool)
+    {
+        pool = prefabPool;
+    }
+
+    public void OnRent()
+    {
+        gameObject.SetActive(true);
+    }
+
+    public void OnReturn()
+    {
+        currentParticleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        currentParticleSystem = null;
+
+        gameObject.SetActive(false);
     }
 }
 
